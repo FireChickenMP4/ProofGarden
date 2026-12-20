@@ -16,9 +16,9 @@ Can one certify the same result with a much smaller subset of shapes? As a first
 
 ## 3. How much does one more slot buy?
 
-The [general bound](../Capacity/General.lean) and [Catalan equality](../Capacity/NoTie.lean) settle the previous minimum-size and uniqueness questions. An extra rule can still shorten an individual proof. At capacity three, adding the double-loop rule saves a call on `r(r(x))`. Does any other ninth rule save more calls in total over the shapes through size eight? How does that ranking change under a different workload?
+At capacity three, [enumerating all 20 eligible ninth rules](../ninth_rule_d3.py) gives a finite answer. Across the 52,465 shapes of sizes zero through eight, the eight-template library costs 563,610 calls. Adding the double loop `rrx` saves 16,617 calls. The runners-up `srxx` and `sxrx` each save 12,243. Giving each size from one through eight equal weight also puts `rrx` first.
 
-Compare every eligible ninth rule with the eight-template baseline. State whether each size or each shape receives equal weight. A larger library can require more comparisons during actual search.
+Run `python3 ninth_rule_d3.py` to see how the winner changes at size eight when each shape has weight α raised to its loop count. At α = 0.5 the mirror pair wins, at α = 1 the double loop wins, and at α = 20 the triple loop wins. Where exactly do the winners change for positive α? Do the same rules win at larger sizes? The savings count calls only. A larger library can require more comparisons during search.
 
 ## 4. Do mined patterns transfer outside this grammar?
 
