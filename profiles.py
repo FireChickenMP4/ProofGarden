@@ -18,13 +18,19 @@ THEOREMS = {
     "Unique": ("forced_seven", "mirror", "small_unique", "necessary"),
     "Profile": ("fixed_optimal", "unique_minimum", "trio_worst", "odd_gap", "pointwise_gap"),
 }
+CAPACITY = {
+    "Packing": ("packing", "hard_tree"),
+    "Cutting": ("cutting", "exact_worst"),
+    "Catalog": ("catalog_worst", "agrees", "mandatory"),
+}
 
 
 def audit(name, text):
     if "warning:" in text or "sorryAx" in text:
         raise ValueError(f"{name} 产生警告或证明缺口")
-    for theorem in THEOREMS.get(name, ()):
-        label = f"'Garden.Eight.{theorem}'"
+    group, statements = ("Capacity", CAPACITY) if name in CAPACITY else ("Eight", THEOREMS)
+    for theorem in statements.get(name, ()):
+        label = f"'Garden.{group}.{theorem}'"
         lines = [s for s in text.splitlines() if s.startswith(label)]
         if lines == [label + " does not depend on any axioms"]:
             continue
@@ -37,13 +43,16 @@ def audit(name, text):
 
 
 def build():
-    folder = lab.ROOT / ".lake/build/lib/Boundary"
-    folder.mkdir(parents=True, exist_ok=True)
-    for name in ("Bounds", "Minimum", "Small", "Tally", *THEOREMS):
-        text = lab.execute(["lean", "-o", str(folder / f"{name}.olean"), f"Boundary/{name}.lean"])
-        audit(name, text)
-        if name in THEOREMS:
-            print(text, end="", flush=True)
+    packages = {"Boundary": ("Bounds", "Minimum", "Small", "Tally", *THEOREMS),
+                "Capacity": tuple(CAPACITY)}
+    for package, names in packages.items():
+        folder = lab.ROOT / ".lake/build/lib" / package
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            text = lab.execute(["lean", "-o", str(folder / f"{name}.olean"), f"{package}/{name}.lean"])
+            audit(name, text)
+            if name in THEOREMS or name in CAPACITY:
+                print(text, end="", flush=True)
 
 
 def verify(lines, limit):
