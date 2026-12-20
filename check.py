@@ -90,6 +90,7 @@ def replay(full):
             run("node", "tests/planner.cjs", "--all")
     else:
         print("[跳过] 未安装 Node.js，已跳过阅读器的交互和导出测试")
+    run(sys.executable, "profiles.py", *(["--full"] if full else []))
     if full:
         run(sys.executable, "forge.py", "--fresh")
         run(sys.executable, "controls.py", "--fresh", "--replay")
