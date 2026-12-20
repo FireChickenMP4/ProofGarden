@@ -137,4 +137,5 @@ if __name__ == "__main__":
     args = cli.parse_args()
     build()
     capacities()
+    print(lab.execute(["lean", "Play/Profiles.lean"]), end="")
     replay(9 if args.full else 5)
