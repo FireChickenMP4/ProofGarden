@@ -1,0 +1,6 @@
+name = "ProofGarden"
+version = "0.1.0"
+defaultTargets = ["Reuse"]
+
+[[lean_lib]]
+name = "Reuse"

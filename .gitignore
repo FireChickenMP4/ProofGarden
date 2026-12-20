@@ -1,0 +1,5 @@
+/.local/
+.lake/
+.runs/
+__pycache__/
+*.pyc

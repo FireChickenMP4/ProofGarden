@@ -1,0 +1,107 @@
+[
+  {
+    "id": "stock_pair",
+    "domain": "库存",
+    "shape": "串联",
+    "title": "补货后翻倍",
+    "goal": "∀ k : Nat, Preserves positive (follow (refill k) double)"
+  },
+  {
+    "id": "list_pair",
+    "domain": "列表",
+    "shape": "串联",
+    "title": "插入后反转",
+    "goal": "∀ x : Nat, Preserves occupied (follow (push x) mirror)"
+  },
+  {
+    "id": "pair_pair",
+    "domain": "双计数器",
+    "shape": "串联",
+    "title": "交换后同步增加",
+    "goal": "∀ k : Nat, Preserves balanced (follow swap (bump k))"
+  },
+  {
+    "id": "stock_loop",
+    "domain": "库存",
+    "shape": "循环",
+    "title": "反复翻倍",
+    "goal": "∀ n : Nat, Preserves positive (times n double)"
+  },
+  {
+    "id": "list_loop",
+    "domain": "列表",
+    "shape": "循环",
+    "title": "反复反转",
+    "goal": "∀ n : Nat, Preserves occupied (times n mirror)"
+  },
+  {
+    "id": "pair_loop",
+    "domain": "双计数器",
+    "shape": "循环",
+    "title": "反复交换",
+    "goal": "∀ n : Nat, Preserves balanced (times n swap)"
+  },
+  {
+    "id": "stock_nested",
+    "domain": "库存",
+    "shape": "循环内串联",
+    "title": "每轮翻倍再补货",
+    "goal": "∀ n k : Nat, Preserves positive (times n (follow double (refill k)))"
+  },
+  {
+    "id": "list_nested",
+    "domain": "列表",
+    "shape": "循环内串联",
+    "title": "每轮反转再插入",
+    "goal": "∀ n x : Nat, Preserves occupied (times n (follow mirror (push x)))"
+  },
+  {
+    "id": "pair_nested",
+    "domain": "双计数器",
+    "shape": "循环内串联",
+    "title": "每轮同步增加再交换",
+    "goal": "∀ n k : Nat, Preserves balanced (times n (follow (bump k) swap))"
+  },
+  {
+    "id": "stock_two",
+    "domain": "库存",
+    "shape": "两个循环",
+    "title": "翻倍 n 次再补货 m 次",
+    "goal": "∀ n m k : Nat, Preserves positive (follow (times n double) (times m (refill k)))"
+  },
+  {
+    "id": "list_two",
+    "domain": "列表",
+    "shape": "两个循环",
+    "title": "反转 n 次再插入 m 次",
+    "goal": "∀ n m x : Nat, Preserves occupied (follow (times n mirror) (times m (push x)))"
+  },
+  {
+    "id": "pair_two",
+    "domain": "双计数器",
+    "shape": "两个循环",
+    "title": "交换 n 次再同步增加 m 次",
+    "goal": "∀ n m k : Nat, Preserves balanced (follow (times n swap) (times m (bump k)))"
+  },
+  {
+    "id": "repair",
+    "domain": "库存",
+    "shape": "诊断",
+    "title": "先扣任意数量，再补 1",
+    "goal": "∀ k : Nat, Preserves positive (follow (debit k) (refill 1))"
+  },
+  {
+    "id": "cancel",
+    "domain": "双计数器",
+    "shape": "诊断",
+    "title": "交换两次仍保持相等",
+    "goal": "Preserves balanced (follow swap swap)"
+  },
+  {
+    "id": "debit",
+    "domain": "库存",
+    "shape": "诊断",
+    "title": "仅扣 1 仍然为正",
+    "goal": "Preserves positive (debit 1)"
+  }
+]
