@@ -4,7 +4,7 @@
 
 Imagine a verifier that proves an operation keeps a property true. One theorem joins two safe operations. Another repeats a safe operation any number of times. We can save work by packaging common combinations of these two rules into new lemmas. Which combinations are worth keeping?
 
-**Abstract.** We ask for the smallest library that matches a complete library on its hardest target at every size. A target is an ordered tree of actions, loops and sequences. Its cost is the fewest named theorem calls in an explicit derivation. We give a tight worst-case formula for every positive template capacity, and a construction that attains it with far fewer templates. Lean 4 checks the formula and the construction. It also verifies that the minimum set at capacity three has eight members and is unique. Raising the capacity to four changes that conclusion. Two distinct minimum sets of size 24 exist.
+**Abstract.** How many reusable rules does a proof library need to match the complete library on its hardest target at every size? We count named calls in explicit derivations over ordered trees of actions, loops and sequences. We give an exact worst-case bound and the minimum library size at every positive template capacity. Up to permutation, the minimum library is unique except at capacity four. There, precisely seven sets of 24 rules work. Lean 4 checks these theorems. A separate experiment shows how the best choice among the seven depends on the distribution of targets.
 
 ### The difference between a maximum and a single proof
 
@@ -74,7 +74,53 @@ Now choose p and q with 0 ≤ p ≤ q and p + q = d - 2. Add loops above pure se
 
 At capacity three, two mirror-image trees force the same eighth rule, a loop over a sequence. At capacity four, (p,q) = (0,2) and (1,1) both work. Trying to keep just two mixed rules forces a pair that fails on `s(x,r(r(s(x,x))))`. It takes seven calls with that pair. The full library guarantees six.
 
-For capacities 5 through 8, the [certificates](../Capacity/Examples.lean) give test trees with disjoint sets of usable mixed rules. Every test forces one different rule. A separate [counting argument](../Capacity/README.md) proposes the general minimum by charging fractional weights to single-loop targets. The general lower bound on library size beyond capacity eight remains a paper argument.
+For capacities 5 through 8, the [certificates](../Capacity/Examples.lean) give test trees with disjoint sets of usable mixed rules. Every test forces a different rule. [General.lean](../Capacity/General.lean) proves the minimum-size formula for all capacities from two onward. Capacity one needs no extra rules. The two threshold choices at capacity four account for only two of its seven optima.
+
+[FourAll.lean](../Capacity/FourAll.lean) checks the remaining possibilities. Finite lists of states summarize the costs available to a parent. Proving that the list covers a leaf and stays valid after every loop and sequence turns the finite certificates into an upper bound for trees of any size.
+
+## Why four is the exception
+
+Write C(i) for the number of pure ordered binary trees with i internal nodes. Each has i + 1 leaves, giving A(i) = (i + 1) C(i) ways to distinguish one leaf. For d at least two, the minimum library size is the number of pure rules plus the following sum.
+
+**Sum of min(A(i), C(d - 1 - i)) for i = 1 to d - 2.**
+
+### Counting the mixed rules
+
+Fix positive i and j with i + j = d - 1. Put a loop over a size-j binary tree into a distinguished leaf of a size-i tree. Each of the A(i) C(j) targets allows at most two internal calls. One block must contain the loop and a sequence node. Charge its rule a weight of 1 / max(A(i), C(j)). The layer contributes min(A(i), C(j)).
+
+For d at least seven, the [counting proof](../Capacity/README.md) bounds the total weight of any rule by one. From eight onward, a rule spanning both sides of the loop falls strictly short. The remaining choices are the endpoints of a complete bipartite graph in each layer. A cover must contain all endpoints on at least one side. A unique smaller side forces the choice.
+
+### Ruling out a tie
+
+[NoTie.lean](../Capacity/NoTie.lean) proves A(i) = C(j) for positive i only at i = 1 and j = 2. For i at least four, a tie forces j = i + k and 3^k at most m = i + 1. The Catalan recurrence then puts 2m times 4^k times C(i), divided by C(j), strictly between the consecutive integers 2m + 3k and 2m + 3k + 1. A tie would make it an integer.
+
+To see the rounding step, define f(t) by subtracting (2m + 3t) C(i + t) from 2m times 4^t times C(i). Initially f(0) = 0. At n = i + t put g = 4 C(n) - C(n + 1). The recurrence gives (2n + 1) g = 3 C(n + 1) and f(t + 1) = 4 f(t) + (t + 1) g.
+
+For t through k, induction bounds (2i + 1) f(t) by (2t^2 + 4t) C(i + t). For k at least two, 2k^2 + 4k + 2 is at most twice 3^k. For k = 1 use i at least four directly. Thus f(k) lies strictly between zero and C(j).
+
+Small capacities have [separate proofs](../Capacity/MidUnique.lean). The [classification](../Capacity/Classification.lean) also yields a finite test. For a list no longer than the stated minimum, checking the bound on every target through size d suffices for all sizes.
+
+## Seven libraries, three winners
+
+At capacity four all seven sets contain the same 21 pure rules. The [complete list](../Capacity/FourAll.lean) differs in the three remaining slots. At size eight all seven have a worst cost of 12 calls. The table counts each of the 41,586 ordered shapes once.
+
+| ID | Three mixed patterns | Total calls | Mean |
+|---|---|---:|---:|
+| A | rsxx, rsxsxx, rssxxx | 436,976 | 10.5078 |
+| B | rsxx, srxx, sxrx | 431,123 | 10.3670 |
+| C | rsxx, srsxxx, sxrx | 436,060 | 10.4857 |
+| D | rsxx, srxx, sxrsxx | 436,060 | 10.4857 |
+| E | rsxx, srsxxx, sxrsxx | 440,462 | 10.5916 |
+| F | rrx, srsxxx, sxrsxx | 429,831 | 10.3360 |
+| G | rrsxx, srsxxx, sxrsxx | 436,870 | 10.5052 |
+
+### What makes the winner change?
+
+Give each shape with r loops a weight of a to the power r. At a = 1 every shape is equally likely. F then saves 1,292 calls over B in total. The two tie on 25,382 shapes. F wins on 8,356 and loses on 7,848.
+
+When loops are rare, A wins by packaging a loop above a sequence. B wins in the middle. F gains when nested loops are common enough. At zero only pure sequences remain and all seven tie.
+
+The [calculation](choice.md) groups costs by loop count. Comparing the resulting polynomials leaves two positive crossover points. Their locations are specific to this size and weighting model. Lean and Python agree on 367,255 minimum costs for the seven libraries through size eight. The polynomial comparison uses those data and exact rational checks.
 
 ## What the experiments add
 
@@ -108,9 +154,9 @@ Stitch discovers abstractions that compress a program corpus [3]. REFACTOR learn
 
 ### Reproduction
 
-Use the official Linux x86_64 release of Lean 4.12.0 and Python 3.10 or newer. From the repository root, run `python3 profiles.py` to check the theorems. Add `--full` for the complete four-library census. Run `python3 check.py --full` to include historical experiments. Install Node.js 18 or newer for reader checks. Timing samples are verified from the archive.
+Use the official Linux x86_64 release of Lean 4.12.0 and Python 3.10 or newer. Run `python3 profiles.py` from the project root to check the theorems. Add `--full` for both shape comparisons. Run `python3 distribution_d4.py` for the seven libraries or `python3 check.py --full` to include historical experiments. Install Node.js 18 or newer for reader checks. Timing samples are verified from the archive.
 
-ProofGarden uses deterministic workloads. AI assistance was used for development and exposition. This working report has not undergone peer review. Cite the [software](../CITATION.cff) and include the Git commit used.
+ProofGarden uses deterministic workloads. AI assistants helped develop the code, proofs and exposition. This working report has not undergone peer review. Cite the [software](../CITATION.cff) and include the Git commit used.
 
 ### References
 

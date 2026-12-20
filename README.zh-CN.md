@@ -1,16 +1,16 @@
 # ProofGarden · 今天的证明，明天能用吗？
 
-[English](README.md) | [零基础入门](docs/first-proof.zh-CN.md) | [研究笔记](Capacity/README.md) | [开放问题](docs/open-problems.md)
+[English](README.md) | [零基础入门](docs/first-proof.zh-CN.md) | [互动选库](docs/choice.html) | [研究笔记](Capacity/README.md) | [开放问题](docs/open-problems.md)
 
 ## 摘要
 
 如果每个规模都要追平完整库最难那道题，至少要保留多少条引理？<br>
 我们把证明拆成单步操作、循环和有先后顺序的串联。<br>
-每条模板最多打包三个操作时，28 条中只需 8 条，最小选法唯一。<br>
-放宽到四个操作时，118 条中至少保留 24 条，已有两种最小选法。<br>
-Lean 4 检查了这些结论。这里衡量的是指定语法里的定理调用数，搜索耗时和任意 Lean 证明的长度另算。
+模板最多打包三个内部节点时，28 条中只需 8 条。<br>
+只有容量四有多种最小选法。从 118 条里挑 24 条，恰好有七种选法。<br>
+Lean 4 验证了所有正容量的分类。这里数的是指定语法里的定理调用，搜索耗时和任意 Lean 证明的长度另算。
 
-第一次接触可以先看[水箱例子](docs/first-proof.zh-CN.md)。想复验新结论，运行 `python3 profiles.py`，再运行 `lake env lean Play/Profiles.lean`。下面保留最初五轮实验的操作指南。
+第一次接触可以先看[水箱例子](docs/first-proof.zh-CN.md)。下载仓库后，用浏览器打开[选库实验](docs/choice.html)，拖动滑块看看循环多了会发生什么。想复验新结论，运行 `python3 profiles.py`，再运行 `lake env lean Play/Profiles.lean`。下面保留最初五轮实验的操作指南。
 
 ## 离线实验台
 
@@ -115,5 +115,7 @@ python3 check.py
 | 自定义最优证书、最小库和实测取舍 | [Minimum](Boundary/Minimum.md) |
 | 八条库的唯一性与奇数规模的差距 | [Profile.lean](Boundary/Profile.lean) |
 | 任意容量的最坏值与最小库 | [Capacity](Capacity/README.md) |
+| 为什么只有容量四例外 | [平局方程](Capacity/NoTie.lean)和[完整分类](Capacity/Classification.lean) |
+| 七套库的平均成本与分界 | [计算方法](docs/choice.md)和[逐题核对](profiles.py) |
 
 工具链准备好后可以离线运行。文件中的 `#probe` 用于本地可信项目，Lean 代码与 Python 代码都可以执行本机操作，请只运行自己信任的源码。引用时请使用 [CITATION.cff](CITATION.cff) 并注明实际运行的 Git 提交。

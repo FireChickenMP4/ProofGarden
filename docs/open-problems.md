@@ -2,36 +2,23 @@
 
 A useful first contribution can be a single tree, a correction to a quantifier, or a paper we should cite. Please include the cost measure and explain which choices the planner can make. [Discussions](https://github.com/FireChickenMP4/ProofGarden/discussions) accepts questions in Chinese and English.
 
-## 1. Which of two optimal libraries would you keep?
+## 1. Does the preferred library stabilize as size grows?
 
-**Start here.** With capacity four, `compact 0 2` and `compact 1 1` each use 24 templates. The first wins on `r(s(x,s(x,x)))`. The second wins on `s(r(x),x)`. Reproduce the reversal with [Play/Profiles.lean](../Play/Profiles.lean).
+At capacity four, the [seven optimal libraries](../Capacity/FourAll.lean) share the best worst-case cost at every size. Under the uniform distribution on size-eight trees, F has the lowest mean. Increasing the relative weight of loops changes the preferred library twice at that size. The [calculation](choice.md) explains both thresholds.
 
-**Question.** Given a distribution over trees, which library has the smaller expected cost? Try the uniform distribution on all ordered trees of each fixed size, then change the probability of loops. Report ties and both directions of improvement. State how you sample shapes. Matching the maximum alone says little about the mean.
+**Try this.** Run `python3 distribution_d4.py --max-size 9 --json` and compare totals by loop count with size eight. A proof that the same libraries keep winning for every sufficiently large size would require an argument beyond enumeration. A single reversal at another size would already test the conjecture.
 
-## 2. Are there other minimum libraries at capacity four?
+## 2. How few tests are enough?
 
-[Four.lean](../Capacity/Four.lean) gives two witnesses. It leaves open whether they exhaust the 24-template solutions. A candidate has to contain all 21 pure sequence templates. The remaining three are the interesting part.
+[Classification.lean](../Capacity/Classification.lean) proves a finite criterion. If a library uses at most the theoretical minimum number of templates, the small shapes through its capacity suffice to check optimality for every size.
 
-A counterexample to one candidate only needs a single tree. A positive answer for a new candidate must cover **every** size. Passing the tests of size at most four is a useful filter.
+Can one certify the same result with a much smaller subset of shapes? As a first case, for capacity four try removing one size-four test and look for a list of 24 rules that passes every remaining test but fails on the omitted shape. Preserve the exact order of the two children.
 
-For a concrete starting point, add `rrx`, `srsxxx` and `sxrsxx` to the 21 pure patterns. This triple survived a Python screen through size eight. Here is the whole check in Python, run from the project root. The witness search prints the first failure, or `None`. The result is finite evidence.
+## 3. How much does one more slot buy?
 
-```python
-import controls, forge
+The [general bound](../Capacity/General.lean) and [Catalan equality](../Capacity/NoTie.lean) settle the previous minimum-size and uniqueness questions. An extra rule can still shorten an individual proof. At capacity three, adding the double-loop rule saves a call on `r(r(x))`. Does any other ninth rule save more calls in total over the shapes through size eight? How does that ranking change under a different workload?
 
-pool = [w for n in range(2, 5) for w in forge.shapes(n)]
-rules = [w for w in pool if "r" not in w] + ["rrx", "srsxxx", "sxrsxx"]
-controls.END = 8
-cost = controls.costs(controls.build_index(rules), rules)
-print(next((w for n in range(1, 9) for w in forge.shapes(n)
-            if cost[w] > n + 1 + max(1, (2*n+1)//5)), None))
-```
-
-## 3. Formalize the counting bound
-
-[The general argument](../Capacity/README.md) assigns fractional weight to trees with one loop. Lean checks the upper bound for all capacities and independent lower certificates through eight. The general lower bound on the number of mixed templates remains a formalization project.
-
-A small first step is to show that the number of contexts with one distinguished leaf is the number of ordered binary trees multiplied by their leaf count. A second is to formalize the two ways of completing a mixed pattern with one cut. Rational weights can be scaled to integers for a fixed capacity.
+Compare every eligible ninth rule with the eight-template baseline. State whether each size or each shape receives equal weight. A larger library can require more comparisons during actual search.
 
 ## 4. Do mined patterns transfer outside this grammar?
 

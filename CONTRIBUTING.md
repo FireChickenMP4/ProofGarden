@@ -17,12 +17,13 @@ Use a trusted Linux x86_64 checkout with the official Lean 4.12.0 release, Lake,
 | Change | Check from the repository root |
 |---|---|
 | Bounds, minimum libraries or proof costs | `python3 profiles.py` |
+| Capacity-four comparison | `python3 distribution_d4.py --json` prints the `census` block in [choice.html](docs/choice.html). Run `python3 -m unittest discover -s tests -p test_distribution_d4.py` to check the data. |
 | Original search, examples or viewer | `python3 check.py` |
 | Viewer source under `reader/` | `python3 reader.py` then `python3 reader.py --check` and the regular checks |
 | Enumeration or experimental protocol | `python3 check.py --full` on a clean checkout |
 | Documentation | Check relative links and run the examples you changed |
 
-`lake build` builds the base library. The Python checks compile the additional proof files. The regular check includes every capacity theorem, then samples the larger experiments. The full run also compares four libraries on all shapes with up to nine internal nodes. Both checks verify the archived timing samples. They do not remeasure the timing experiments. On GitHub, pull requests run the regular checks. Maintainers can request the full run through **Actions -> Verify ProofGarden -> Run workflow -> full**.
+`lake build` builds the base library. The Python checks compile the additional proof files. The regular check includes every capacity theorem, then samples the larger experiments. The full run also compares four capacity-three libraries through size nine and all seven capacity-four optima through size eight. Both checks verify the archived timing samples. They do not remeasure the timing experiments. On GitHub, pull requests run the regular checks. Maintainers can request the full run through **Actions -> Verify ProofGarden -> Run workflow -> full**.
 
 ## Keep experiments comparable
 

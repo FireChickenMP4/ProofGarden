@@ -1,14 +1,14 @@
 # ProofGarden
 
-[中文指南](README.zh-CN.md) | [从倒水开始，五分钟读懂](docs/first-proof.zh-CN.md) | [Research notes](Capacity/README.md) | [Open problems](docs/open-problems.md)
+[中文指南](README.zh-CN.md) | [从倒水开始，五分钟读懂](docs/first-proof.zh-CN.md) | [选库实验](docs/choice.html) | [Research notes](Capacity/README.md) | [Open problems](docs/open-problems.md)
 
 ## Abstract
 
 How small can a library of reusable lemmas be while matching a full library on the hardest problem of every size?<br>
 ProofGarden models a proof as a tree of actions, loops and ordered sequences.<br>
-With at most three operations per template, **8 of 28** extra templates suffice, and the minimum set is unique.<br>
-At capacity four, **24 of 118** suffice, with at least two different minimum sets.<br>
-Lean 4 checks these results for named calls in the explicit grammar. Individual proofs, search time and arbitrary Lean proofs have different costs.
+With up to three internal nodes per template, **8 of 28** extra templates suffice.<br>
+Only capacity four has multiple minimum libraries. **Exactly seven** choices of **24 out of 118** work.<br>
+Lean 4 checks the classification at every positive capacity for named calls in this grammar. A shorter proof can still take longer to find.
 
 ## One example
 
@@ -25,6 +25,8 @@ packed_rrx n m pour_ok
 ```
 
 The minimum eight-template library omits this shortcut. Why can it still match the full library? At the same size, composing three actions costs at least four calls in either library. That harder example sets the maximum. [Try both cases in Lean](Play/Profiles.lean).
+
+**Try the seven libraries.** Open [the offline comparison](docs/choice.html) in a browser after cloning. Each library has the same worst case. Changing how often loops occur changes which library wins on average. The [calculation](docs/choice.md) uses all 41,586 shapes with eight internal nodes.
 
 ## Reproduce the result
 
@@ -51,15 +53,16 @@ The exporter covers five historical libraries. The newer eight-template and capa
 |---|---|
 | How do the proofs work? | [Technical report](docs/report.md) and [PDF](docs/ProofGarden.pdf) |
 | What is the exact worst case at any capacity? | [Counting argument and formal results](Capacity/README.md) |
+| Why is four the only exception? | [Catalan equality](Capacity/NoTie.lean) and [classification](Capacity/Classification.lean) |
 | How can an algorithm certify that a derivation is shortest? | [Minimum.lean](Boundary/Minimum.lean) and [Audit.lean](Boundary/Audit.lean) |
 | How do we extract patterns from old proofs? | [Forge](Forge/README.md) and [the extraction code](Forge/Extract.lean) |
 | Do shorter proofs reduce search effort? | [Arena](Arena/README.md) and [bounded search](Boundary/README.md) |
 | Where can I explore the data offline? | Open [index.html](index.html) locally after cloning. The Chinese reader covers the original five experiments. |
 
-Run `python3 check.py` for the regular suite. Install Node.js 18+ to include viewer tests. `python3 check.py --full` also replays the larger experiments and compares 1,034,252 minimum costs across four capacity-three libraries. Allow about an hour or more, depending on hardware. Timing samples are checked against the archive.
+Run `python3 check.py` for the regular suite. Install Node.js 18+ to include viewer tests. `python3 check.py --full` also replays the larger experiments and compares 1,034,252 minimum costs across four capacity-three libraries and 367,255 across the seven capacity-four optima. Allow about an hour or more, depending on hardware. Timing samples are checked against the archive.
 
 ## Research in progress
 
-The [formal statements](Capacity/README.md) and experimental tables cover a restricted grammar. The broader counting proof for minimum libraries beyond capacity eight is a draft. The experiments use deterministic programs. An AI assistant helped develop the code, proofs and exposition.
+The [formal statements](Capacity/README.md) cover a restricted grammar. The [classification](Capacity/Classification.lean) holds at every size. The [distribution comparison](docs/choice.md) fixes a particular size and sampling model. The workloads are deterministic. AI assistants helped develop the code, proofs and exposition.
 
 Questions and counterexamples are welcome in [Discussions](https://github.com/FireChickenMP4/ProofGarden/discussions). See [Contributing](CONTRIBUTING.md) for checks and how to report a mismatch. Cite the software using [CITATION.cff](CITATION.cff) and record the commit used. [Apache-2.0](LICENSE).

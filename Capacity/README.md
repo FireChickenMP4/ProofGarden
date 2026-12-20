@@ -1,6 +1,6 @@
 # How many templates are necessary?
 
-This note separates the parts checked by Lean from a counting argument on paper. See the [first example in Chinese](../docs/first-proof.zh-CN.md) or the [project overview](../README.md) for motivation.
+This note explains the Lean-checked counts and classification. Start with the [water-tank example in Chinese](../docs/first-proof.zh-CN.md) or the [project overview](../README.md). The [seven-library comparison](../docs/choice.md) asks a separate question about average cost.
 
 ## Statements and scope
 
@@ -14,9 +14,12 @@ Let $c_L(t)$ be the least call count in this grammar and $W_L(n)$ the maximum of
 | Sufficient family of smaller libraries | Every threshold pair below | [Lean](Library.lean), `compact_worst` |
 | All pure sequence patterns are required | Every $d$ | [Lean](Catalog.lean), `mandatory` |
 | Minimum library size and uniqueness | $d=3$ | [Lean](../Boundary/Profile.lean), `unique_minimum` |
-| Minimum size and at least two different optima | $d=4$ | [Lean](Four.lean), `four_lower`, `four_optima` |
-| Minimum size | $5\le d\le8$ | [Lean](Examples.lean), `minimal5` through `minimal8` |
-| General minimum-size formula beyond those instances | $d\ge9$ | Counting argument below, pending formalization |
+| All seven minimum libraries | $d=4$ | [Lean](FourAll.lean), `four_classification` |
+| General minimum-size formula | $d\ge2$ | [Lean](General.lean), `general_lower`, `general_minimal` |
+| The only positive-index equality $A_i=C_j$ | $(i,j)=(1,2)$ | [Lean](NoTie.lean), `catalan_tie_iff` |
+| Classification up to permutation and finite criterion | Every $d\ge1$ | [Lean](Classification.lean), `classification`, `unique_iff`, `finite_criterion` |
+
+**The exception.** At capacity four exactly seven different minimum libraries work. At every other positive capacity the minimum is unique, including the empty extra library at capacity one. For any list of at most the minimum length, testing the upper bound on every shape of sizes $0$ through $d$ suffices to certify optimality at **all** sizes. The length hypothesis matters. See [the classification](Classification.lean).
 
 The [formal minimum](../Boundary/Minimum.lean) counts named calls in explicit tree derivations. There is no sharing between holes. Reassociation, semantic simplification, arbitrary new theorems and wall time are outside the model.
 
@@ -62,13 +65,13 @@ The first family is mandatory. At $2\le n\le d$, a pure sequence tree already sp
 | 7 | 10,876 | 624 | 16 | 640 | (2,3) |
 | 8 | 52,462 | 2,054 | 30 | 2,084 | (2,4) |
 
-At capacity 4 the two choices differ on where to put the loop. Four single-loop trees force a hypothetical two-rule supplement to have exactly the two shapes $s(r(s(x,x)),x)$ and its mirror. These fail on $s(x,r(r(s(x,x))))$, which costs 7 calls against a target of 6. At capacities 5 through 8 the [finite certificates](Examples.lean) give sets of 5, 10, 16 and 30 test trees. Each tree needs a mixed rule, and [no two tests can use the same one](Obstructions.lean). Bitmaps speed up the disjointness check. A collision between different tests would make the certificate fail.
+At capacity 4 the two threshold choices differ on where to put the loop. Four single-loop trees force a hypothetical two-rule supplement to have exactly the two shapes $s(r(s(x,x)),x)$ and its mirror. These fail on $s(x,r(r(s(x,x))))$, which costs 7 calls against a target of 6. At capacities 5 through 8 the [finite certificates](Examples.lean) give sets of 5, 10, 16 and 30 test trees. Each tree needs a mixed rule, and [no two tests can use the same one](Obstructions.lean). Bitmaps speed up the disjointness check. A collision between different tests would make the certificate fail. The [full classification](FourAll.lean) finds five further optima outside this threshold family. [MidUnique.lean](MidUnique.lean) proves uniqueness at capacities 2, 5, 6 and 7.
 
 ## A general counting argument
 
-**Status.** The following fractional counting argument is a mathematical draft. Lean independently checks the small capacities above and the construction for every capacity. No claim of historical priority is intended.
+[Catalan.lean](Catalan.lean) counts contexts and proves the Catalan step by a tree bijection. [General.lean](General.lean) scales the fractions below to natural numbers before double counting. The proof uses the product of the layer denominators as a common multiple.
 
-For $d\ge2$ the proposed minimum number of extra patterns is
+For $d\ge2$ the minimum number of extra patterns is
 
 $$
 M_d=\sum_{j=2}^{d} C_j+\sum_{i=1}^{d-2} \min\{A_i,C_{d-1-i}\}.
@@ -108,12 +111,45 @@ The last row uses $A_a\ge A_4=70$ in the original denominator for $U$. Each row 
 
 ### When does the formula force a unique choice?
 
-This consequence is also a paper argument. For $d\ge8$, every genuinely two-sided mixed pattern ($a,b>0$) takes strictly less than one unit of weight. The small-$e$ rows are strict. Equality in the estimate for $e\ge4$ would require $e=4$ and $a=b=1$, hence $d=7$. A full-size single-target pattern also has weight below one. There is no slack in a minimum solution, so every mixed rule there must be one-sided.
+For $d\ge8$, every genuinely two-sided mixed pattern ($a,b>0$) takes strictly less than one unit of weight. The small-$e$ rows are strict. Equality in the estimate for $e\ge4$ would require $e=4$ and $a=b=1$, hence $d=7$. A full-size single-target pattern also has weight below one. There is no slack in a minimum solution, so every mixed rule there must be one-sided.
 
-For a fixed $i,j$ the targets form a complete bipartite graph on the $A_i$ upper contexts and the $C_j$ lower trees. Each allowed one-sided rule fixes an endpoint. To cover all edges, one side must be selected in full, since omitting a vertex on both sides would miss the edge joining them. Thus a strict inequality in every layer forces the unique minimum set. If a tie occurs, choosing either side in that layer yields two threshold constructions. This conditional statement leaves the arithmetic question of possible ties open.
+For a fixed $i,j$ the targets form a complete bipartite graph on the $A_i$ upper contexts and the $C_j$ lower trees. Each allowed one-sided rule fixes an endpoint. To cover all edges, one side must be selected in full, since omitting a vertex on both sides would miss the edge joining them. Thus a strict inequality in every layer forces the unique minimum set. This is the role of `general_unique_no_tie` in [General.lean](General.lean).
+
+### The only tie
+
+For $i\ge1$, [NoTie.lean](NoTie.lean) proves that $(i+1)C_i=C_j$ holds exactly when $(i,j)=(1,2)$. The tie belongs to $d=i+j+1=4$. For $d\ge8$ this removes the hypothesis in the preceding argument. The five extra optima at capacity four require a separate analysis because the strict weight estimates only apply at larger capacities.
+
+Here is the arithmetic. A tie forces $j>i$. Check $i=1,2,3$ using the values $1,2,5,14,42$ and strict growth. Otherwise set $m=i+1$ and $j=i+k$, with $k>0$. Each Catalan ratio from $i\ge4$ is at least three. Under the tie hypothesis, $3^k\le m$.
+
+For $0\le t\le k$, write
+
+$$
+2m\,4^t C_i=(2m+3t)C_{i+t}+f_t.
+$$
+
+Set $u=2i+1$ and $B_t=2t^2+4t$. We have $B_t<u$ throughout. For $k=1$ this follows from $i\ge4$. For $k\ge2$, induction gives $B_k+2\le 2\cdot3^k\le2m$.
+
+Start with $f_0=0$. Put $n=i+t$ and $g=4C_n-C_{n+1}$. The Catalan step gives $(2n+1)g=3C_{n+1}$, so $g>0$ and $ug\le3C_{n+1}$. Substitution gives
+
+$$
+f_{t+1}=4f_t+(t+1)g.
+$$
+
+In particular $f_t>0$ for $t>0$. Inductively $uf_t\le B_t C_n$, since the next step satisfies
+
+$$
+uf_{t+1}\le B_t(C_{n+1}+g)+3(t+1)C_{n+1}
+\le (B_t+3+3(t+1))C_{n+1}\le B_{t+1}C_{n+1}.
+$$
+
+Hence $0<f_k<C_j$. Under a tie, $C_j=m C_i$ divides the left side of the defining equation for $f_k$. This is impossible with a strictly positive remainder below $C_j$.
+
+### Why testing small shapes can suffice
+
+At the minimum length the lower-bound proof already forces the list into one of the classified permutation classes using only targets through size $d$. Each class has a separate all-size upper-bound proof. This gives the finite criterion. It gives no such guarantee for a longer list or for a sample of the small shapes.
 
 ## Reproduce
 
-From the project root with the pinned Lean release and Python on the path, run `python3 profiles.py`. It compiles the formal proofs, checks the listed axiom dependencies, constructs the small libraries, compares their lengths to independent binary-tree counts, and checks a sample of minimum costs. `python3 profiles.py --full` extends the last comparison to all 258,563 shapes through size 9 for four capacity-3 libraries. Neither command formally verifies the fractional counting argument.
+From the project root with the pinned Lean release and Python on the path, run `python3 profiles.py`. It rebuilds the formal proofs, audits the listed axioms, checks the counts of small libraries, and compares minimum costs on a sample. `python3 profiles.py --full` checks each of 258,563 shapes through size nine for four capacity-three libraries, then 52,465 shapes through size eight for all seven capacity-four optima. The comparisons test implementations. The theorems quantify over every size.
 
 [Open problems](../docs/open-problems.md) · [Contribution guide](../CONTRIBUTING.md)
