@@ -7,6 +7,7 @@ import tempfile
 
 import compose
 import controls
+import distribution_d4 as d4
 import forge
 import lab
 
@@ -138,23 +139,52 @@ def verify(lines, limit):
     print(f"[完成] {len(tables[0])} 种形状，{len(tables[0])*len(tables)} 项最小值")
 
 
-def replay(limit):
+def verify_d4(lines, limit):
+    """逐库核对 Lean 的七个代表，库内排列不影响调用成本。"""
+    seen = set()
+    for name, mixed in d4.LIBRARIES_D4:
+        label, sep, row = lines.readline().strip().partition(" ")
+        rules = tuple(sorted(row.split(",")))
+        expected = tuple(sorted(d4.pure_d4() + mixed))
+        if label != "LIB" or not sep or rules != expected or rules in seen:
+            raise ValueError(f"容量四目录重复或与 Lean 不一致 {name}")
+        seen.add(rules)
+    if len(seen) != 7:
+        raise ValueError("容量四需要七组互异的最小库")
+    table = d4.compute_costs(limit)
+    d4.verify_worst(table, limit)
+    for n in range(limit + 1):
+        for w in forge.shapes(n):
+            expected = w + " " + " ".join(str(costs[w]) for costs in table.values())
+            if lines.readline().strip() != expected:
+                raise ValueError(f"容量四逐树最小值不一致，期望 {expected}")
+    if lines.read(1):
+        raise ValueError("容量四输出多余记录")
+    count = len(next(iter(table.values())))
+    print(f"[完成] 容量四，七套最小库，{count} 种形状，{7 * count} 项最小值")
+
+
+def replay(limit, *, four=False):
     env = dict(os.environ, LEAN_PATH=str(lab.ROOT / ".lake/build/lib"))
     if (lab.LOCAL / "lean").is_file():
         env["PATH"] = str(lab.LOCAL) + os.pathsep + env["PATH"]
     # 九节点的全部逐树输出单独限时，独立于单元测试的短时限。
     with tempfile.TemporaryFile("w+", encoding="utf-8", dir=lab.ROOT / ".lake") as rows:
-        subprocess.run(["lean", "--run", "Boundary/Counts.lean", str(limit)],
+        args = ["lean", "--run", "Boundary/Counts.lean", str(limit)]
+        if four:
+            args.append("four")
+        subprocess.run(args,
                        cwd=lab.ROOT, env=env, stdout=rows, check=True, timeout=1800)
         rows.seek(0)
-        verify(rows, limit)
+        (verify_d4 if four else verify)(rows, limit)
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--full", action="store_true", help="把逐树核对范围从 5 个内部节点扩至 9 个")
+    cli.add_argument("--full", action="store_true", help="容量三逐树核对至 9 个节点，容量四至 8 个节点")
     args = cli.parse_args()
     build()
     capacities()
     print(lab.execute(["lean", "Play/Profiles.lean"]), end="")
     replay(9 if args.full else 5)
+    replay(8 if args.full else 5, four=True)
