@@ -45,6 +45,8 @@ CAPACITY = {
         "unique_eight",
     ),
     "MidUnique": ("unique_two", "unique_five", "unique_six", "unique_seven"),
+    "NoTie": ("catalan_tie_iff", "no_tie"),
+    "Classification": ("unique_tight", "finite_criterion", "minimal_iff", "classification", "unique_iff"),
 }
 
 
