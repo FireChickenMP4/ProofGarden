@@ -28,6 +28,22 @@ CAPACITY = {
     "Obstructions": ("library_floor",),
     "Four": ("four_lower", "four_optima"),
     "Examples": ("minimal5", "minimal6", "minimal7", "minimal8"),
+    "FourAll": (
+        "sevenOptima4_spec",
+        "sevenOptima4_distinct",
+        "sevenOptima4_worst",
+        "four_classification",
+        "four_minimal_classification",
+    ),
+    "Catalan": ("exactCtx_length", "catalan_step", "below_ratio_mono"),
+    "General": (
+        "optimal_threshold",
+        "general_lower",
+        "general_minimal",
+        "general_unique_or_tie",
+        "general_unique_no_tie",
+        "unique_eight",
+    ),
 }
 
 
