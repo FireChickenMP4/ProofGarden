@@ -44,6 +44,7 @@ CAPACITY = {
         "general_unique_no_tie",
         "unique_eight",
     ),
+    "MidUnique": ("unique_two", "unique_five", "unique_six", "unique_seven"),
 }
 
 

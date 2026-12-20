@@ -65,7 +65,7 @@ private theorem listSum_swap {α β : Type} (xs : List α) (ys : List β) (f : �
       simp only [List.map_cons, listSum, ihb]
       omega
 
-private theorem listSum_le_of_forall {α : Type} (xs : List α) (f g : α → Nat)
+theorem listSum_le_of_forall {α : Type} (xs : List α) (f g : α → Nat)
     (h : ∀ a ∈ xs, f a ≤ g a) : listSum (xs.map f) ≤ listSum (xs.map g) := by
   induction xs with
   | nil => exact Nat.le_refl _
@@ -73,7 +73,7 @@ private theorem listSum_le_of_forall {α : Type} (xs : List α) (f g : α → Na
     simp only [List.map_cons, listSum]
     exact Nat.add_le_add (h a (.head _)) (ih (fun b hb => h b (.tail _ hb)))
 
-private theorem listSum_eq_imp_forall_eq {α : Type} (xs : List α) (f g : α → Nat)
+theorem listSum_eq_imp_forall_eq {α : Type} (xs : List α) (f g : α → Nat)
     (hle : ∀ a ∈ xs, f a ≤ g a)
     (heq : listSum (xs.map f) = listSum (xs.map g)) :
     ∀ a ∈ xs, f a = g a := by
@@ -119,7 +119,7 @@ private theorem listSum_ite_pos {α : Type} (xs : List α) (p : α → Bool)
   obtain ⟨a, ma, pa⟩ := h
   exact List.length_pos_of_mem (List.mem_filter.mpr ⟨ma, pa⟩)
 
-private theorem filter_length_le_of_nodup {α : Type} [DecidableEq α]
+theorem filter_length_le_of_nodup {α : Type} [DecidableEq α]
     (xs : List α) (nd : xs.Nodup) (p : α → Bool) (ys : List α)
     (sub : ∀ a ∈ xs, p a = true → a ∈ ys) :
     (xs.filter p).length ≤ ys.length :=
@@ -134,7 +134,7 @@ private theorem listSum_perm {xs ys : List Nat} (hp : xs.Perm ys) : listSum xs =
   | swap a b _ => simp [listSum]; omega
   | trans _ _ ih1 ih2 => exact ih1.trans ih2
 
-private theorem nodup_map_inj' {α β : Type} {f : α → β} {xs : List α}
+theorem nodup_map_inj' {α β : Type} {f : α → β} {xs : List α}
     (inj : ∀ a b, f a = f b → a = b) (nd : xs.Nodup) : (xs.map f).Nodup := by
   induction xs with
   | nil => exact .nil
@@ -161,7 +161,7 @@ private theorem series_one_zero_nil : series 1 0 = [] :=
     have := (series_iff.mp h).2
     omega
 
-private theorem series_inserts_nodup (lo : Nat) : ((series 1 lo).bind inserts).Nodup := by
+theorem series_inserts_nodup (lo : Nat) : ((series 1 lo).bind inserts).Nodup := by
   rw [List.Nodup, List.pairwise_bind]
   refine ⟨fun t ht => ?_, ?_⟩
   · have bt := (series_iff.mp ht).1
@@ -193,7 +193,7 @@ private theorem series_inserts_nodup (lo : Nat) : ((series 1 lo).bind inserts).N
     exact ne (hp1.symm.trans hp2)
 
 /- 二、纯串联目录长度与最优阈值匹配。 -/
-private theorem exactPure_disjoint_append (lo hi : Nat) (h : lo ≤ hi) :
+theorem exactPure_disjoint_append (lo hi : Nat) (h : lo ≤ hi) :
     (series lo hi).length = sumBetween lo hi catalan := by
   rw [sumBetween_eq_range h, sumRangeFrom_eq_listSum_map]
   have hlen : ((List.range (hi - lo + 1)).bind fun k => exactPure (lo + k)).length =
@@ -487,10 +487,10 @@ private theorem ctxPlugSide_length {c : Ctx} (hc : ctxBinary c = true) (q : Tree
     simp [ctxPlugSide, ih hc.2, leafCtxs_length hc.1, ctxSize]
     omega
 
-private def belowTargets (c : Ctx) (b : Tree) (e : Nat) : List Tree :=
+def belowTargets (c : Ctx) (b : Tree) (e : Nat) : List Tree :=
   (exactPure e).bind fun q => (leafCtxs b).map fun k => plug c (r (plug k q))
 
-private theorem belowTargets_length {c : Ctx} {b : Tree} (hb : binary b = true) (e : Nat) :
+theorem belowTargets_length {c : Ctx} {b : Tree} (hb : binary b = true) (e : Nat) :
     (belowTargets c b e).length = (size b + 1) * catalan e := by
   rw [belowTargets, length_bind_eq]
   have hm : (exactPure e).map (fun q => ((leafCtxs b).map fun k => plug c (r (plug k q))).length) =
@@ -501,12 +501,12 @@ private theorem belowTargets_length {c : Ctx} {b : Tree} (hb : binary b = true) 
   rw [hm, listSum_map_const, Nat.mul_comm]
   rfl
 
-private def aboveTargets (c : Ctx) (b : Tree) (e : Nat) : List Tree :=
+def aboveTargets (c : Ctx) (b : Tree) (e : Nat) : List Tree :=
   (exactPure e).bind fun q =>
     ((ctxPlugSide c q).map fun c' => plug c' (r b)) ++
     ((leafCtxs q).map fun k => plug (ctxComp k c) (r b))
 
-private theorem aboveTargets_length {c : Ctx} (hc : ctxBinary c = true) (b : Tree) (e : Nat) :
+theorem aboveTargets_length {c : Ctx} (hc : ctxBinary c = true) (b : Tree) (e : Nat) :
     (aboveTargets c b e).length = (ctxSize c + e + 1) * catalan e := by
   rw [aboveTargets, length_bind_eq]
   have hm : (exactPure e).map (fun q =>
@@ -527,7 +527,7 @@ private theorem leafCtxs_plug_x {k : Ctx} (hk : ctxBinary k = true) :
     k ∈ leafCtxs (plug k x) :=
   (leafCtxs_mem (by simp [plug_binary, hk, binary])).mpr ⟨hk, rfl⟩
 
-private theorem side_one_loop {c : Ctx} {b : Tree} (hc : ctxBinary c = true) (hb : binary b = true)
+theorem side_one_loop {c : Ctx} {b : Tree} (hc : ctxBinary c = true) (hb : binary b = true)
     {z : Tree} (hz : z ∈ side (plug c (r b))) :
     ∃ cz bz, ctxBinary cz = true ∧ binary bz = true ∧ z = plug cz (r bz) ∧
       ((cz = c ∧ bz = b) ∨
@@ -693,7 +693,7 @@ private theorem side_plug_binary {c : Ctx} {b : Tree} (hc : ctxBinary c = true) 
   rw [plug_size, size]
   rcases hcases with ⟨rfl, rfl⟩ | ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> omega
 
-private theorem layer_test {d i : Nat} (h1 : 1 ≤ i) (h2 : i ≤ d - 2) {t : Tree}
+theorem layer_test {d i : Nat} (h1 : 1 ≤ i) (h2 : i ≤ d - 2) {t : Tree}
     (ht : t ∈ layer i (d - 1 - i)) : Test d t := by
   obtain ⟨c, b, bc, sc, bb, sb, rfl⟩ := layer_mem_iff.mp ht
   refine ⟨?_, ?_, side_plug_binary bc bb (by omega) (by omega)⟩
@@ -701,20 +701,20 @@ private theorem layer_test {d i : Nat} (h1 : 1 ≤ i) (h2 : i ≤ d - 2) {t : Tr
   · rw [plug_tips bc, tips, tips_binary bb, sc, sb]; omega
 
 /- 四、整数缩放后的双计数下界。 -/
-private def layerMax (d i : Nat) : Nat := max (ctxCount i) (catalan (d - 1 - i))
+def layerMax (d i : Nat) : Nat := max (ctxCount i) (catalan (d - 1 - i))
 
-private def denom (d : Nat) : Nat := prodRangeFrom 1 (d - 2) (layerMax d)
+def denom (d : Nat) : Nat := prodRangeFrom 1 (d - 2) (layerMax d)
 
-private theorem denom_pos (d : Nat) : 0 < denom d :=
+theorem denom_pos (d : Nat) : 0 < denom d :=
   prodRangeFrom_pos (fun _ _ _ => Nat.lt_of_lt_of_le (catalan_pos _) (Nat.le_max_right _ _))
 
 private theorem layerMax_dvd_denom {d i : Nat} (h1 : 1 ≤ i) (h2 : i ≤ d - 2) :
     layerMax d i ∣ denom d :=
   dvd_prodRangeFrom h1 (by omega)
 
-private def layerWeight (d i : Nat) : Nat := denom d / layerMax d i
+def layerWeight (d i : Nat) : Nat := denom d / layerMax d i
 
-private theorem layerMax_mul_layerWeight {d i : Nat} (h1 : 1 ≤ i) (h2 : i ≤ d - 2) :
+theorem layerMax_mul_layerWeight {d i : Nat} (h1 : 1 ≤ i) (h2 : i ≤ d - 2) :
     layerMax d i * layerWeight d i = denom d :=
   Nat.mul_div_cancel' (layerMax_dvd_denom h1 h2)
 
@@ -735,7 +735,7 @@ def hitWeight (d : Nat) (z : Tree) : Nat :=
     let i := 1 + k
     ((layer i (d - 1 - i)).filter fun t => (side t).contains z).length * layerWeight d i)
 
-private theorem listSum_single_le {xs : List Nat} {f : Nat → Nat} {k0 : Nat}
+theorem listSum_single_le {xs : List Nat} {f : Nat → Nat} {k0 : Nat}
     (hzero : ∀ k ∈ xs, k ≠ k0 → f k = 0) (nd : xs.Nodup) :
     listSum (xs.map f) ≤ f k0 := by
   induction xs with
@@ -754,7 +754,7 @@ private theorem listSum_single_le {xs : List Nat} {f : Nat → Nat} {k0 : Nat}
     · rw [hzero a (.head _) ha, Nat.zero_add]
       exact ih (fun b hb hne => hzero b (.tail _ hb) hne) ndAs
 
-private theorem listSum_pair_le {xs : List Nat} {f : Nat → Nat} {k1 k2 : Nat}
+theorem listSum_pair_le {xs : List Nat} {f : Nat → Nat} {k1 k2 : Nat}
     (hzero : ∀ k ∈ xs, k ≠ k1 → k ≠ k2 → f k = 0) (nd : xs.Nodup) :
     listSum (xs.map f) ≤ f k1 + f k2 := by
   induction xs with
@@ -963,7 +963,7 @@ private theorem uv_bound {a b e : Nat} (ha : 1 ≤ a) (hb : 1 ≤ b) (he : 1 ≤
           have h := fromRatLt (by omega) (by omega) hU hV (by decide)
           exact ⟨Nat.le_of_lt h, fun _ => h⟩
 
-private theorem layer_term_zero {d i : Nat} {z : Tree}
+theorem layer_term_zero {d i : Nat} {z : Tree}
     (h : ∀ t ∈ layer i (d - 1 - i), z ∉ side t) :
     ((layer i (d - 1 - i)).filter fun t => (side t).contains z).length * layerWeight d i = 0 := by
   have he : (layer i (d - 1 - i)).filter (fun t => (side t).contains z) = [] := by
@@ -984,7 +984,7 @@ private theorem layer_term_zero {d i : Nat} {z : Tree}
     omega
   rw [he]; exact Nat.zero_mul _
 
-private theorem hitWeight_eq_zero {d : Nat} {z : Tree}
+theorem hitWeight_eq_zero {d : Nat} {z : Tree}
     (h : ∀ i, 1 ≤ i → i ≤ d - 2 → ∀ t ∈ layer i (d - 1 - i), z ∉ side t) :
     hitWeight d z = 0 := by
   unfold hitWeight
@@ -998,7 +998,7 @@ private theorem hitWeight_eq_zero {d : Nat} {z : Tree}
     rw [listSum_map_const, Nat.mul_zero]
   exact Nat.eq_zero_of_le_zero (h0z ▸ h0)
 
-private theorem hitWeight_bound_core {d : Nat} (hd : 7 ≤ d) (z : Tree) :
+theorem hitWeight_bound_core {d : Nat} (hd : 7 ≤ d) (z : Tree) :
     hitWeight d z ≤ denom d ∧
     (8 ≤ d → hitWeight d z = denom d →
       (∃ b, binary b = true ∧ 1 ≤ size b ∧ size b ≤ d - 2 ∧ z = r b ∧
@@ -1368,7 +1368,7 @@ private theorem hitWeight_bound_core {d : Nat} (hd : 7 ≤ d) (z : Tree) :
       exact Nat.eq_zero_of_le_zero (h0z ▸ h0)
     exact ⟨by omega, fun _ => by omega, fun _ _ _ => by omega⟩
 
-private theorem double_count {d : Nat} (hd : 7 ≤ d) {rest : List Tree}
+theorem double_count {d : Nat} (hd : 3 ≤ d) {rest : List Tree}
     (cover : ∀ i, 1 ≤ i → i ≤ d - 2 → ∀ t ∈ layer i (d - 1 - i), ∃ z ∈ rest, z ∈ side t) :
     mixedFloor d * denom d ≤ listSum (rest.map (hitWeight d)) := by
   have hLHS : mixedFloor d * denom d =
@@ -1428,7 +1428,7 @@ theorem general_lower {d : Nat} (hd : 2 ≤ d) {ps : List Tree} (ok : UpTo d ps)
   apply Nat.add_le_add_left
   by_cases h7 : 7 ≤ d
   · have hD := denom_pos d
-    have hlow := double_count h7 (fun i h1 h2 t mt => by
+    have hlow := double_count (by omega : 3 ≤ d) (fun i h1 h2 t mt => by
       obtain ⟨z, hz, mz⟩ := hits t (layer_test h1 h2 mt)
       exact ⟨z, mz, hz⟩)
     have hhigh : listSum (rest.map (hitWeight d)) ≤ rest.length * denom d := by
@@ -1496,7 +1496,7 @@ theorem general_minimal {d : Nat} (hd : 2 ≤ d) :
     exact general_lower hd ok
 
 /- 五、d ≥ 8 的唯一性与平局二分定理。 -/
-private theorem one_sided_hits_layer {d i : Nat} (h1 : 1 ≤ i) (h2 : i ≤ d - 2)
+theorem one_sided_hits_layer {d i : Nat} (h1 : 1 ≤ i) (h2 : i ≤ d - 2)
     {c : Ctx} {b : Tree} (hc : ctxBinary c = true) (hb : binary b = true)
     (hsize : ctxSize c = i) (hbsize : size b = d - 1 - i) :
     ∀ {z : Tree},
@@ -1532,7 +1532,7 @@ theorem general_unique_or_tie {d : Nat} (hd : 8 ≤ d) {ps : List Tree}
   have hD := denom_pos d
   have hlen : ps.length = pureFloor d + rest.length := by
     rw [perm.length_eq, List.length_append, pureFloor, exactPure_disjoint_append 2 d (by omega)]
-  have hlow := double_count (by omega : 7 ≤ d) (fun i h1 h2 t mt => by
+  have hlow := double_count (by omega : 3 ≤ d) (fun i h1 h2 t mt => by
     obtain ⟨z, hz, mz⟩ := hits t (layer_test h1 h2 mt)
     exact ⟨z, mz, hz⟩)
   have hhigh : listSum (rest.map (hitWeight d)) ≤ rest.length * denom d := by
@@ -1936,10 +1936,10 @@ private theorem sumRangeFrom_7 (f : Nat → Nat) {a2 a3 a4 a5 a6 a7 a8 : Nat}
     h2, h3, h4, h5, h6, h7, h8]
   omega
 
-private theorem min_eq {a b c d : Nat} (ha : a = c) (hb : b = d) : min a b = min c d := by
+theorem min_eq {a b c d : Nat} (ha : a = c) (hb : b = d) : min a b = min c d := by
   rw [ha, hb]
 
-private theorem ne_of_eq {a b c d : Nat} (ha : a = c) (hb : b = d) (h : c ≠ d) : a ≠ b := by
+theorem ne_of_eq {a b c d : Nat} (ha : a = c) (hb : b = d) (h : c ≠ d) : a ≠ b := by
   rw [ha, hb]; exact h
 
 theorem unique_eight {ps : List Tree} (ok : UpTo 8 ps) (tight : ps.length ≤ 2084) :
