@@ -18,6 +18,7 @@ Let $c_L(t)$ be the least call count in this grammar and $W_L(n)$ the maximum of
 | General minimum-size formula | $d\ge2$ | [Lean](General.lean), `general_lower`, `general_minimal` |
 | The only positive-index equality $A_i=C_j$ | $(i,j)=(1,2)$ | [Lean](NoTie.lean), `catalan_tie_iff` |
 | Classification up to permutation and finite criterion | Every $d\ge1$ | [Lean](Classification.lean), `classification`, `unique_iff`, `finite_criterion` |
+| Executable test and returned witness | Any positive $d$ with length at most $M_d$ | [Lean](Check.lean), `firstMiss_some`, `firstMiss_iff` |
 
 **The exception.** At capacity four exactly seven different minimum libraries work. At every other positive capacity the minimum is unique, including the empty extra library at capacity one. For any list of at most the minimum length, testing the upper bound on every shape of sizes $0$ through $d$ suffices to certify optimality at **all** sizes. The length hypothesis matters. See [the classification](Classification.lean).
 
@@ -71,7 +72,7 @@ At capacity 4 the two threshold choices differ on where to put the loop. Four si
 
 [Catalan.lean](Catalan.lean) counts contexts and proves the Catalan step by a tree bijection. [General.lean](General.lean) scales the fractions below to natural numbers before double counting. The proof uses the product of the layer denominators as a common multiple.
 
-For $d\ge2$ the minimum number of extra patterns is
+At capacity one, $M_1=0$. For $d\ge2$ the minimum number of extra patterns is
 
 $$
 M_d=\sum_{j=2}^{d} C_j+\sum_{i=1}^{d-2} \min\{A_i,C_{d-1-i}\}.
@@ -147,6 +148,8 @@ Hence $0<f_k<C_j$. Under a tie, $C_j=m C_i$ divides the left side of the definin
 ### Why testing small shapes can suffice
 
 At the minimum length the lower-bound proof already forces the list into one of the classified permutation classes using only targets through size $d$. Each class has a separate all-size upper-bound proof. This gives the finite criterion. It gives no such guarantee for a longer list or for a sample of the small shapes.
+
+[Try a list of three extra mixed patterns](../Play/CheckLibrary.lean) at capacity four. After `python3 profiles.py`, run `lake env lean Play/CheckLibrary.lean`. Changing one rule in the supplied library makes it fail on the tree `sxrrsxx`. The proof supports every positive capacity. The enumerator is intended for small capacities because it constructs ordered pairs of subtrees.
 
 ## Reproduce
 

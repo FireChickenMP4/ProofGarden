@@ -28,6 +28,8 @@ The minimum eight-template library omits this shortcut. Why can it still match t
 
 **Try the seven libraries.** Open [the offline comparison](docs/choice.html) in a browser after cloning. Each library has the same worst case. Changing how often loops occur changes which library wins on average. The [calculation](docs/choice.md) uses all 41,586 shapes with eight internal nodes.
 
+**Test your own choice.** Edit the three patterns in [CheckLibrary.lean](Play/CheckLibrary.lean). After `python3 profiles.py`, run `lake env lean Play/CheckLibrary.lean`. The checker validates the length and tests all 121 shapes through size four, stopping at the first failure. The [finite criterion](Capacity/Check.lean) explains why success certifies every size.
+
 ## Reproduce the result
 
 Use the official **Lean 4.12.0** release with Lake, Python 3.10+ and a trusted checkout. The archived experiments compare the full compiler version on Linux x86_64. Python uses the standard library. The runners prefer `../../work/lean-4.12.0-linux/bin/lean` if present, then use `PATH`.

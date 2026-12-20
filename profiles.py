@@ -48,6 +48,7 @@ CAPACITY = {
     "MidUnique": ("unique_two", "unique_five", "unique_six", "unique_seven"),
     "NoTie": ("catalan_tie_iff", "no_tie"),
     "Classification": ("unique_tight", "finite_criterion", "minimal_iff", "classification", "unique_iff"),
+    "Check": ("firstMiss_some", "firstMiss_iff", "check_four"),
 }
 
 
@@ -186,5 +187,6 @@ if __name__ == "__main__":
     build()
     capacities()
     print(lab.execute(["lean", "Play/Profiles.lean"]), end="")
+    print(lab.execute(["lean", "Play/CheckLibrary.lean"]), end="")
     replay(9 if args.full else 5)
     replay(8 if args.full else 5, four=True)
