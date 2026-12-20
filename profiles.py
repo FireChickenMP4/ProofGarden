@@ -1,5 +1,6 @@
 """从源文件重建最坏值证明，逐棵核对 Lean 与 Python 的最小调用数。"""
 import argparse
+from math import comb
 import os
 import subprocess
 import tempfile
@@ -22,6 +23,11 @@ CAPACITY = {
     "Packing": ("packing", "hard_tree"),
     "Cutting": ("cutting", "exact_worst"),
     "Catalog": ("catalog_worst", "agrees", "mandatory"),
+    "Sparse": ("sparse_upper", "sparse_worst"),
+    "Library": ("compact_worst",),
+    "Obstructions": ("library_floor",),
+    "Four": ("four_lower", "four_optima"),
+    "Examples": ("minimal5", "minimal6", "minimal7", "minimal8"),
 }
 
 
@@ -53,6 +59,30 @@ def build():
             audit(name, text)
             if name in THEOREMS or name in CAPACITY:
                 print(text, end="", flush=True)
+
+
+def capacities():
+    """实际构造 Lean 中的目录，再用有序二叉树计数独立复核长度。"""
+    out = lab.execute(["lean", "--stdin"], source="""
+import Capacity.Examples
+import Capacity.Four
+open Garden.Capacity
+#eval show IO Unit from do
+  for (lo,hi) in [(0,0),(0,1),(0,2),(1,1),(1,2),(1,3),(2,3),(2,4)] do
+    let d := lo+hi+2
+    let w := (List.range 19).map fun n => toString (worst d n)
+    IO.println s!"{d} {lo} {hi} {(series 2 d).length} {(compact lo hi).length} {String.intercalate " " w}"
+""")
+    cases = [(0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (1, 3), (2, 3), (2, 4)]
+    binary = [comb(2*n, n)//(n+1) for n in range(9)]
+    for (lo, hi), line in zip(cases, out.splitlines(), strict=True):
+        d = lo + hi + 2
+        pure = sum(binary[2:d+1])
+        mixed = sum(binary[1:hi+1]) + sum(comb(2*n, n) for n in range(1, lo+1))
+        curve = [1] + [n + 1 + max(1, (2*n+1)//(d+1)) for n in range(1, 19)]
+        if line.split() != list(map(str, [d, lo, hi, pure, pure+mixed, *curve])):
+            raise ValueError(f"容量 {d} 的目录或最坏值不一致 {line}")
+        print(f"[完成] 容量 {d}，阈值 ({lo},{hi})，串联 {pure}，含循环 {mixed}，共 {pure+mixed}")
 
 
 def verify(lines, limit):
@@ -106,4 +136,5 @@ if __name__ == "__main__":
     cli.add_argument("--full", action="store_true", help="把逐树核对范围从 5 个内部节点扩至 9 个")
     args = cli.parse_args()
     build()
+    capacities()
     replay(9 if args.full else 5)
