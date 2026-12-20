@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+type: software
+title: ProofGarden
+message: "If you use ProofGarden, cite the software and record the Git commit you ran."
+authors:
+  - name: ProofGarden contributors
+repository-code: "https://github.com/FireChickenMP4/ProofGarden"
+url: "https://github.com/FireChickenMP4/ProofGarden"
+license: Apache-2.0
+abstract: >-
+  A Lean 4 research project on reusable proof templates. ProofGarden measures
+  theorem calls in a grammar of atomic actions, loops and ordered composition.
+  It includes formal bounds on worst-case proof costs, checkable examples and
+  deterministic search experiments.
+keywords:
+  - Lean 4
+  - proof reuse
+  - tree covering
+  - formal verification
+  - library learning

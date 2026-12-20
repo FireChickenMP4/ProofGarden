@@ -1,0 +1,29 @@
+name: Counterexample or reproduction
+description: Show a tree, proof or experiment whose result needs checking.
+body:
+  - type: textarea
+    id: claim
+    attributes:
+      label: Which claim did you test?
+      description: Include the library, capacity, cost measure and size limit when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Smallest example or command
+      placeholder: "loop(loop(pour))"
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Expected result and what happened
+      description: Include a shorter derivation or a failing check if available.
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Git commit, Lean version and platform
+      description: Please remove personal information from shared output.
