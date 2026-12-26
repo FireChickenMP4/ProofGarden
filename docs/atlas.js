@@ -66,7 +66,23 @@ function boundary(cut) {
   return (ends[0] + ends[1]) / 2;
 }
 
-if (typeof module !== "undefined") module.exports = {rational, aggregate, rank, decimal, boundary};
+// 图上的刻度按近似值绘制。判断极限赢家时用整分数交叉相乘，保留分界的不确定区间。
+function longRun(phase, [p, q]) {
+  if (p === 0n) return "all";
+  function compare(end) {
+    const [a, b = 1n] = end.split("/").map(BigInt);
+    return p*b - a*q;
+  }
+  let result = phase.first;
+  for (const cut of phase.crossings) {
+    if (compare(cut.interval[0]) < 0) break;
+    if (compare(cut.interval[1]) <= 0) return null;
+    result = cut.after;
+  }
+  return result;
+}
+
+if (typeof module !== "undefined") module.exports = {rational, aggregate, rank, decimal, boundary, longRun};
 if (typeof document !== "undefined") initAtlas(atlasData);
 
 function initAtlas(data) {
@@ -170,6 +186,16 @@ function initAtlas(data) {
     const gap = mode === "ninth" ? "比原八条库每题省 " + decimal(base-best, mass) + " 次。" :
       next ? "比下一名 " + next.name + " 每题省 " + decimal(next.cost-best, mass) + " 次。" : "";
     $("summary").textContent = "平均调用 " + decimal(best, mass) + " 次。" + gap;
+    const final = longRun(data.limits[mode], rational(alpha));
+    if (final === "all") {
+      $("future").textContent = "只有纯串联题形有权重，各套选法在每个规模上都并列。";
+    } else if (!final) {
+      $("future").textContent = "输入值落在交点的有理包围区间内。当前精度不足以区分极限赢家。";
+    } else {
+      $("future").textContent = "保持这个权重，当规模足够大时，" + final.join(" / ") +
+        (final.length > 1 ? " 并列最省。" : " 最省。") +
+        (winners.join() === final.join() ? "这仍允许中途换赢家。" : "和当前结果不同。具体从哪个规模开始还未知。");
+    }
     $("rankTitle").textContent = mode === "four" ? "七套库的平均成本" : "加入一条后的平均成本";
     $("kind").textContent = mode === "four" ? "库" : "新规则";
     $("precision").textContent = "按整数总成本排名，显示到六位小数。“多用”指每题比第一名多调用几次。";
@@ -213,10 +239,12 @@ function initAtlas(data) {
       "七套库都能守住相同的最坏成本。换一批题目，看哪套库平均用的定理调用最少。" :
       "容量三的八条库已守住最坏成本。再给一个位置，从 20 条候选中选一条来省调用。";
     $("lesson").textContent = four ?
-      "固定规模 7，从左到右试点下方分界段。F 在两头胜出，中间先让给 A，再让给 B。只试几个权重，容易漏掉 A。" :
+      "固定规模 7，从左到右点选图下的分界段。F 在两头胜出，中间先让给 A，再让给 B。只试几个权重，容易漏掉 A。" :
       "固定权重 0.1，比较规模 8 和 9。只多一个内部节点，最值得加的规则就变了。";
     $("try").textContent = four ? "回到规模 7，试试 A" : "试试规模 9";
     $("try").onclick = () => update(four ? 7 : 9, "0.1");
+    $("reversal").textContent = "试试规模 64，α = " + (four ? "0.6" : "0.677");
+    $("reversal").onclick = () => update(64, four ? "0.6" : "0.677");
     delete $("switchTitle").dataset.size;
     drawMap();
     update(n, alpha);

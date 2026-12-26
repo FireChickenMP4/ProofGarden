@@ -38,6 +38,9 @@ def residual(machine, k, scale):
 
 def mixing(machine, v, k, s):
     """用真实误差传播矩阵的逐项下界证明零和向量的收缩率。每步分母为 s²。"""
+    if (not 0 < k or 2*(k+1) > s or len(v) != len(machine.loop)
+            or any(x < 0 for x in v) or sum(v) != s):
+        raise ValueError("需要有效概率向量和非负的逐项下界")
     states = range(len(v))
     lower = [[0] * len(v) for _ in states]
     for i in states:
@@ -51,7 +54,7 @@ def mixing(machine, v, k, s):
     for m in range(1, 13):
         overlap = min(sum(min(a, b) for a, b in zip(x, y, strict=True))
                       for x in power for y in power)
-        if overlap:
+        if overlap > 0:
             return m, Fraction(overlap, s**(2*m))
         power = [[sum(power[i][h]*lower[h][j] for h in states) for j in states]
                  for i in states]

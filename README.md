@@ -64,6 +64,8 @@ The exporter covers five historical libraries. The newer eight-template and capa
 | Why is four the only exception? | [Catalan equality](Capacity/NoTie.lean) and [classification](Capacity/Classification.lean) |
 | Can 29 tests replace 121? Which ninth rule should I add? | [Minimum test suites and exact switches](docs/finite.md) |
 | Can the same library win, lose and win again? | [Interactive chart for sizes 2 to 64](docs/atlas.html) and [exact calculation](docs/horizon.md) |
+| Can a winner at size 64 still lose in the long run? | [Three reversals](docs/limit.md) and [the limiting winners for all positive weights](docs/long-run.md) |
+| Does the order of winners eventually stabilize? | [A uniform large-size argument and the rate of convergence](docs/uniform.md) |
 | How can an algorithm certify that a derivation is shortest? | [Minimum.lean](Boundary/Minimum.lean) and [Audit.lean](Boundary/Audit.lean) |
 | How do we extract patterns from old proofs? | [Forge](Forge/README.md) and [the extraction code](Forge/Extract.lean) |
 | Do shorter proofs reduce search effort? | [Arena](Arena/README.md) and [bounded search](Boundary/README.md) |

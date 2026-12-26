@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
-const {rank, rational, decimal, boundary} = require("../docs/atlas.js");
+const {rank, rational, decimal, boundary, longRun} = require("../docs/atlas.js");
 
 const code = fs.readFileSync(path.join(__dirname, "../docs/atlas-data.js"), "utf8");
 const data = JSON.parse(JSON.stringify(vm.runInNewContext(code + "\natlasData")));
@@ -52,4 +52,18 @@ assert.equal(uniform.best, 429831n);
 assert.equal(decimal(1n, 3n), "0.333333");
 assert.equal(decimal(1n, 10000000000n), "<0.000001");
 assert.equal(rank(data, "four", 64, rational("0.123456789")).winners[0], "B");
+for (const [mode, a, before, after] of [
+  ["four", "0.6", ["B"], ["F"]],
+  ["ninth", "0.677", ["rrx"], ["srxx", "sxrx"]],
+  ["ninth", "10.8", ["rrrx"], ["rrx"]]
+]) {
+  assert.deepEqual(rank(data, mode, 64, rational(a)).winners, before);
+  assert.deepEqual(longRun(data.limits[mode], rational(a)), after);
+}
+for (const phase of Object.values(data.limits)) {
+  assert.equal(longRun(phase, rational("0")), "all");
+  for (const cut of phase.crossings) {
+    for (const end of cut.interval) assert.equal(longRun(phase, weight(end)), null);
+  }
+}
 console.log("[完成] 选库图的有理分界、并列者与整数排名");

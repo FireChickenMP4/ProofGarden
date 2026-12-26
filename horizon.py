@@ -1,6 +1,7 @@
 """按内部节点数和循环数，精确汇总容量三与四的最少定理调用数。"""
 import argparse
 from dataclasses import asdict, dataclass
+from functools import cache
 import json
 from math import comb
 from pathlib import Path
@@ -165,11 +166,17 @@ def totals(machine, limit):
     return [unpack(value, n) for n, value in enumerate(cost)]
 
 
+@cache
+def canonical(rules):
+    """按不可变规则元组缓存小型约化机器，供数值计算与定理验证共用。"""
+    return compile_rules(rules).minimize()
+
+
 def compute(limit):
     """分别构建所有机器，保留最小化的转移表以便独立计算任意有理权重。"""
     machines, costs = {}, {}
     for name, rules in libraries():
-        machine = compile_rules(rules).minimize()
+        machine = canonical(rules)
         machines[name] = asdict(machine)
         costs[name] = totals(machine, limit)
     phases = {}
@@ -206,7 +213,10 @@ def verify_small(data, limit):
 
 def viewer_data(data):
     # 前端只需转移表和有理分界，选中一个权重后再用 BigInt 计算均值。
+    from phase_limit import chart_limits
+
     subset = {k: data[k] for k in ("limit", "phases", "machines")}
+    subset["limits"] = chart_limits(data["machines"])
     body = json.dumps(subset, separators=(",", ":"))
     return "// python3 horizon.py --viewer\nconst atlasData = " + body + ";\n"
 
@@ -234,6 +244,9 @@ def main():
         parser.error(f"页面使用固定上限 {LIMIT}")
     data = compute(args.max_size)
     if args.json:
+        from phase_limit import chart_limits
+
+        data["limits"] = chart_limits(data["machines"])
         print(json.dumps(data, separators=(",", ":")))
     elif args.viewer:
         print(viewer_data(data), end="")
@@ -244,7 +257,7 @@ def main():
         check_points(data)
         if VIEWER_DATA.read_text(encoding="utf-8") != viewer_data(data):
             raise ValueError("离线选库图与计算结果不一致")
-        print(f"[完成] {len(data['machines'])} 个库逐项核对至规模 8，正权重分界复核至规模 {LIMIT}，六组极限比较")
+        print(f"[完成] {len(data['machines'])} 个库逐项核对至规模 8，正权重分界复核至规模 {LIMIT}，全正权重极限分界")
     else:
         print("每行从左至右按正权重递增排列，方括号列出分界上的并列者。")
         for n in range(args.max_size+1):

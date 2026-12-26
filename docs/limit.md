@@ -8,6 +8,9 @@ for it. A strict comparison between limits implies the same comparison
 for all sufficiently large sizes **at that weight**. It supplies no
 explicit starting size and no common threshold across weights.
 
+The [whole-axis argument](long-run.md) uses this distribution and its
+pointwise error bounds to identify all minimizers of the limiting cost.
+
 ## Three reversals after size 64
 
 The two columns for each question compare the exact answer at size 64

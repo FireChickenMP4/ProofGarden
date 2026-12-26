@@ -42,9 +42,11 @@ For instance, at size 64 the switches are near 0.675857 and 10.736685.
 At zero all choices in each experiment tie because all trees with positive
 weight are pure sequences.
 
-These are finite ranges. A proof that either order persists beyond 64
-is open here. At [three fixed weights](limit.md) we can prove that a
-winner at size 64 eventually loses. The separate [single-loop identities and all-loop result](finite.md)
+These are finite ranges. The [uniform large-size argument](uniform.md)
+establishes the eventual order without determining its starting size.
+The [limiting comparison](long-run.md) covers every
+positive weight held fixed as size grows. At [three fixed weights](limit.md)
+a winner at size 64 eventually loses. The separate [single-loop identities and all-loop result](finite.md)
 apply without an upper size cutoff. The chart covers sizes 2 through 64.
 Its horizontal axis is logarithmic, from 0.001 to 100. The input also
 accepts smaller nonnegative weights. The calculation covers all positive
