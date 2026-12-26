@@ -92,8 +92,11 @@ $$
 U=\frac{1-qz-\sqrt D}{2pz},\qquad T(1,p)=\pi(p),\quad U(1,p)=1.
 $$
 
-The branch is positive for the square root at zero, and $U$ has a
-removable singularity there. The series for $T$ is jointly continuous
+Take $\sqrt D=w\sqrt{1-q^2z}$ with $w=\sqrt{1-z}$ positive on $z<1$
+and both roots on their principal branches. On the closed unit disk
+$|q^2z|\le225/256$, so the second factor is analytic even on a complex
+neighborhood of the disk times $I$. The singularity of $U$ at zero
+is removable. The series for $T$ is jointly continuous
 for real $p\in I$ and $|z|\le1$. Indeed the total probability of trees
 through size $m$ increases to 1. For any tolerance, a finite cutoff
 works locally in $p$ by continuity of finite sums, and compactness gives
@@ -117,10 +120,15 @@ The Jacobian of this reduced system is the restriction of $I-J_p$
 to the zero-sum subspace in coordinates. Its invertibility at every
 $p\in I$ follows from the verified bound $Dz<1/2$ in the
 [local inverse argument](long-run.md) (there $D,z$ denote norm bounds).
+Indeed $J_p$ has row sums one, so the zero-sum row space is invariant.
+The real inverse there extends by linearity to its complexification.
 For the omitted mirror candidate the tree reflection already gives
 equality of mean costs. The implicit function theorem now gives joint
 analyticity of the required state vectors in $w,p$ near the branch point.
-The same continuity and uniqueness argument identifies the branch.
+Joint continuity puts the series in the uniqueness neighborhood of
+each local solution for nearby real parameters and $|z|\le1$. Thus
+these solutions agree on their overlaps along the disk, including
+their parameter derivatives by uniqueness of analytic continuation.
 A finite cover of the compact parameter interval supplies uniform bounds
 on the local expansions and their first parameter derivatives.
 
@@ -151,6 +159,9 @@ $w^3$ times a function analytic in $w,p$. The same bounds hold after one
 $p$ derivative. All estimates are uniform by the finite cover above.
 Two integrations by parts of the boundary Fourier integral therefore give
 $O(n^{-2})$ for the remaining coefficients and their first $p$ derivatives.
+In the integrations one can first cut out an arc of radius $\varepsilon$
+about angle zero. The two endpoint terms vanish as $\varepsilon\to0$
+since the remainder and its first derivative both tend to zero there.
 The integral represents the coefficients by taking the radial limit
 of Cauchy's formula. The continuous differentiated remainder permits
 parameter differentiation under the integral.
@@ -198,5 +209,106 @@ largest required starting size, including the explicit high-weight bounds
 from Section 1, yields one $N$ independent of $a$. This argument does
 not give the smallest such $N$, nor does it make the finite switch
 locations identical to their limits.
+
+## 5. Which side does each switch approach from?
+
+For a finite switch $a_n$ with limit $a_*$ we obtain
+
+$$
+a_n=a_*+\kappa/n+O(n^{-3/2}).
+$$
+
+The last column gives strict bounds on $\kappa$. The size columns show
+$n(a_n-a_*)$ rounded to four decimals from the [finite data](atlas.html).
+
+| Switch as weight increases | 32 | 48 | 64 | Interval for $\kappa$ |
+|---|---:|---:|---:|---:|
+| B to F | 1.3203 | 1.2953 | 1.2840 | (1.251840, 1.251841) |
+| Mirror pair to `rrx` | -0.1818 | -0.1843 | -0.1855 | (-0.189021, -0.189020) |
+| `rrx` to `rrrx` | -15.3433 | -15.7006 | -15.8764 | (-16.394288, -16.394287) |
+
+Thus **at the limiting weights themselves**, sufficiently large finite
+sizes favor B, `rrx` and `rrrx`, respectively. The signs describe the side
+of approach. They do not establish monotonicity.
+
+### Deriving the displacement
+
+Use row vectors. Put $B_p(x)=qR(x)+pS(x,x)$ and
+$L_p(x)=qd_R(x)+pd_S(x,x)$, so $g=p+L_p(\pi)$.
+Let $J=B'_p(\pi)$ denote the state derivative, $E$ the matrix with
+every row $e_0$ and $K=(I-J+E)^{-1}$. This inverse exists since $I-J$
+is invertible on zero-sum rows and $I-J+E$ preserves row sums.
+Then $t=e_0 K$ has sum one and $tJ=t$. It is a probability vector
+since the finite stochastic matrix $J$ has a stationary distribution
+and this solution is unique.
+
+The first three coefficients of $U$ in $w$ are
+$1,-\sqrt{(1-p)/p},1/(2p)$. Comparing powers in the state equation gives
+
+$$
+T=\pi-\sqrt{(1-p)/p}\,t w+u w^2+O(w^3),\qquad
+u=\big[(1-p)S(t,t)-\pi+(p+1/(2p))e_0\big]K.
+$$
+
+Indeed the linear term is stationary. The quadratic term satisfies
+$u(I-J)=(1-p)S(t,t)-B_p(\pi)$, and $uE=e_0/(2p)$ fixes its sum.
+Thus the coefficient of $w^2$ in the numerator $H$ of Section 3 is
+
+$$
+H_2=L'_p(\pi)[u]+(1-p)d_S(t,t)-L_p(\pi).
+$$
+
+Keeping the second term after dividing coefficients by $u_n$ in
+Section 3 yields, uniformly in $p$,
+
+$$
+G_{M,n}=g+\frac{g/(2p(1-p))-H_2}{2n-1}+O(n^{-3/2}).
+$$
+
+The contribution from the quadratic term of $(1-q^2z)^{-1/2}$ cancels
+in the ratio. For either adjacent pair let $\Delta$ denote the first
+choice minus the second. At the limiting crossing $p_*$ we have
+$\Delta g=0$ and $(\Delta g)'\ne0$. Section 4 gives
+$p_n-p_*=O(1/n)$. Taylor expansion of the difference at $p_*$ and
+$a'(p)=-2(1-p)/p^3$ therefore give
+
+$$
+\kappa=-\frac{(1-p_*)\Delta H_2(p_*)}{p_*^3(\Delta g)'(p_*)}.
+$$
+
+### Certifying the numbers
+
+Run `python3 switch_shift.py` for outward-rounded endpoints in millionths.
+It uses the [same brackets and derivative enclosures](long-run.md)
+and bounds $H_2$ with rational arithmetic. Here are the error bounds
+in [the implementation](../switch_shift.py).
+
+Use a subscript 0 for evaluation at the midpoint $c$ and its approximate
+probability vector $v$. Let $h$ be the half-width, $D=\|K_0\|$ the
+maximum absolute row sum, $\delta$ the residual bound and $A$ the
+certified midpoint distance bound from mixing. Put
+$r=2(A+D(\delta+4h))$ and $\eta=4h+2(c+h)r$.
+The check $2D\eta<1$ guarantees $\|\pi-v\|_1\le r$ on the bracket.
+Indeed at a first exit of radius $r$ the fixed-point equation would
+give $r\le D(\delta+4h+\eta r)<r$. It also gives
+$\|J-J_0\|\le\eta$ by the bilinear formula for $B_p$.
+
+Subtract the equations for $t$ with the midpoint inverse on the right.
+Since $\|t\|_1=1$, its error is at most $d_t=D\eta$. The row multiplying
+$K$ in the formula for $u$ changes by at most
+$d_b=2d_t+r+2h+h/(2(c-h)^2)$, using the bilinear bound for $S$.
+Applying the same inverse identity to $u$ gives the error bound
+
+$$
+d_u=D(d_b+\eta\|u_0\|_1)/(1-D\eta).
+$$
+
+Let $M$ bound the absolute local increments. The gradient of $L_p$
+has norm at most $M$ and changes by at most $M\eta$. The change of
+$L_p(\pi)$ is bounded by $M(3h+r)$. Combining the three terms of $H_2$
+gives total error at most
+$M(d_u+\eta\|u_0\|_1+2d_t+4h+r)$. Finally the code checks that the
+slope interval excludes zero and evaluates the extreme endpoint
+combinations in the formula for $\kappa$.
 
 [Try size 64](atlas.html) | [Limiting switches](long-run.md) | [Open questions](open-problems.md)
