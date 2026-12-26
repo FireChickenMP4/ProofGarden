@@ -34,7 +34,7 @@ The minimum eight-template library omits this shortcut. Why can it still match t
 
 **Try the seven libraries.** Open [the offline comparison](docs/choice.html) in a browser after cloning. Each library has the same worst case. Changing how often loops occur changes which library wins on average. The [calculation](docs/choice.md) uses all 41,586 shapes with eight internal nodes.
 
-**Test your own choice.** Edit the three patterns in [CheckLibrary.lean](Play/CheckLibrary.lean). After `python3 profiles.py`, run `lake env lean Play/CheckLibrary.lean`. The checker validates the length and tests all 121 shapes through size four, stopping at the first failure. The [finite criterion](Capacity/Check.lean) explains why success certifies every size.
+**Test your own choice.** Edit the three patterns in [CheckLibrary.lean](Play/CheckLibrary.lean). After `python3 profiles.py`, run `lake env lean Play/CheckLibrary.lean`. The checker caps the library at 24 extra rules and tries 29 carefully chosen shapes, stopping at the first failure. Passing certifies every size. Lean proves [why 28 tests cannot suffice](Capacity/SuiteLower.lean) when choosing from the 121 shapes through size four.
 
 ## Reproduce the result
 

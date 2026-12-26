@@ -721,73 +721,12 @@ private theorem proof_only_frags {ps : List Tree} {t : Tree} {k : Nat}
              (hb big (fun q hq => sub q (frags_s_right _ _ q hq)))
   exact gen t k h t (fun _ h => h)
 
-private theorem proof_non_x {ps : List Tree} {z t : Tree} {k : Nat}
-    (h : Proof (ps ++ [z]) t k) (hx : z = x) : Proof ps t k := by
-  subst z
-  refine Proof.rec
-    (motive_1 := fun a i _ => Proof ps a i)
-    (motive_2 := fun p a i _ => Fill ps p a i)
-    .atom ?_ (fun _ e => .hole e) (fun _ e => .loop e) (fun _ _ h1 h2 => .seq h1 h2) h
-  intro q a i m nq _ fl
-  have m' : q ∈ library ps := by
-    simp only [library, List.mem_cons, List.mem_append, List.mem_singleton] at m ⊢
-    rcases m with rfl | rfl | mp | he
-    · exact .inl rfl
-    · exact .inr (.inl rfl)
-    · exact .inr (.inr mp)
-    · cases he with
-      | inl h => exact (nq h).elim
-      | inr h => cases h
-  exact .call m' nq fl
-
-private theorem needed_in_frags {base : List Tree} {z t : Tree}
-    (lt : cost (base ++ [z]) t < cost base t) : z ∈ frags t ∧ z ≠ x ∧ z ∉ library base := by
-  refine ⟨?_, ?_, ?_⟩
-  · cases Classical.em (z ∈ frags t) with
-    | inl hin => exact hin
-    | inr hnot =>
-      have pr := proof_only_frags (least (base ++ [z]) t).1
-      have inc : ∀ p ∈ (base ++ [z]).filter (fun q => (frags t).contains q), p ∈ base := by
-        intro p mp
-        rw [List.mem_filter, List.mem_append] at mp
-        rcases mp.1 with mb | mz
-        · exact mb
-        · simp only [List.mem_singleton] at mz
-          subst p
-          simp [hnot] at mp
-      have le := (least base t).2 _ (extend inc pr)
-      omega
-  · intro hx
-    have le := (least base t).2 _ (proof_non_x (least (base ++ [z]) t).1 hx)
-    omega
-  · intro hmem
-    have pr := (least (base ++ [z]) t).1
-    have drop : ∀ {a i}, Proof (base ++ [z]) a i → Proof base a i := by
-      intro a i h
-      refine Proof.rec
-        (motive_1 := fun a i _ => Proof base a i)
-        (motive_2 := fun p a i _ => Fill base p a i)
-        .atom ?_ (fun _ e => .hole e) (fun _ e => .loop e) (fun _ _ h1 h2 => .seq h1 h2) h
-      intro q a i m nq _ fl
-      have m' : q ∈ library base := by
-        simp only [library, List.mem_cons, List.mem_append, List.mem_singleton] at m
-        rcases m with rfl | rfl | mp | he
-        · exact .head _
-        · exact .tail _ (.head _)
-        · exact .tail _ (.tail _ mp)
-        · cases he with
-          | inl h => exact h ▸ hmem
-          | inr h => cases h
-      exact .call m' nq fl
-    have le := (least base t).2 _ (drop pr)
-    omega
-
-private theorem hits_in_rest {ps rest : List Tree} (ok : UpTo 4 ps)
+private theorem hits_in_rest {ps rest : List Tree}
     (perm : ps.Perm (series 2 4 ++ rest)) (t : Tree)
+    (costBound : cost ps t ≤ worst 4 (size t))
     (sz : size t ≤ 4) (lv : tips t = size t)
     (shapes : ∀ z ∈ side t, binary z = false ∧ 2 ≤ size z) :
     ∃ z ∈ side t, z ∈ rest := by
-  have costBound := ok t sz
   have budget : worst 4 (size t) ≤ tips t + 2 := by
     rw [lv]
     by_cases h1 : size t = 1
@@ -819,23 +758,73 @@ private theorem hits_in_rest {ps rest : List Tree} (ok : UpTo 4 ps)
     simp_all only [Bool.false_eq_true]
   exact ⟨z, inT, (List.mem_append.mp (perm.mem_iff.mp present)).resolve_left absent⟩
 
-private theorem perm_of_three_mem {rest : List Tree} (len : rest.length = 3)
-    {a b : Tree} (ma : a ∈ rest) (mb : b ∈ rest) (ne : a ≠ b) :
-    ∃ c, rest.Perm [a, b, c] := by
-  have nd : [a, b].Nodup := by simp [ne]
-  have sub : ∀ t ∈ [a, b], t ∈ rest := by
+/- 只通过 21 道纯串联测试即可强制包含全部 series 2 4。 -/
+private theorem series_sub_of_passes {ps : List Tree}
+    (ok : ∀ p ∈ series 2 4, cost ps p ≤ worst 4 (size p)) :
+    ∃ rest, ps.Perm (series 2 4 ++ rest) := by
+  have inc : ∀ p ∈ series 2 4, p ∈ ps := by
+    intro p m
+    obtain ⟨pure, big, fits⟩ := series_iff.mp m
+    apply Garden.Eight.required (least ps p).1 big
+    have h := ok p m
+    rw [worst, one_block (by omega) fits, ← tips_binary pure] at h
+    exact h
+  exact Garden.Eight.extract (series_nodup 2 4) inc
+
+/- 从 rest 中抽出三条互异规则，同时给出长度下界 3 与恰好为 3 时的排列刻画。 -/
+private theorem extract_three {rest : List Tree} {a b c : Tree}
+    (ma : a ∈ rest) (mb : b ∈ rest) (mc : c ∈ rest)
+    (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c) :
+    3 ≤ rest.length ∧ (rest.length ≤ 3 → rest.Perm [a, b, c]) := by
+  have nd : [a, b, c].Nodup := by simp [ab, ac, bc]
+  have sub : ∀ t ∈ [a, b, c], t ∈ rest := by
     intro t mt
     rcases List.mem_cons.mp mt with rfl | mt'
     · exact ma
-    · rw [List.mem_singleton.mp mt']; exact mb
+    · rcases List.mem_cons.mp mt' with rfl | mt''
+      · exact mb
+      · rw [List.mem_singleton.mp mt'']; exact mc
   obtain ⟨tail, pr⟩ := Garden.Eight.extract nd sub
   have lt := pr.length_eq
-  rw [len, List.length_append] at lt
+  rw [List.length_append] at lt
   simp only [List.length_cons, List.length_nil] at lt
-  match tail with
-  | [] => simp at lt
-  | [c] => exact ⟨c, pr⟩
-  | _ :: _ :: _ => simp at lt; omega
+  refine ⟨by omega, fun hle => ?_⟩
+  have empty : tail = [] := List.eq_nil_of_length_eq_zero (by omega)
+  simpa [empty] using pr
+
+/- 若目标不含任何纯串联碎片且空库代价为 7，则通过代价 ≤ 6 必然在 rest 中命中非平凡碎片。 -/
+private theorem hits_frags_in_rest {ps rest : List Tree}
+    (perm : ps.Perm (series 2 4 ++ rest)) {t : Tree}
+    (costBound : cost ps t ≤ 6) (plain7 : cost [] t = 7)
+    (noPure : ∀ p ∈ series 2 4, p ∉ frags t) :
+    ∃ z ∈ rest, z ∈ frags t ∧ z ≠ x ∧ z ≠ r x ∧ z ≠ u := by
+  by_cases h : ∃ z ∈ rest, z ∈ frags t ∧ z ≠ x ∧ z ≠ r x ∧ z ≠ u
+  · exact h
+  · exfalso
+    have pr := proof_only_frags (least ps t).1
+    have toEmpty : ∀ {a i}, Proof (ps.filter (fun q => (frags t).contains q)) a i → Proof [] a i := by
+      intro a i hp
+      refine Proof.rec
+        (motive_1 := fun a i _ => Proof [] a i)
+        (motive_2 := fun p a i _ => Fill [] p a i)
+        .atom ?_ (fun _ e => .hole e) (fun _ e => .loop e) (fun _ _ h1 h2 => .seq h1 h2) hp
+      intro q a i m nq _ fl
+      have m' : q ∈ library [] := by
+        simp only [library, List.mem_cons, List.mem_filter] at m ⊢
+        rcases m with rfl | rfl | ⟨mps, hft⟩
+        · exact .inl rfl
+        · exact .inr (.inl rfl)
+        · have hft' : q ∈ frags t := by simpa using hft
+          rcases List.mem_append.mp (perm.mem_iff.mp mps) with mp | mr
+          · exact (noPure q mp hft').elim
+          · by_cases hrx : q = r x
+            · exact .inl hrx
+            · by_cases hu : q = u
+              · exact .inr (.inl hu)
+              · exact (h ⟨q, mr, hft', nq, hrx, hu⟩).elim
+      exact .call m' nq fl
+    have le := (least [] t).2 _ (toEmpty pr)
+    omega
 
 private theorem perm_mixed_mem {a b c : Tree} (h : [a, b, c] ∈ mixedFour) :
     (series 2 4 ++ [a, b, c]) ∈ sevenOptima4 :=
@@ -894,135 +883,169 @@ private theorem case1_sound {p q : Tree}
   simp only [permBool, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at pb
   exact ⟨m, mm, perm_of_counts [r u, p, q] m pb.1 (fun t ht => by simpa using pb.2 t ht)⟩
 
-private theorem pair_need {ps rest : List Tree} {p q z t1 t2 : Tree}
-    (ok : UpTo 4 ps) (perm : ps.Perm (series 2 4 ++ rest))
-    (hrest : rest.Perm [p, q, z])
-    (sz1 : size t1 ≤ 4) (sz2 : size t2 ≤ 4)
-    (hi1 : cost (series 2 4 ++ [p, q]) t1 = 7)
-    (hi2 : cost (series 2 4 ++ [p, q]) t2 = 7)
-    (w1 : worst 4 (size t1) ≤ 6) (w2 : worst 4 (size t2) ≤ 6) :
-    z ∈ frags t1 ∧ z ∈ frags t2 ∧ z ≠ x ∧ z ∉ library (series 2 4 ++ [p, q]) := by
-  have permZ : ps.Perm ((series 2 4 ++ [p, q]) ++ [z]) :=
-    perm.trans (by simpa [List.append_assoc] using List.Perm.append_left (series 2 4) hrest)
-  have cZ1 : cost ((series 2 4 ++ [p, q]) ++ [z]) t1 ≤ 6 :=
-    Nat.le_trans (larger_library (fun w mw => permZ.mem_iff.mp mw) t1) (Nat.le_trans (ok t1 sz1) w1)
-  have cZ2 : cost ((series 2 4 ++ [p, q]) ++ [z]) t2 ≤ 6 :=
-    Nat.le_trans (larger_library (fun w mw => permZ.mem_iff.mp mw) t2) (Nat.le_trans (ok t2 sz2) w2)
-  have h1 := needed_in_frags (base := series 2 4 ++ [p, q]) (z := z) (t := t1) (by omega)
-  have h2 := needed_in_frags (base := series 2 4 ++ [p, q]) (z := z) (t := t2) (by omega)
-  exact ⟨h1.1, h2.1, h1.2.1, h1.2.2⟩
+/- 容量四 29 题最小测试套的 9 组候选：21 道纯串联 + 4 道单循环 + 2 道双循环 + 左右各选 1 道。 -/
+def suiteLeft4 : List Tree :=
+  [s (r u) u, s (s (r u) x) x, s x (s (r u) x)]
+
+def suiteRight4 : List Tree :=
+  [s (s x (r u)) x, s u (r u), s x (s x (r u))]
+
+def suite29 (c d : Tree) : List Tree :=
+  series 2 4 ++
+    [s (r v) x, s x (r w), s x (r v), s (r w) x,
+     s (r (r u)) x, s x (r (r u)), c, d]
+
+/- 8-set 命中集论证：任选 9 套 29 题之一，均推出长度下界 24，且 ≤ 24 时必为七套最优库之一。 -/
+private theorem suite29_core {c d : Tree} (hc : c ∈ suiteLeft4) (hd : d ∈ suiteRight4)
+    {ps : List Tree} (ok : ∀ t ∈ suite29 c d, cost ps t ≤ worst 4 (size t)) :
+    24 ≤ ps.length ∧ (ps.length ≤ 24 → ∃ lib ∈ sevenOptima4, ps.Perm lib) := by
+  have okPure : ∀ p ∈ series 2 4, cost ps p ≤ worst 4 (size p) :=
+    fun p mp => ok p (List.mem_append.mpr (.inl mp))
+  obtain ⟨rest, perm⟩ := series_sub_of_passes okPure
+  have lenEq : ps.length = 21 + rest.length := by
+    have eq := perm.length_eq
+    rw [List.length_append, show (series 2 4).length = 21 by decide] at eq
+    exact eq
+  let t1 := s (r v) x
+  let t2 := s x (r w)
+  let t3 := s x (r v)
+  let t4 := s (r w) x
+  let d1 := s (r (r u)) x
+  let d2 := s x (r (r u))
+  have okTail : ∀ t ∈ [t1, t2, t3, t4, d1, d2, c, d], cost ps t ≤ worst 4 (size t) :=
+    fun t mt => ok t (List.mem_append.mpr (.inr mt))
+  have ht1 := hits_in_rest perm t1 (okTail t1 (by simp)) (by decide) (by decide) (by decide)
+  have ht2 := hits_in_rest perm t2 (okTail t2 (by simp)) (by decide) (by decide) (by decide)
+  by_cases hasRu : r u ∈ rest
+  · -- 情形一， r u ∈ rest，四道 layer(1, 2) 单循环题唯一收束到五套含 r u 的最优库。
+    obtain ⟨p, hp, mp⟩ := ht1
+    obtain ⟨q, hq, mq⟩ := ht2
+    have pne : r u ≠ p := fun e => (by decide : r u ∉ side t1) (e ▸ hp)
+    have qne : r u ≠ q := fun e => (by decide : r u ∉ side t2) (e ▸ hq)
+    have pqne : p ≠ q := fun e => (by unfold Separate; decide : Separate t1 t2) p hp (e ▸ hq)
+    obtain ⟨hge3, hperm3⟩ := extract_three hasRu mp mq pne qne pqne
+    refine ⟨by omega, fun short => ?_⟩
+    have hrest : rest.Perm [r u, p, q] := hperm3 (by omega)
+    have hitPQ (t : Tree) (ht : ∃ z ∈ side t, z ∈ rest) (noRu : r u ∉ side t) :
+        p ∈ side t ∨ q ∈ side t := by
+      obtain ⟨z, hz, mz⟩ := ht
+      rcases (by simpa using hrest.mem_iff.mp mz) with rfl | rfl | rfl
+      · exact (noRu hz).elim
+      · exact .inl hz
+      · exact .inr hz
+    have ht3 := hits_in_rest perm t3 (okTail t3 (by simp)) (by decide) (by decide) (by decide)
+    have ht4 := hits_in_rest perm t4 (okTail t4 (by simp)) (by decide) (by decide) (by decide)
+    obtain ⟨m, mm, mpq⟩ := case1_sound hp hq
+      (hitPQ t3 ht3 (by decide)) (hitPQ t4 ht4 (by decide))
+    exact ⟨series 2 4 ++ m, List.mem_map.mpr ⟨m, mm, rfl⟩,
+      perm.trans (List.Perm.append_left _ (hrest.trans mpq))⟩
+  · -- 情形二， r u ∉ rest，c、d 与两道双循环题确定第三条规则，再由 t1、t2 锁定前后两条。
+    have cSpec : size c ≤ 4 ∧ tips c = size c ∧ ∀ z ∈ side c, binary z = false ∧ 2 ≤ size z :=
+      (by decide : ∀ t ∈ suiteLeft4,
+        size t ≤ 4 ∧ tips t = size t ∧ ∀ z ∈ side t, binary z = false ∧ 2 ≤ size z) c hc
+    have dSpec : size d ≤ 4 ∧ tips d = size d ∧ ∀ z ∈ side d, binary z = false ∧ 2 ≤ size z :=
+      (by decide : ∀ t ∈ suiteRight4,
+        size t ≤ 4 ∧ tips t = size t ∧ ∀ z ∈ side t, binary z = false ∧ 2 ≤ size z) d hd
+    obtain ⟨p, hp, mp⟩ := hits_in_rest perm c (okTail c (by simp)) cSpec.1 cSpec.2.1 cSpec.2.2
+    obtain ⟨q, hq, mq⟩ := hits_in_rest perm d (okTail d (by simp)) dSpec.1 dSpec.2.1 dSpec.2.2
+    have pNeRu : p ≠ r u := fun e => hasRu (e ▸ mp)
+    have qNeRu : q ≠ r u := fun e => hasRu (e ▸ mq)
+    have hd1 : cost ps d1 ≤ 6 := by
+      have h := okTail d1 (by simp)
+      have hw : worst 4 (size d1) = 6 := by decide
+      omega
+    have hd2 : cost ps d2 ≤ 6 := by
+      have h := okTail d2 (by simp)
+      have hw : worst 4 (size d2) = 6 := by decide
+      omega
+    obtain ⟨z1, mz1, hz1f1, hz1x, hz1rx, hz1u⟩ :=
+      hits_frags_in_rest perm hd1 (by decide) (by decide)
+    have pqne : p ≠ q :=
+      (by decide : ∀ c ∈ suiteLeft4, ∀ d ∈ suiteRight4,
+        ∀ p ∈ side c, p ≠ r u → ∀ q ∈ side d, q ≠ r u → p ≠ q) c hc d hd p hp pNeRu q hq qNeRu
+    have pNotF : p ∉ frags d1 ∧ p ∉ frags d2 :=
+      (by decide : ∀ c ∈ suiteLeft4, ∀ p ∈ side c, p ≠ r u → p ∉ frags d1 ∧ p ∉ frags d2)
+        c hc p hp pNeRu
+    have qNotF : q ∉ frags d1 ∧ q ∉ frags d2 :=
+      (by decide : ∀ d ∈ suiteRight4, ∀ q ∈ side d, q ≠ r u → q ∉ frags d1 ∧ q ∉ frags d2)
+        d hd q hq qNeRu
+    have pz1ne : p ≠ z1 := fun e => pNotF.1 (e ▸ hz1f1)
+    have qz1ne : q ≠ z1 := fun e => qNotF.1 (e ▸ hz1f1)
+    obtain ⟨hge3, hperm3⟩ := extract_three mp mq mz1 pqne pz1ne qz1ne
+    refine ⟨by omega, fun short => ?_⟩
+    have hrest : rest.Perm [p, q, z1] := hperm3 (by omega)
+    obtain ⟨z2, mz2, hz2f2, _, _, _⟩ :=
+      hits_frags_in_rest perm hd2 (by decide) (by decide)
+    have hz1f2 : z1 ∈ frags d2 := by
+      rcases (by simpa using hrest.mem_iff.mp mz2) with rfl | rfl | rfl
+      · exact (pNotF.2 hz2f2).elim
+      · exact (qNotF.2 hz2f2).elim
+      · exact hz2f2
+    have z1NeRu : z1 ≠ r u := fun e => hasRu (e ▸ mz1)
+    have z1Opt : z1 = r (r x) ∨ z1 = r (r u) :=
+      (by decide : ∀ z ∈ frags d1, z ∈ frags d2 →
+        z ≠ x → z ≠ r x → z ≠ u → z ≠ r u → z = r (r x) ∨ z = r (r u))
+        z1 hz1f1 hz1f2 hz1x hz1rx hz1u z1NeRu
+    have z1NotT1 : z1 ∉ side t1 := by rcases z1Opt with rfl | rfl <;> decide
+    have z1NotT2 : z1 ∉ side t2 := by rcases z1Opt with rfl | rfl <;> decide
+    have hit1 : p ∈ side t1 ∨ q ∈ side t1 := by
+      obtain ⟨y, hy, my⟩ := ht1
+      rcases (by simpa using hrest.mem_iff.mp my) with rfl | rfl | rfl
+      · exact .inl hy
+      · exact .inr hy
+      · exact (z1NotT1 hy).elim
+    have hit2 : p ∈ side t2 ∨ q ∈ side t2 := by
+      obtain ⟨y, hy, my⟩ := ht2
+      rcases (by simpa using hrest.mem_iff.mp my) with rfl | rfl | rfl
+      · exact .inl hy
+      · exact .inr hy
+      · exact (z1NotT2 hy).elim
+    have qNotT1 : q ∉ side t1 :=
+      (by decide : ∀ d ∈ suiteRight4, ∀ q ∈ side d, q ≠ r u → q ∉ side t1) d hd q hq qNeRu
+    have pNotT2 : p ∉ side t2 :=
+      (by decide : ∀ c ∈ suiteLeft4, ∀ p ∈ side c, p ≠ r u → p ∉ side t2) c hc p hp pNeRu
+    have ep : p = s (r u) x :=
+      (by decide : ∀ c ∈ suiteLeft4, ∀ p ∈ side c, p ≠ r u → p ∈ side t1 → p = s (r u) x)
+        c hc p hp pNeRu (hit1.resolve_right qNotT1)
+    have eq : q = s x (r u) :=
+      (by decide : ∀ d ∈ suiteRight4, ∀ q ∈ side d, q ≠ r u → q ∈ side t2 → q = s x (r u))
+        d hd q hq qNeRu (hit2.resolve_left pNotT2)
+    subst ep eq
+    rcases z1Opt with rfl | rfl
+    · refine ⟨series 2 4 ++ [r (r x), s (r u) x, s x (r u)],
+        perm_mixed_mem (by simp [mixedFour]), ?_⟩
+      exact perm.trans (List.Perm.append_left _ (hrest.trans
+        (.trans (.cons _ (.swap _ _ _)) (.swap _ _ _))))
+    · refine ⟨series 2 4 ++ [r (r u), s (r u) x, s x (r u)],
+        perm_mixed_mem (by simp [mixedFour]), ?_⟩
+      exact perm.trans (List.Perm.append_left _ (hrest.trans
+        (.trans (.cons _ (.swap _ _ _)) (.swap _ _ _))))
+
+theorem suite29_lower {c d : Tree} (hc : c ∈ suiteLeft4) (hd : d ∈ suiteRight4)
+    {ps : List Tree} (ok : ∀ t ∈ suite29 c d, cost ps t ≤ worst 4 (size t)) :
+    24 ≤ ps.length :=
+  (suite29_core hc hd ok).1
+
+theorem suite29_classification {c d : Tree} (hc : c ∈ suiteLeft4) (hd : d ∈ suiteRight4)
+    (ps : List Tree) :
+    ((∀ t ∈ suite29 c d, cost ps t ≤ worst 4 (size t)) ∧ ps.length ≤ 24) ↔
+    ∃ lib ∈ sevenOptima4, ps.Perm lib := by
+  constructor
+  · rintro ⟨ok, short⟩
+    exact (suite29_core hc hd ok).2 short
+  · rintro ⟨lib, hlib, perm⟩
+    have len := perm.length_eq.trans (sevenOptima4_spec.2 lib hlib).1
+    refine ⟨fun t _ => ?_, Nat.le_of_eq len⟩
+    have le := (sevenOptima4_worst lib hlib (size t)).1 t rfl
+    exact Nat.le_trans (larger_library (fun w mw => perm.mem_iff.mpr mw) t) le
 
 theorem four_classification (ps : List Tree) :
     (UpTo 4 ps ∧ ps.length ≤ 24) ↔ ∃ lib ∈ sevenOptima4, ps.Perm lib := by
   constructor
   · rintro ⟨ok, short⟩
-    obtain ⟨rest, perm, hits⟩ := extract_rest (by decide) ok
-    have lo := four_lower ok
-    have rlen : rest.length = 3 := by
-      have eq := perm.length_eq
-      rw [List.length_append, show (series 2 4).length = 21 by decide] at eq
-      omega
-    have hitsAny := hits_in_rest ok perm
-    by_cases hasRu : r u ∈ rest
-    · -- Case 1: r u ∈ rest
-      let t1 := s (r v) x
-      let t2 := s x (r w)
-      let t3 := s x (r v)
-      let t4 := s (r w) x
-      obtain ⟨p, hp, mp⟩ := hits t1 (by unfold Test; decide)
-      obtain ⟨q, hq, mq⟩ := hits t2 (by unfold Test; decide)
-      have pne : p ≠ r u := fun e => by subst e; exact (by decide : r u ∉ side t1) hp
-      have qne : q ≠ r u := fun e => by subst e; exact (by decide : r u ∉ side t2) hq
-      have pqne : p ≠ q := fun e => by
-        subst e
-        exact (by unfold Separate; decide : Separate t1 t2) p hp hq
-      have hrest : rest.Perm [r u, p, q] := by
-        have nd : [r u, p, q].Nodup := by simp [Ne.symm pne, Ne.symm qne, pqne]
-        have sub : ∀ t ∈ [r u, p, q], t ∈ rest := by
-          intro t mt
-          rcases List.mem_cons.mp mt with rfl | mt'
-          · exact hasRu
-          · rcases List.mem_cons.mp mt' with rfl | mt''
-            · exact mp
-            · rw [List.mem_singleton.mp mt'']; exact mq
-        obtain ⟨tail, pr⟩ := Garden.Eight.extract nd sub
-        have lt := pr.length_eq
-        rw [rlen, List.length_append] at lt
-        simp only [List.length_cons, List.length_nil] at lt
-        have empty : tail = [] := List.eq_nil_of_length_eq_zero (by omega)
-        simpa [empty] using pr
-      have hitPQ (t : Tree) (ht : Test 4 t) (noRu : r u ∉ side t) : p ∈ side t ∨ q ∈ side t := by
-        obtain ⟨z, hz, mz⟩ := hits t ht
-        rcases (by simpa using hrest.mem_iff.mp mz) with rfl | rfl | rfl
-        · exact (noRu hz).elim
-        · exact .inl hz
-        · exact .inr hz
-      obtain ⟨m, mm, mpq⟩ := case1_sound hp hq
-        (hitPQ t3 (by unfold Test; decide) (by decide))
-        (hitPQ t4 (by unfold Test; decide) (by decide))
-      refine ⟨series 2 4 ++ m, List.mem_map.mpr ⟨m, mm, rfl⟩, ?_⟩
-      exact perm.trans (List.Perm.append_left _ (hrest.trans mpq))
-    · -- Case 2: r u ∉ rest
-      let a3 := s x (r u)
-      let b3 := s (r u) x
-      obtain ⟨p, hp, mp⟩ := hitsAny a3 (by decide) (by decide) (by decide)
-      obtain ⟨q, hq, mq⟩ := hitsAny b3 (by decide) (by decide) (by decide)
-      have pOpt : p = s x (r x) ∨ p = s x (r u) := by
-        have : ∀ z ∈ side a3, z = r u ∨ z = s x (r x) ∨ z = s x (r u) := by decide
-        exact (this p hp).resolve_left (fun e => hasRu (e ▸ mp))
-      have qOpt : q = s (r x) x ∨ q = s (r u) x := by
-        have : ∀ z ∈ side b3, z = r u ∨ z = s (r x) x ∨ z = s (r u) x := by decide
-        exact (this q hq).resolve_left (fun e => hasRu (e ▸ mq))
-      have pqne : p ≠ q := by
-        rcases pOpt with rfl | rfl <;> rcases qOpt with rfl | rfl <;> decide
-      obtain ⟨z, hrest⟩ := perm_of_three_mem rlen mp mq pqne
-      have hitZ (t : Tree) (ht : Test 4 t) (noP : p ∉ side t) (noQ : q ∉ side t) : z ∈ side t := by
-        obtain ⟨y, hy, my⟩ := hits t ht
-        rcases (by simpa using hrest.mem_iff.mp my) with rfl | rfl | rfl
-        · exact (noP hy).elim
-        · exact (noQ hy).elim
-        · exact hy
-      rcases pOpt with rfl | rfl <;> rcases qOpt with rfl | rfl
-      · -- (s x (r x), s (r x) x)
-        have hz1 := hitZ (s x (s x (r u))) (by unfold Test; decide) (by decide) (by decide)
-        have hz2 := hitZ (s (s (r u) x) x) (by unfold Test; decide) (by decide) (by decide)
-        have ez : z = r u := (by decide : ∀ y ∈ side (s x (s x (r u))),
-          y ∈ side (s (s (r u) x) x) → y = r u) z hz1 hz2
-        exact (hasRu (ez ▸ hrest.mem_iff.mpr (by simp))).elim
-      · -- (s x (r x), s (r u) x)
-        obtain ⟨f1, f2, hneX, hnotB⟩ := pair_need ok perm hrest
-          (t1 := s x (s x (r u))) (t2 := s (r (r u)) x)
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-        have ez : z = r u := (by decide : ∀ y ∈ frags (s x (s x (r u))),
-          y ∈ frags (s (r (r u)) x) → y ≠ x → y ∉ library (series 2 4 ++ [s x (r x), s (r u) x]) →
-          y = r u) z f1 f2 hneX hnotB
-        exact (hasRu (ez ▸ hrest.mem_iff.mpr (by simp))).elim
-      · -- (s x (r u), s (r x) x)
-        obtain ⟨f1, f2, hneX, hnotB⟩ := pair_need ok perm hrest
-          (t1 := s (s (r u) x) x) (t2 := s x (r (r u)))
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-        have ez : z = r u := (by decide : ∀ y ∈ frags (s (s (r u) x) x),
-          y ∈ frags (s x (r (r u))) → y ≠ x → y ∉ library (series 2 4 ++ [s x (r u), s (r x) x]) →
-          y = r u) z f1 f2 hneX hnotB
-        exact (hasRu (ez ▸ hrest.mem_iff.mpr (by simp))).elim
-      · -- (s x (r u), s (r u) x)
-        obtain ⟨f1, f2, hneX, hnotB⟩ := pair_need ok perm hrest
-          (t1 := s x (r (r u))) (t2 := s (r (r u)) x)
-          (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-        have opts : ∀ y ∈ frags (s x (r (r u))), y ∈ frags (s (r (r u)) x) →
-            y ≠ x → y ∉ library (series 2 4 ++ [s x (r u), s (r u) x]) →
-            y = r u ∨ y = r (r x) ∨ y = r (r u) := by
-          decide
-        rcases opts z f1 f2 hneX hnotB with rfl | rfl | rfl
-        · exact (hasRu (hrest.mem_iff.mpr (by simp))).elim
-        · refine ⟨series 2 4 ++ [r (r x), s (r u) x, s x (r u)],
-            perm_mixed_mem (by simp [mixedFour]), ?_⟩
-          exact perm.trans (List.Perm.append_left _ (hrest.trans
-            (.trans (.swap _ _ _) (.trans (.cons _ (.swap _ _ _)) (.swap _ _ _)))))
-        · refine ⟨series 2 4 ++ [r (r u), s (r u) x, s x (r u)],
-            perm_mixed_mem (by simp [mixedFour]), ?_⟩
-          exact perm.trans (List.Perm.append_left _ (hrest.trans
-            (.trans (.swap _ _ _) (.trans (.cons _ (.swap _ _ _)) (.swap _ _ _)))))
+    have small : ∀ t ∈ suite29 (s (s (r u) x) x) (s x (s x (r u))), size t ≤ 4 := by decide
+    exact (suite29_classification (c := s (s (r u) x) x) (d := s x (s x (r u)))
+      (by decide) (by decide) ps).mp ⟨fun t mt => ok t (small t mt), short⟩
   · rintro ⟨lib, hlib, perm⟩
     have len := perm.length_eq.trans (sevenOptima4_spec.2 lib hlib).1
     refine ⟨fun t _ => ?_, Nat.le_of_eq len⟩
@@ -1049,6 +1072,8 @@ theorem four_minimal_classification (ps : List Tree) :
 #print axioms sevenOptima4_spec
 #print axioms sevenOptima4_distinct
 #print axioms sevenOptima4_worst
+#print axioms suite29_lower
+#print axioms suite29_classification
 #print axioms four_classification
 #print axioms four_minimal_classification
 end Garden.Capacity

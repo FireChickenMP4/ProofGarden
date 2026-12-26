@@ -1,9 +1,8 @@
 # Two finite questions about proof libraries
 
-These are exact computations in the ordered tree model. Both scripts use
-Python's standard library. The existing Lean [classification](../Capacity/Classification.lean)
-and [capacity-four criterion](../Capacity/Check.lean) explain how the first
-computation relates to the all-size problem.
+The first result is proved in Lean for the ordered tree model. The second
+uses an exact finite computation and a polynomial argument. Both have
+independent Python checks using only the standard library.
 
 ## How many tests suffice at capacity four?
 
@@ -13,8 +12,11 @@ size. All tests must be chosen in advance from the 121 trees of sizes 0 through
 4. A suite succeeds if every library passing it is optimal at every size.
 The budget and the restriction on the available tests matter.
 
-**The minimum is 29 tests. There are exactly nine minimum suites.** Run
-`python3 small_suite.py` to verify the claim. Every line of the output lists
+**The minimum is 29 tests. There are exactly nine minimum suites.** In Lean,
+[`suite4_lower` and `suite4_min_iff`](../Capacity/SuiteLower.lean) cover all
+test lists, including repetitions, up to permutation. For a candidate library,
+[`firstMissSuite_iff`](../Capacity/Suite.lean) justifies stopping at the
+first failed test. Run `python3 small_suite.py` for a second check. Each numbered line lists
 the eight mixed tests to add to the 21 pure sequence tests of sizes 2 to 4.
 
 | Take | Tests |
@@ -47,6 +49,12 @@ At size 29 every choice is already allocated to one of the disjoint blocks.
 The extra witnesses force `sxsxx` in A and `ssxxx` in B. This leaves just the
 three choices in C times the three choices in D.
 
+The [Lean proof](../Capacity/SuiteLower.lean) only needs the proposed
+failure sets to contain all failures, plus a proof that each witness is
+outside the seven optimal classes. It reuses bounds on unchanged subtrees
+and checks explicit derivations for the remaining cases. The separate
+numerical replay checks the exact failure sets.
+
 ### Why all nine work
 
 The verifier also computes the inclusion-minimal libraries passing a suite.
@@ -72,7 +80,13 @@ This proves sufficiency by finite computation.
 A subtle distinction follows. All minimum suites share 27 tests, but only
 25 occur in **every** valid suite. Removing either pure size-two test from
 the full set of 121 still leaves exactly the same seven passing libraries.
-The verifier checks these two larger suites separately.
+The verifier checks these two larger suites separately. In Lean,
+[`mandatory_validSuite4_iff` and `mandatory_shortestSuite4_iff`](../Capacity/Mandatory.lean)
+identify both intersections. To see the idea, omit `sxsxx` from the full
+test set. Its 20 remaining pure tests of sizes two to four force 20 rules.
+If the omitted pattern were missing from the library too, six one-loop
+tests would force at least five further rules. Only four slots are free.
+The mirror argument handles `ssxxx`.
 
 ## Which ninth rule wins at size eight?
 
@@ -91,6 +105,12 @@ $0^0=1$. Choose one of 20 new rules to maximize mean calls saved. Run
 | $a>a_2$ | `rrrx` |
 
 The [enumeration](../ninth_rule_d3.py) groups all 41,586 trees by loop count.
+With Lean 4.12.0, `python3 profiles.py --full` compares the minimum costs
+from [Lean](../Capacity/Counts.lean) and Python for each of these trees
+in 21 libraries, including the baseline. It also compares all 31 witnesses
+on the 121 small trees. This checks the input costs to the polynomial
+calculation. The root argument below is on paper.
+
 The denominator is common and positive because 1,430 trees have no loops.
 The numerator for each candidate is a polynomial whose coefficient of $a^r$
 is the sum saved on those trees. At zero every saving vanishes. Reflection

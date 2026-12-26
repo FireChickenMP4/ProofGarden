@@ -10,6 +10,8 @@ import controls
 import distribution_d4 as d4
 import forge
 import lab
+import ninth_rule_d3 as ninth
+import small_suite as suites
 
 
 SEVEN = ("sxsxx", "ssxxx", "sxsxsxx", "sxssxxx", "ssxxsxx", "ssxsxxx", "sssxxxx")
@@ -33,8 +35,52 @@ CAPACITY = {
         "sevenOptima4_spec",
         "sevenOptima4_distinct",
         "sevenOptima4_worst",
+        "suite29_lower",
+        "suite29_classification",
         "four_classification",
         "four_minimal_classification",
+    ),
+    "Suite": (
+        "nineSuites4_spec",
+        "nineSuites4_distinct",
+        "nineSuites4_lower",
+        "nineSuites4_classification",
+        "nineSuites4_upTo",
+        "nineSuites4_minimal",
+        "firstMissSuite_some",
+        "firstMissSuite_iff",
+    ),
+    "SuiteLower": (
+        "hitting_set_lower",
+        "hitting_set_exact",
+        "validSuite4_iff_size",
+        "validSuite4_iff_classification",
+        "validSuite4_iff_minimal",
+        "nineSuites4_valid",
+        "blocks29_spec",
+        "validSuite4_hits_blocks29",
+        "validSuite4_hits_extras",
+        "validSuite4_mandatory25",
+        "suite4_lower",
+        "no_smaller_suite4",
+        "suite4_exact_classification",
+        "suite4_min_iff",
+        "suite4_lower_explicit",
+        "suite4_exact_explicit",
+    ),
+    "Mandatory": (
+        "fixed25_spec",
+        "fixed27_spec",
+        "mem_fixed27_iff",
+        "hitWithout",
+        "validSuite4_shapes4_erase_v",
+        "validSuite4_shapes4_erase_w",
+        "validSuite4_shapes4_erase",
+        "mandatory_validSuite4_iff",
+        "mem_all_nineSuites4_iff",
+        "mandatory_minSuite4_iff",
+        "mandatory_len29Suite4_iff",
+        "mandatory_shortestSuite4_iff",
     ),
     "Catalan": ("exactCtx_length", "catalan_step", "below_ratio_mono"),
     "General": (
@@ -165,19 +211,75 @@ def verify_d4(lines, limit):
     print(f"[完成] 容量四，七套最小库，{count} 种形状，{7 * count} 项最小值")
 
 
-def replay(limit, *, four=False):
+def read_set(codes):
+    words = codes.split(",")
+    if not all(words) or len(set(words)) != len(words):
+        raise ValueError("Lean 输出中存在空树或重复树")
+    return frozenset(words)
+
+
+def verify_finite(lines, limit):
+    """核对实际定理中的测试集和下界见证，以及添加第九条规则后的逐题代价。"""
+    def header(label, expected):
+        key, _, row = lines.readline().strip().partition(" ")
+        if key != label or read_set(row) != set(expected):
+            raise ValueError(f"Lean 的 {label} 与 Python 不一致")
+        return row.split(",")
+
+    required, optimal = suites.verify()
+    header("FIXED", required)
+    pending = set(optimal)
+    for _ in optimal:
+        key, _, row = lines.readline().strip().partition(" ")
+        suite = read_set(row)
+        if key != "SUITE" or suite not in pending:
+            raise ValueError("Lean 的最小测试集重复或与 Python 不一致")
+        pending.remove(suite)
+    trees = header("TREES", suites.TREES)
+    witnesses = set(suites.witnesses())
+    count = len(witnesses)
+    for _ in range(count):
+        key, codes, failed, *row = lines.readline().split()
+        rules = read_set(codes)
+        if key != "WIT" or rules not in witnesses or read_set(failed) != suites.failures(rules):
+            raise ValueError("下界反例库或失败集不一致")
+        witnesses.remove(rules)
+        costs = controls.costs(suites.INDEX, sorted(rules))
+        if row != [str(costs[t]) for t in trees]:
+            raise ValueError(f"下界反例库逐树代价不一致 {codes}")
+    print(f"[完成] {len(optimal)} 套最小测试集，{count} 个反例库，{count * len(trees)} 项最小值")
+
+    base = header("BASE", ninth.base_eight())
+    extra = header("EXTRA", ninth.candidates())
+    index = ninth.cost_index(limit)
+    tables = [controls.costs(index, base)] + [controls.costs(index, base + [p]) for p in extra]
+    words = forge.shapes(limit)
+    for t in words:
+        expected = t + " " + " ".join(str(table[t]) for table in tables)
+        if lines.readline().strip() != expected:
+            raise ValueError(f"第九条规则逐树代价不一致，期望 {expected}")
+    if lines.read(1):
+        raise ValueError("Lean 输出多余记录")
+    print(f"[完成] 第九条规则，含基线共 {len(tables)} 个库，{len(words) * len(tables)} 项最小值")
+
+
+def replay_rows(args, verifier, limit):
     env = dict(os.environ, LEAN_PATH=str(lab.ROOT / ".lake/build/lib"))
     if (lab.LOCAL / "lean").is_file():
         env["PATH"] = str(lab.LOCAL) + os.pathsep + env["PATH"]
     # 九节点的全部逐树输出单独限时，独立于单元测试的短时限。
     with tempfile.TemporaryFile("w+", encoding="utf-8", dir=lab.ROOT / ".lake") as rows:
-        args = ["lean", "--run", "Boundary/Counts.lean", str(limit)]
-        if four:
-            args.append("four")
-        subprocess.run(args,
+        subprocess.run(["lean", "--run", *args],
                        cwd=lab.ROOT, env=env, stdout=rows, check=True, timeout=1800)
         rows.seek(0)
-        (verify_d4 if four else verify)(rows, limit)
+        verifier(rows, limit)
+
+
+def replay(limit, *, four=False):
+    args = ["Boundary/Counts.lean", str(limit)]
+    if four:
+        args.append("four")
+    replay_rows(args, verify_d4 if four else verify, limit)
 
 
 if __name__ == "__main__":
@@ -190,3 +292,5 @@ if __name__ == "__main__":
     print(lab.execute(["lean", "Play/CheckLibrary.lean"]), end="")
     replay(9 if args.full else 5)
     replay(8 if args.full else 5, four=True)
+    size = 8 if args.full else 4
+    replay_rows(["Capacity/Counts.lean", str(size)], verify_finite, size)

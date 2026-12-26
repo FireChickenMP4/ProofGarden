@@ -31,6 +31,17 @@ def candidates():
     return [w for n in range(2, 4) for w in forge.shapes(n) if w not in base]
 
 
+def cost_index(max_size):
+    """在同一张根匹配表上计算基线与各候选，供枚举和逐树复核共用。"""
+    menu = base_eight() + candidates()
+    index = {}
+    for n in range(1, max_size + 1):
+        for w in forge.shapes(n):
+            root = controls.holes(w, "rx" if w[0] == "r" else "sxx")
+            index[w] = root, {p: args for p in menu if (args := controls.holes(w, p)) is not None}
+    return index
+
+
 def analyze(max_size=8, alphas=ALPHAS, *, include_census=False):
     """返回基线统计及全部 20 条候选规则在各权重下的精确对比结果。"""
     if max_size < 3:
@@ -43,13 +54,7 @@ def analyze(max_size=8, alphas=ALPHAS, *, include_census=False):
     if any((not isinstance(a, Rational) and not isfinite(a)) or a < 0 for a in alphas):
         raise ValueError("循环权重需要是有限非负数")
 
-    # 共享根匹配，枚举上限只作用于本次调用。
-    menu = base + cands
-    index = {}
-    for n in range(1, max_size + 1):
-        for w in shapes_by_n[n]:
-            root = controls.holes(w, "rx" if w[0] == "r" else "sxx")
-            index[w] = root, {p: args for p in menu if (args := controls.holes(w, p)) is not None}
+    index = cost_index(max_size)
     base_cost = controls.costs(index, base)
     counts = [0] * (max_size + 1)
     for w in shapes_by_n[max_size]:
