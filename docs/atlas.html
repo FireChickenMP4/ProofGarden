@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>循环多了，哪套库更省？ | ProofGarden</title>
+<link rel="stylesheet" href="atlas.css">
+<script defer src="atlas-data.js"></script>
+<script defer src="atlas.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <a href="../index.html" class="brand"><svg viewBox="0 0 32 34" width="28" height="30" aria-hidden="true"><path d="M6 17 16 5 26 17M16 29l10-12" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="16" cy="5" r="4"/><circle cx="6" cy="17" r="4"/><circle cx="26" cy="17" r="4"/></g><circle cx="16" cy="29" r="4" fill="#ae5129"/></svg>ProofGarden</a>
+  <nav><a href="choice.html">规模 8 的例子</a><a href="horizon.md">计算方法</a></nav>
+</header>
+<section class="intro">
+  <div><h1>循环多了，哪套库更省？</h1><p id="question"></p></div>
+  <div class="modes" role="group" aria-label="选择问题">
+    <button id="four" aria-pressed="true">容量四选库</button>
+    <button id="ninth" aria-pressed="false">加第九条规则</button>
+  </div>
+</section>
+<noscript>请启用 JavaScript。此页在本地计算，无需联网。</noscript>
+<section class="controls" aria-label="实验设置">
+  <div>
+    <div class="inline"><label for="size">题目规模 n</label><output id="n" for="size">7</output>
+      <div id="samples" class="inline"><button>7</button><button>8</button><button>9</button><button>64</button></div>
+    </div>
+    <input type="range" id="size" min="2" max="64" step="1" value="7">
+    <p>每个串联和循环各算一个节点。<span class="desktop">拖动滑块，或在图上点选。</span></p>
+  </div>
+  <div>
+    <div class="inline"><label for="weight">循环权重 α</label>
+      <input type="text" id="alpha" aria-label="精确权重，0 到 100，最多九位小数" inputmode="decimal" maxlength="13" value="0.1">
+      <div class="inline"><button id="none">无循环</button><button id="unit">等权</button></div>
+    </div>
+    <input type="range" id="weight" min="-300" max="200" step="1" value="-100" aria-describedby="weightNote">
+    <p id="weightNote">每多一个循环，题形的权重乘以 α。设为 1 时各题等权。</p>
+  </div>
+</section>
+<div class="layout">
+  <section aria-label="不同题目规模和权重下的胜者">
+    <div class="plotHeader"><h2>谁最省</h2><div id="legend"></div></div>
+    <div class="figure">
+      <div class="ticks"><span>0.001</span><span>0.01</span><span>0.1</span><span>1</span><span>10</span><span>100</span></div>
+      <div id="plot" aria-hidden="true">
+        <svg viewBox="0 0 1000 630" preserveAspectRatio="none" id="map"></svg>
+        <div id="labels"></div><div id="row"></div><div id="marker"></div>
+      </div>
+    </div>
+    <p class="note">横轴按十倍递增，纵轴为规模 2 至 64。颜色表示这一段内平均调用最少的选法。线上的并列见下表。</p>
+    <h3 id="switchTitle"></h3>
+    <div id="switches"></div>
+    <p class="note" id="switchNote"></p>
+  </section>
+  <section class="results" aria-label="当前选法排名">
+    <div class="finding" aria-live="polite" aria-atomic="true">
+      <p id="where"></p>
+      <h2 id="best"></h2>
+      <p id="summary"></p>
+    </div>
+    <table>
+      <caption id="rankTitle"></caption>
+      <thead><tr><th id="kind" scope="col"></th><th scope="col">平均调用</th><th scope="col">多用</th></tr></thead>
+      <tbody id="ranks"></tbody>
+    </table>
+    <button id="expand" hidden>显示全部 20 条</button>
+    <p class="note" id="precision"></p>
+    <div class="lesson"><h3>试试看</h3><p id="lesson"></p><button id="try"></button></div>
+  </section>
+</div>
+<footer><span>本页在浏览器中用整数计算。只覆盖指定规模和模型。</span><a href="first-proof.zh-CN.md">从水箱例子认识这个模型</a></footer>
+</main>
+</body></html>

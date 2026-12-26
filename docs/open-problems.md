@@ -6,7 +6,7 @@ A useful first contribution can be a single tree, a correction to a quantifier, 
 
 At capacity four, the [seven optimal libraries](../Capacity/FourAll.lean) share the best worst-case cost at every size. Under the uniform distribution on size-eight trees, F has the lowest mean. Increasing the relative weight of loops changes the preferred library twice at that size. The [calculation](choice.md) explains both thresholds.
 
-**Try this.** Run `python3 distribution_d4.py --max-size 9 --json` and compare totals by loop count with size eight. A proof that the same libraries keep winning for every sufficiently large size would require an argument beyond enumeration. A single reversal at another size would already test the conjecture.
+At size seven, the order is F, A, B, F. At size nine, B wins even at very small positive weights. The [finite-state calculation](horizon.md) gives just one switch, B to F, at every size from 20 through 64. [Explore the chart](atlas.html). Does the single switch persist for all larger sizes? Does its location converge?
 
 ## 2. How few tests are enough?
 
@@ -18,7 +18,7 @@ At capacity four the [minimum is 29 tests](finite.md) among the 121 available sh
 
 At capacity three, [enumerating all 20 eligible ninth rules](../ninth_rule_d3.py) gives a finite answer. Across the 52,465 shapes of sizes zero through eight, the eight-template library costs 563,610 calls. Adding the double loop `rrx` saves 16,617 calls. The runners-up `srxx` and `sxrx` each save 12,243. Giving each size from one through eight equal weight also puts `rrx` first.
 
-At size eight, weighting each shape by α raised to its loop count gives [two exact switches](finite.md), near 0.688087 and 13.059740. Do the same rules win in the same order at larger sizes? The savings count calls only. A larger library can require more comparisons during search.
+At size eight, weighting each shape by α raised to its loop count gives [two exact switches](finite.md), near 0.688087 and 13.059740. There is an extra switch at size nine, but [all sizes from 16 through 64](horizon.md) follow the size-eight order. Can the same ordering be proved for every larger size? The savings count calls only. A larger library can require more comparisons during search.
 
 ## 4. Do mined patterns transfer outside this grammar?
 

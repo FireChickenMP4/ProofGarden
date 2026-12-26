@@ -72,6 +72,7 @@ def replay(full):
     if shutil.which("node"):
         run("node", "tests/model.cjs")
         run("node", "tests/reader.cjs")
+        run("node", "tests/atlas.cjs")
         # Node 只生成源码，交由现有 Lean 执行通道统一验证。
         generated = lab.execute(["node", "tests/planner.cjs", "--samples"])
         samples = []
@@ -92,6 +93,7 @@ def replay(full):
         print("[跳过] 未安装 Node.js，已跳过阅读器的交互和导出测试")
     run(sys.executable, "profiles.py", *(["--full"] if full else []))
     if full:
+        run(sys.executable, "horizon.py", "--check")
         run(sys.executable, "forge.py", "--fresh")
         run(sys.executable, "controls.py", "--fresh", "--replay")
         run(sys.executable, "census.py", "--fresh")

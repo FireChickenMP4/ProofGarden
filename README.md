@@ -63,12 +63,13 @@ The exporter covers five historical libraries. The newer eight-template and capa
 | What is the exact worst case at any capacity? | [Counting argument and formal results](Capacity/README.md) |
 | Why is four the only exception? | [Catalan equality](Capacity/NoTie.lean) and [classification](Capacity/Classification.lean) |
 | Can 29 tests replace 121? Which ninth rule should I add? | [Minimum test suites and exact switches](docs/finite.md) |
+| Can the same library win, lose and win again? | [Interactive chart for sizes 2 to 64](docs/atlas.html) and [exact calculation](docs/horizon.md) |
 | How can an algorithm certify that a derivation is shortest? | [Minimum.lean](Boundary/Minimum.lean) and [Audit.lean](Boundary/Audit.lean) |
 | How do we extract patterns from old proofs? | [Forge](Forge/README.md) and [the extraction code](Forge/Extract.lean) |
 | Do shorter proofs reduce search effort? | [Arena](Arena/README.md) and [bounded search](Boundary/README.md) |
 | Where can I explore the data offline? | Open [index.html](index.html) locally after cloning. The Chinese reader covers the original five experiments. |
 
-Run `python3 check.py` for the regular suite. Install Node.js 18+ to include viewer tests. `python3 check.py --full` also replays the larger experiments and compares 1,034,252 minimum costs across four capacity-three libraries and 367,255 across the seven capacity-four optima. Allow about an hour or more, depending on hardware. Timing samples are checked against the archive.
+Run `python3 check.py` for the regular suite. Install Node.js 18+ to include viewer tests. `python3 check.py --full` also replays the larger experiments, compares 2,278,564 individual cost entries across four replays and rebuilds the chart through size 64. Allow about an hour or more, depending on hardware. Timing samples are checked against the archive. The [proof-mining pilot](Pilot/README.md) has separate replay commands.
 
 ## Research in progress
 

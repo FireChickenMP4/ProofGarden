@@ -20,6 +20,8 @@ Lean 4 验证了所有正容量的分类。这里数的是指定语法里的定�
 
 ## 离线实验台
 
+**先动一个旋钮。** 下载后打开[选库图](docs/atlas.html)，把题目规模固定在 7。依次输入循环权重 0.01、0.1、0.5 和 2，最省调用的库会从 F 换到 A，再换到 B，最后回到 F。切到“加第九条规则”，固定权重 0.1，在规模 8 和 9 之间来回切换。两道问题都能看到题目分布如何改变选择。
+
 **先打开 [离线实验台](index.html)。** 页面已包含全部数据，无需启动服务。把主动归纳从关闭切换成两层，再到“实验方法”把对比指标从搜索耗时切换成总格数。看看哪一组领先，为什么顺序会变。
 
 也可以从[搜索成本](index.html#arena)开始。每道题给 40 格，用相同的 28 条引理，长模板优先。直接试，原先抽样的 256 题只证明 11 题。尝试前先核对循环和串联的位置，可以证明全部 256 题。下方配对样例默认选用两条引理。打开回文列表 162 原搜索的第 12 格，看它把一个安全操作拆成了哪两步。
@@ -99,7 +101,8 @@ python3 check.py
 
 - `lab.py` 和 `check.py` 会优先使用相对项目根目录的 `../../work/lean-4.12.0-linux/bin/lean`，找不到时使用 `PATH`。运行前请确认该位置的工具链可信并与终端版本一致。每组通过搜索、独立重放和审计后写入 `.runs/`。中断后再运行同一命令，完整的组直接复用。修改源码、题库、预算或工具链后会切换断点。
 - `check.py` 构建项目、运行测试、验证练习和计量摘要，重跑最初的 11 组与迁移实验，比较[原始结果](evidence/results.json)及普通 Lean 证明。第三轮检查候选库、规划值和样例批次。计时数据随机器和负载波动，另行采样。
-- `python3 check.py --full` 忽略第三、四轮断点，另从头检查全部目标、候选库、搜索轨迹和第五轮边界。请预留几十分钟。要分步运行或断点续跑，见[第三轮说明](Forge/README.md)和[第四轮说明](Arena/README.md)。单独复测第五轮用 `python3 boundary.py`。随附结果记录了 Linux x86_64 的 Lean 4.12.0 正式版，脚本严格比较完整版本字符串。
+grep: warning: stray \ before -
+- `python3 check.py --full` 忽略第三、四轮断点，另从头检查全部目标、候选库、搜索轨迹和第五轮边界。还会逐项比对成本并重算规模 64 以内的选库图。机器限速时可能需要两小时左右。要分步运行或断点续跑，见[第三轮说明](Forge/README.md)和[第四轮说明](Arena/README.md)。单独复测第五轮用 `python3 boundary.py`。随附结果记录了 Linux x86_64 的 Lean 4.12.0 正式版，脚本严格比较完整版本字符串。
 - 只想检查一组证明可运行 `lake env lean evidence/C.lean`。文件只导入所需定义与引理，脱离搜索器仍能运行。
 - 阅读器可由 `python3 reader.py` 从证据重新生成。`python3 reader.py --check` 校验页面与数据一致。若有 Node.js 18+，验收还会检查预算截取、重放文本、导航状态、生成证明和独立文件。打开页面本身无需 Node.js。
 - 试试小预算 `python3 lab.py --budget 10 --export .runs/ten`。导出目录须为新目录。改题时复制项目，编辑 [cases.json](cases.json)，保留 `debit` 对照题，用 `python3 lab.py --fresh` 生成新结果。原快照对应原题库。
@@ -124,5 +127,6 @@ python3 check.py
 | 为什么只有容量四例外 | [平局方程](Capacity/NoTie.lean)和[完整分类](Capacity/Classification.lean) |
 | 七套库的平均成本与分界 | [计算方法](docs/choice.md)和[逐题核对](profiles.py) |
 | 121 道题为何只需查 29 道，第九条引理该选哪条 | [有限验证](docs/finite.md)、[最小测试集](small_suite.py)和[权重分界](ninth_thresholds.py) |
+| 怎样比较规模 64 的全部题形，哪些结论适用于任何规模 | [选库图](docs/atlas.html)、[整数递推](docs/horizon.md)和[循环结构定理](Capacity/LoopCosts.lean) |
 
 工具链准备好后可以离线运行。文件中的 `#probe` 用于本地可信项目，Lean 代码与 Python 代码都可以执行本机操作，请只运行自己信任的源码。引用时请使用 [CITATION.cff](CITATION.cff) 并注明实际运行的 Git 提交。
