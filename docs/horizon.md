@@ -43,7 +43,8 @@ At zero all choices in each experiment tie because all trees with positive
 weight are pure sequences.
 
 These are finite ranges. A proof that either order persists beyond 64
-is open here. The separate [single-loop identities and all-loop result](finite.md)
+is open here. At [three fixed weights](limit.md) we can prove that a
+winner at size 64 eventually loses. The separate [single-loop identities and all-loop result](finite.md)
 apply without an upper size cutoff. The chart covers sizes 2 through 64.
 Its horizontal axis is logarithmic, from 0.001 to 100. The input also
 accepts smaller nonnegative weights. The calculation covers all positive

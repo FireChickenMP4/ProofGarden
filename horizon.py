@@ -238,10 +238,13 @@ def main():
     elif args.viewer:
         print(viewer_data(data), end="")
     elif args.check:
+        from limit_cost import check_points
+
         verify_small(data, 8)
+        check_points(data)
         if VIEWER_DATA.read_text(encoding="utf-8") != viewer_data(data):
             raise ValueError("离线选库图与计算结果不一致")
-        print(f"[完成] {len(data['machines'])} 个库逐项核对至规模 8，正权重分界复核至规模 {LIMIT}")
+        print(f"[完成] {len(data['machines'])} 个库逐项核对至规模 8，正权重分界复核至规模 {LIMIT}，六组极限比较")
     else:
         print("每行从左至右按正权重递增排列，方括号列出分界上的并列者。")
         for n in range(args.max_size+1):

@@ -8,6 +8,9 @@ At capacity four, the [seven optimal libraries](../Capacity/FourAll.lean) share 
 
 At size seven, the order is F, A, B, F. At size nine, B wins even at very small positive weights. The [finite-state calculation](horizon.md) gives just one switch, B to F, at every size from 20 through 64. [Explore the chart](atlas.html). Does the single switch persist for all larger sizes? Does its location converge?
 
+At weight 0.6, B wins at size 64 and [F eventually wins](limit.md).
+Can we give an explicit size after which F keeps winning at this weight?
+
 ## 2. How few tests are enough?
 
 [Classification.lean](../Capacity/Classification.lean) proves a finite criterion. If a library uses at most the theoretical minimum number of templates, the small shapes through its capacity suffice to check optimality for every size.
