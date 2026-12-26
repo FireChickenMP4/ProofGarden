@@ -148,7 +148,24 @@ loop eventually wins as $a$ grows. The all-loop tree gives it
 $2\lfloor n/3\rfloor$ savings against $\lfloor n/2\rfloor$ for the double loop
 and zero for every other candidate. The first quantity is strictly larger
 for $9 \le n \le 14$, and increasing $n$ by six increases the gap by one.
-This gives a strictly positive leading coefficient in each comparison. It
+Lean proves [the strict comparison on the all-loop tree](../Capacity/LoopCosts.lean)
+for every such $n$. In particular, the triple-loop rule leaves $n \bmod 3$
+individual calls for leftover loops. This gives a strictly positive leading
+coefficient in each comparison of savings. It
 does not give a common threshold in $n$ or count switches at other sizes.
+
+## What if a tree contains just one loop?
+
+For the [seven capacity-four libraries](choice.md), write $c_X$ for the
+minimum cost of using library $X$ on the same tree. Lean proves the
+[pointwise identities](../Capacity/LoopCosts.lean) $c_C+c_D=c_B+c_E$ and
+$c_F=c_G$ on **every** tree with at most one loop, at any size.
+
+The loop, if present, can be the left child of a sequence or its right
+child. It cannot occupy both positions. Hence one orientation of mixed
+templates is unavailable throughout the tree. Ignoring those templates
+leaves two pairs of identical choices among B, C, D and E. F and G differ
+only in templates with two loops. The [transfer lemma](../Capacity/Matching.lean)
+explains why deleting rules that match nowhere preserves minimum cost.
 
 [Open questions](open-problems.md) | [Capacity-four mean costs](choice.md) | [Tests](../tests/test_finite.py)

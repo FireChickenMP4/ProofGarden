@@ -50,6 +50,13 @@ CAPACITY = {
         "firstMissSuite_some",
         "firstMissSuite_iff",
     ),
+    "Matching": ("cost_le_of_transfer",),
+    "LoopCosts": (
+        "sevenOptima4_named", "single_loop_BCDE", "single_loop_FG",
+        "loopChain_size", "cost_cons_eight_loopChain", "cost_append_eight_loopChain",
+        "cost_empty_loopChain", "cost_rrx_loopChain", "cost_rrrx_loopChain",
+        "rrrx_candidate", "loopChain_rrrx_strict", "loopChain_rrrx_strict_append",
+    ),
     "SuiteLower": (
         "hitting_set_lower",
         "hitting_set_exact",
