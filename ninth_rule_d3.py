@@ -31,7 +31,7 @@ def candidates():
     return [w for n in range(2, 4) for w in forge.shapes(n) if w not in base]
 
 
-def analyze(max_size=8, alphas=ALPHAS):
+def analyze(max_size=8, alphas=ALPHAS, *, include_census=False):
     """返回基线统计及全部 20 条候选规则在各权重下的精确对比结果。"""
     if max_size < 3:
         raise ValueError("max_size must be at least 3")
@@ -99,7 +99,7 @@ def analyze(max_size=8, alphas=ALPHAS):
             for cand in sorted(cands, key=lambda c: (-scores[c], c))
         ]
 
-    return {
+    result = {
         "max_size": max_size,
         "base_library": base,
         "total_shapes": total_shapes,
@@ -108,6 +108,9 @@ def analyze(max_size=8, alphas=ALPHAS):
         "rows": rows,
         "biased_rankings_at_max_size": biased_rankings,
     }
+    if include_census:
+        result["census"] = {"counts": counts, "savings": savings}
+    return result
 
 
 def main():

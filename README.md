@@ -62,6 +62,7 @@ The exporter covers five historical libraries. The newer eight-template and capa
 | How do the proofs work? | [Technical report](docs/report.md) and [PDF](docs/ProofGarden.pdf) |
 | What is the exact worst case at any capacity? | [Counting argument and formal results](Capacity/README.md) |
 | Why is four the only exception? | [Catalan equality](Capacity/NoTie.lean) and [classification](Capacity/Classification.lean) |
+| Can 29 tests replace 121? Which ninth rule should I add? | [Minimum test suites and exact switches](docs/finite.md) |
 | How can an algorithm certify that a derivation is shortest? | [Minimum.lean](Boundary/Minimum.lean) and [Audit.lean](Boundary/Audit.lean) |
 | How do we extract patterns from old proofs? | [Forge](Forge/README.md) and [the extraction code](Forge/Extract.lean) |
 | Do shorter proofs reduce search effort? | [Arena](Arena/README.md) and [bounded search](Boundary/README.md) |

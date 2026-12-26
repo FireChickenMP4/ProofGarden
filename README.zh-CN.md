@@ -123,5 +123,6 @@ python3 check.py
 | 任意容量的最坏值与最小库 | [Capacity](Capacity/README.md) |
 | 为什么只有容量四例外 | [平局方程](Capacity/NoTie.lean)和[完整分类](Capacity/Classification.lean) |
 | 七套库的平均成本与分界 | [计算方法](docs/choice.md)和[逐题核对](profiles.py) |
+| 121 道题为何只需查 29 道，第九条引理该选哪条 | [有限验证](docs/finite.md)、[最小测试集](small_suite.py)和[权重分界](ninth_thresholds.py) |
 
 工具链准备好后可以离线运行。文件中的 `#probe` 用于本地可信项目，Lean 代码与 Python 代码都可以执行本机操作，请只运行自己信任的源码。引用时请使用 [CITATION.cff](CITATION.cff) 并注明实际运行的 Git 提交。

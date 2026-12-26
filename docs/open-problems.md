@@ -12,13 +12,13 @@ At capacity four, the [seven optimal libraries](../Capacity/FourAll.lean) share 
 
 [Classification.lean](../Capacity/Classification.lean) proves a finite criterion. If a library uses at most the theoretical minimum number of templates, the small shapes through its capacity suffice to check optimality for every size.
 
-Can one certify the same result with a much smaller subset of shapes? As a first case, for capacity four try removing one size-four test and look for a list of 24 rules that passes every remaining test but fails on the omitted shape. Preserve the exact order of the two children.
+At capacity four the [minimum is 29 tests](finite.md) among the 121 available shapes. Exactly nine minimum suites work. Can one give a formula for other capacities, or a smaller suite using tests above the capacity?
 
 ## 3. How much does one more slot buy?
 
 At capacity three, [enumerating all 20 eligible ninth rules](../ninth_rule_d3.py) gives a finite answer. Across the 52,465 shapes of sizes zero through eight, the eight-template library costs 563,610 calls. Adding the double loop `rrx` saves 16,617 calls. The runners-up `srxx` and `sxrx` each save 12,243. Giving each size from one through eight equal weight also puts `rrx` first.
 
-Run `python3 ninth_rule_d3.py` to see how the winner changes at size eight when each shape has weight α raised to its loop count. At α = 0.5 the mirror pair wins, at α = 1 the double loop wins, and at α = 20 the triple loop wins. Where exactly do the winners change for positive α? Do the same rules win at larger sizes? The savings count calls only. A larger library can require more comparisons during search.
+At size eight, weighting each shape by α raised to its loop count gives [two exact switches](finite.md), near 0.688087 and 13.059740. Do the same rules win in the same order at larger sizes? The savings count calls only. A larger library can require more comparisons during search.
 
 ## 4. Do mined patterns transfer outside this grammar?
 
