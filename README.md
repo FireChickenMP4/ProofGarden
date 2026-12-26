@@ -1,4 +1,4 @@
-# ProofGarden
+# ProofGarden: The Science of Proof Reuse
 
 [中文指南](README.zh-CN.md) | [从倒水开始，五分钟读懂](docs/first-proof.zh-CN.md) | [选库实验](docs/choice.html) | [Research notes](Capacity/README.md) | [Open problems](docs/open-problems.md)
 
@@ -10,7 +10,13 @@ With up to three internal nodes per template, **8 of 28** extra templates suffic
 Only capacity four has multiple minimum libraries. **Exactly seven** choices of **24 out of 118** work.<br>
 Lean 4 checks the classification at every positive capacity for named calls in this grammar. A shorter proof can still take longer to find.
 
-## One example
+## Folding real Lean proofs
+
+Which shortcuts travel from one theorem to another? We learned pairs of calls from 2,644 Nat and List proofs. Choosing eight pairs by the number of distinct training theorems let us fold **959 of 3,005** held-out Lean proofs. Choosing by total occurrences reached **109**, yet saved more references overall. A separate test on six Mathlib modules reached **296 of 1,745** versus **25**.
+
+Run `python3 pilot.py --example` to see both forms of `Fin.lt_irrefl`. Lean checks the new proof, and expanding the helper recovers the original term. [Results, controls and limitations](Pilot/README.md) · [中文实验课](Pilot/lesson.zh-CN.md)
+
+## One example in the tree model
 
 A transfer between two tanks preserves total water. Repeating that transfer any number of times also preserves it. Nest two loops and the ordinary proof calls three theorems.
 

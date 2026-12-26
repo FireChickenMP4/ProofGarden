@@ -19,6 +19,7 @@ Use a trusted Linux x86_64 checkout with the official Lean 4.12.0 release, Lake,
 | Bounds, minimum libraries or proof costs | `python3 profiles.py` |
 | Capacity-four comparison | `python3 distribution_d4.py --json` prints the `census` block in [choice.html](docs/choice.html). Run `python3 -m unittest discover -s tests -p test_distribution_d4.py` to check the data. |
 | Original search, examples or viewer | `python3 check.py` |
+| Proof-term folding | `python3 pilot.py` and `python3 pilot.py --rename`. See [external replay](Pilot/README.md) for the optional Mathlib checkout. |
 | Viewer source under `reader/` | `python3 reader.py` then `python3 reader.py --check` and the regular checks |
 | Enumeration or experimental protocol | `python3 check.py --full` on a clean checkout |
 | Documentation | Check relative links and run the examples you changed |

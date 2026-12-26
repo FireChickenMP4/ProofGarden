@@ -1,0 +1,22 @@
+{
+  "support": [
+    {"slot":1,"outer":"of_eq_true","inner":"Eq.trans"},
+    {"slot":4,"outer":"Eq.trans","inner":"congrArg"},
+    {"slot":5,"outer":"Eq.trans","inner":"eq_self"},
+    {"slot":5,"outer":"congrArg","inner":"Eq.trans"},
+    {"slot":6,"outer":"congr","inner":"congrArg"},
+    {"slot":4,"outer":"Eq.trans","inner":"congr"},
+    {"slot":5,"outer":"Eq.trans","inner":"Eq.trans"},
+    {"slot":5,"outer":"Eq.trans","inner":"congrArg"}
+  ],
+  "frequency": [
+    {"slot":5,"outer":"congrArg","inner":"List.length_reverse"},
+    {"slot":5,"outer":"Eq.trans","inner":"Eq.symm"},
+    {"slot":3,"outer":"Eq.symm","inner":"Lean.Omega.LinearCombo.sub_eval"},
+    {"slot":4,"outer":"Eq.trans","inner":"Lean.Omega.Int.sub_congr"},
+    {"slot":5,"outer":"Lean.Omega.Int.sub_congr","inner":"Eq.trans"},
+    {"slot":3,"outer":"Eq.symm","inner":"Lean.Omega.LinearCombo.add_eval"},
+    {"slot":4,"outer":"Eq.trans","inner":"Lean.Omega.Int.add_congr"},
+    {"slot":4,"outer":"Lean.Omega.Int.sub_congr","inner":"Eq.symm"}
+  ]
+}

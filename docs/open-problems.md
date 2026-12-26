@@ -22,7 +22,9 @@ Run `python3 ninth_rule_d3.py` to see how the winner changes at size eight when 
 
 ## 4. Do mined patterns transfer outside this grammar?
 
-Pick a source of real proofs before tuning the miner. Document the license and freeze a train/test split by project or theorem family. Count how many targets can be represented at all. Include the cost of extracting rules and checking their proofs. Compare against a baseline with a similar budget for induction and simplification.
+The [first transfer experiment](../Pilot/README.md) folds pairs of named theorem calls in completed Lean and Mathlib proofs. Counting distinct training theorems reached more targets. Ranking by total occurrences saved more expanded references, but the Mathlib ordering reversed after removing one influential proof.
+
+Can a library selected before search help discover proofs? Freeze the project split and the rule budget before tuning. Count unrepresentable targets, charge extraction and checking, and compare against a baseline with the same budget for induction and simplification.
 
 A useful negative result would show exactly which recurring proof step cannot be expressed with independent holes. Avoid silently dropping unrepresentable targets from the denominator.
 
