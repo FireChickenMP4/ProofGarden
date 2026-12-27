@@ -76,16 +76,138 @@ def split(env, mathlib):
     return parts
 
 
+ARMS = ("base", "support", "frequency", "supportLast", "frequencyLast")
+BUDGETS = (64, 256, 1024)
+
+
+def validate(rows, expected):
+    require([(x["root"], x["name"]) for x in rows] == [tuple(x) for x in expected],
+            "题单和结果的题号、顺序或分组不一致")
+    for row in rows:
+        bank = row["retrieved"]
+        require(len(bank) == len(set(bank)) <= 8 and row["name"] not in bank, "检索名单异常")
+        for arm in ARMS:
+            r = row[arm]
+            cost = r["stats"]
+            probes, extra, matched = (cost[k] for k in ("probes", "helperProbes", "helperMatches"))
+            require(all(type(x) is int for x in (probes, extra, matched, r["wave"])) and
+                    0 <= matched <= extra <= probes <= BUDGETS[-1] and 0 <= r["wave"] <= 3,
+                    "预算或引理计数异常")
+            require(arm != "base" or extra == 0, "基线调用了新引理")
+            if r["status"] == "solved":
+                require(probes >= len(r["trace"]) > 0, "缺少成功路径")
+                label = arm.removesuffix("Last")
+                calls = {x for x in r["trace"] if x.startswith("Search.Learned.")}
+                require(all(type(x) is int and 0 <= x < 8 for x in r["helpers"]) and
+                        len(r["helpers"]) == len(calls) <= matched and
+                        calls == {f"Search.Learned.{label}.{i}" for i in r["helpers"]},
+                        "证明与搜索路径中的引理不一致")
+                require(r["helpers"] or r["proofHash"] == r["expandedHash"], "展开前后不一致")
+            else:
+                require(r["status"] == ("budget" if probes == BUDGETS[-1] else "exhausted") and
+                        (r["status"] == "budget" or r["wave"] == 3) and
+                        not {"trace", "proofHash", "expandedHash", "helpers"}.intersection(r),
+                        "未成功记录的终止条件有误")
+
+
+def solved(row, arm, budget):
+    r = row[arm]
+    return r["status"] == "solved" and r["stats"]["probes"] <= budget
+
+
+def summary(rows):
+    result = {}
+    for budget in BUDGETS:
+        base = {r["name"] for r in rows if solved(r, "base", budget)}
+        report = {}
+        for arm in ARMS:
+            hits = {r["name"] for r in rows if solved(r, arm, budget)}
+            used = {r["name"] for r in rows if r["name"] in hits and r[arm]["helpers"]}
+            report[arm] = {
+                "solved": len(hits), "shared": len(hits & base), "using": len(used),
+                "gained": sorted(hits - base), "lost": sorted(base - hits),
+                "gained_without_helper": sorted(hits - base - used),
+                "probes": sum(min(r[arm]["stats"]["probes"], budget) for r in rows),
+            }
+        result[str(budget)] = report
+    return result
+
+
+def smoke(env):
+    invoke(env, "Search/Isolation.lean")
+    rows = records(invoke(env, "Search/Checks.lean"))["trial"]
+    names = ["chain", "reverse", "both", "point", "premise", "implication", "joint"]
+    validate(rows, [("Checks", "Search.Checks." + n) for n in names] + [("Checks", "Checks.Unprovable")])
+    require(all(solved(r, arm, 1024) for arm in ARMS for r in rows[:-1]), "应当能证明对照题")
+    require(not any(solved(rows[-1], arm, 1024) for arm in ARMS), "负对照意外成功")
+    require(rows[0]["support"]["helpers"] == [0] and rows[1]["frequency"]["helpers"] == [1]
+            and rows[2]["support"]["helpers"] == [4], "已知组合没有生效")
+    require(summary(rows)["64"]["frequency"]["gained"] and summary(rows)["64"]["frequency"]["lost"],
+            "无法同时检测新增与损失")
+    print("[完成] 隔离、回溯、顺序、预算边界、双重内核检查与负对照")
+
+
+def search_batch(env, batch, external=False, explain=False):
+    roots = pilot.EXTERNAL if external else pilot.HELD
+    args = dict(env, PROOFGARDEN_NAMES=json.dumps([n for _, n in batch], ensure_ascii=False),
+                PROOFGARDEN_EXPLAIN="1" if explain else "0")
+    log = invoke(args, "--stdin", source=source("Trial", roots, "Search.trial"))
+    rows = records(log)["trial"]
+    validate(rows, batch)
+    return rows
+
+
+def experiment(env, part, box, emit_json):
+    rows = []
+    for i in range(0, len(box), 64):
+        rows.extend(search_batch(env, box[i:i+64], part == "mathlib"))
+        if not emit_json:
+            print(f"[完成] {len(rows)} / {len(box)}", flush=True)
+    validate(rows, box)
+    totals = summary(rows)
+    digest = lab.digest(lab.dump(rows))
+    if emit_json:
+        print(lab.dump({"part": part, "rows": rows, "summary": totals, "sha256": digest}), end="")
+        return
+    print(part, digest)
+    print("budget arm solved shared gained lost used")
+    for budget, stats in totals.items():
+        for arm, r in stats.items():
+            print(budget, arm, r["solved"], r["shared"], len(r["gained"]), len(r["lost"]), r["using"])
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--mathlib", type=Path, help="使用已构建的 Mathlib v4.12.0 六个模块")
-    cli.add_argument("--split", action="store_true", help="打印按实际运行顺序排列的题单")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--split", action="store_true", help="打印按实际运行顺序排列的题单")
+    mode.add_argument("--smoke", action="store_true", help="仅运行小型对照与隔离测试")
+    mode.add_argument("--run", choices=("pilot", "confirm", "mathlib"), help="搜索冻结题单")
+    mode.add_argument("--explain", metavar="NAME", help="重放一道题并显示各组证明")
+    cli.add_argument("--json", action="store_true", help="输出完整搜索结果，需搭配 --run")
     args = cli.parse_args()
+    if args.json and not args.run:
+        cli.error("--json 需搭配 --run")
+    if args.run and (args.run == "mathlib") != bool(args.mathlib):
+        cli.error("仅 --run mathlib 需指定 --mathlib 路径")
+    if args.smoke and args.mathlib:
+        cli.error("--smoke 使用内置小题")
     with tempfile.TemporaryDirectory(prefix="proofgarden-search-") as tmp:
         build = Path(tmp)
-        compile_modules(build, ("Scope",))
-        parts = split(environment(build, args.mathlib), args.mathlib)
-        if args.split:
+        modules = ("Scope", "Engine", "Trial") if args.smoke or args.run or args.explain else ("Scope",)
+        compile_modules(build, modules)
+        env = environment(build, args.mathlib)
+        if args.smoke:
+            return smoke(env)
+        parts = split(env, args.mathlib)
+        if args.run:
+            experiment(env, args.run, parts[args.run], args.json)
+        elif args.explain:
+            box = [x for group in parts.values() for x in group if x[1] == args.explain]
+            require(len(box) == 1, "题目不在可用题单中")
+            print(json.dumps(search_batch(env, box, bool(args.mathlib), True)[0],
+                             ensure_ascii=False, indent=2))
+        elif args.split:
             print(lab.dump(parts), end="")
         else:
             for key, box in parts.items():

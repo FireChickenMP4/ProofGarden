@@ -45,3 +45,49 @@ class Split(unittest.TestCase):
         data["signatures"].pop()
         with self.assertRaises(ValueError):
             search.partition(data, pilot.HELD)
+
+
+def outcome(probes, solved=False):
+    result = {"wave": 3, "status": "budget" if probes == 1024 else "exhausted",
+              "stats": {"probes": probes, "helperProbes": 0, "helperMatches": 0}}
+    if solved:
+        result.update(status="solved", trace=["@0"], helpers=[], proofHash=1, expandedHash=1)
+    return result
+
+
+class SearchResults(unittest.TestCase):
+    def setUp(self):
+        self.rows = [dict(name=n, root="group", retrieved=[],
+                          **{a: outcome(1024) for a in search.ARMS}) for n in ["x", "y"]]
+        self.expected = [("group", "x"), ("group", "y")]
+        x, y = self.rows
+        x["base"] = outcome(257, True)
+        hit = x["support"] = outcome(256, True)
+        hit.update(trace=["Search.Learned.support.0"], helpers=[0], expandedHash=3)
+        hit["stats"].update(helperProbes=5, helperMatches=2)
+        y["base"] = outcome(64, True)
+        y["support"] = outcome(23)
+
+    def test_matched_prefixes(self):
+        search.validate(self.rows, self.expected)
+        summary = search.summary(self.rows)
+        self.assertEqual(summary["64"]["support"]["gained"], [])
+        self.assertEqual(summary["256"]["support"]["gained"], ["x"])
+        self.assertEqual(summary["256"]["support"]["lost"], ["y"])
+        self.assertEqual(summary["256"]["support"]["probes"], 279)
+        self.assertEqual(summary["1024"]["support"]["shared"], 1)
+        self.assertEqual(summary["1024"]["support"]["using"], 1)
+
+    def test_fail_closed(self):
+        for key, bad in [("helpers", []), ("trace", ["Search.Learned.frequency.0"]),
+                         ("wave", 4), ("status", "exhausted")]:
+            hit = self.rows[0]["support"]
+            old, hit[key] = hit[key], bad
+            with self.assertRaises(ValueError):
+                search.validate(self.rows, self.expected)
+            hit[key] = old
+        with self.assertRaises(ValueError):
+            search.validate(self.rows[::-1], self.expected)
+        self.rows[0]["base"]["stats"]["helperProbes"] = 1
+        with self.assertRaises(ValueError):
+            search.validate(self.rows, self.expected)
