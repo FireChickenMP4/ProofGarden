@@ -141,6 +141,7 @@ def standalone(env):
 
 def smoke(env):
     invoke(env, "Search/Isolation.lean")
+    invoke(env, "Search/Prefix.lean")
     standalone(env)
     rows = records(invoke(env, "Search/Checks.lean"))["trial"]
     names = ["chain", "reverse", "both", "point", "premise", "implication", "joint"]
@@ -151,7 +152,7 @@ def smoke(env):
             and rows[2]["support"]["helpers"] == [4], "已知组合没有生效")
     require(summary(rows)["64"]["frequency"]["gained"] and summary(rows)["64"]["frequency"]["lost"],
             "无法同时检测新增与损失")
-    print("[完成] 隔离、回溯、顺序、预算边界、双重内核检查与负对照")
+    print("[完成] 隔离、回溯、切换预算定理、预算边界、双重内核检查与负对照")
 
 
 def witness(env):

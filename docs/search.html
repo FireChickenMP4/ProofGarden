@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多给八条引理，能多解几道题？ | ProofGarden</title>
+<link rel="stylesheet" href="search.css">
+<script defer src="search-data.js"></script>
+<script defer src="search.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <a href="../index.html" class="brand"><svg viewBox="0 0 32 34" width="28" height="30" aria-hidden="true"><path d="M6 17 16 5 26 17M16 29l10-12" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="16" cy="5" r="4"/><circle cx="6" cy="17" r="4"/><circle cx="26" cy="17" r="4"/></g><circle cx="16" cy="29" r="4" fill="#ae5129"/></svg>ProofGarden</a>
+  <nav><a href="atlas.html">操作树选库图</a><a href="../Search/README.md">实验记录</a></nav>
+</header>
+<section class="intro">
+  <h1>多给八条引理，<wbr>能多解几道题？</h1>
+  <p>把常见的两步证明合成一步，能让搜索器更快找到答案吗？两组拿到相同的题面和基础规则。给其中一组加上组合引理，再逐题比较。</p>
+</section>
+<noscript>本页需要 JavaScript。可直接阅读<a href="../Search/lesson.zh-CN.md">实验导读</a>。</noscript>
+<section class="lab" aria-label="调整实验">
+  <aside>
+    <label for="corpus">题单</label>
+    <select id="corpus">
+      <option value="pilot">Lean 试验集 · 256 道</option>
+      <option value="confirm">Lean 确认集 · 2,483 道</option>
+      <option value="mathlib" selected>Mathlib · 1,745 道</option>
+    </select>
+    <label for="mode">匹配时能展开哪些定义</label>
+    <select id="mode">
+      <option value="reducible">原设置，限可约定义</option>
+      <option value="default">追加实验，Lean 默认范围</option>
+    </select>
+    <label for="arm">怎样使用引理</label>
+    <select id="arm">
+      <option value="support">按覆盖选，前置</option>
+      <option value="supportLast">按覆盖选，后置</option>
+      <option value="frequency">按频次选，前置</option>
+      <option value="frequencyLast">按频次选，后置</option>
+      <option value="prefix">基线先试 64 次，再用覆盖组</option>
+    </select>
+    <p id="policy" class="note"></p>
+    <div class="row"><label for="limit">每题尝试上限</label>
+      <input id="limit" type="number" inputmode="numeric" min="1" max="1024" value="256">
+    </div>
+    <input id="slider" type="range" min="1" max="1024" step="1" value="256" aria-label="调整每题尝试上限">
+    <div class="quick" role="group" aria-label="预设尝试次数">
+      <button data-cost="64">64</button><button data-cost="256">256</button><button data-cost="1024">1,024</button>
+    </div>
+    <p class="note">一次尝试指在一个目标上试一条候选规则。失败也计数。256 次是主预算，耗时另计。</p>
+  </aside>
+  <div class="figure">
+    <div class="row" aria-live="polite">
+      <h2 id="verdict"></h2>
+      <p id="totals"></p>
+    </div>
+    <p class="key"><span class="gain" id="gained"></span><span class="loss" id="lost"></span><span id="both"></span></p>
+    <svg id="curve" viewBox="0 0 640 272" role="img" aria-label="预算变化时新增和失去的题数"></svg>
+    <p class="caption">横轴每格把预算翻四倍。上方为新解出的题，下方为基线解出而新方案没解出的题。点击图中任意位置切换预算。</p>
+    <div id="reading"></div>
+  </div>
+</section>
+<div class="examples" role="group" aria-label="重放四个例子">
+  <strong>试一试</strong>
+  <button id="lossCase">为什么少解 10 道？</button>
+  <button id="winCase">第 648 次的转折</button>
+  <button id="confirmCase">换 2,483 道再试</button>
+  <button id="setCase">为什么这题只需一个假设？</button>
+</div>
+<section class="records">
+  <div class="row"><h2>逐题看第一次成功</h2>
+  <select id="filter" aria-label="显示哪些题">
+    <option value="different">当前一方解出的题</option>
+    <option value="times">尝试次数有差异的题</option>
+    <option value="all">任一方在 1,024 次内解出的题</option>
+  </select></div>
+  <p class="note" id="explain"></p>
+  <table>
+    <thead><tr><th>定理</th><th>基线</th><th>新方案</th><th>当前结果</th></tr></thead>
+    <tbody id="records"></tbody>
+  </table>
+  <p id="empty"></p>
+  <button id="more" hidden>查看更多</button>
+</section>
+<section class="lesson">
+  <div>
+    <h2>一条有用的引理，<wbr>也会被其他引理挡住</h2>
+    <p>零向左移任意多位，结果还是零。在试验集的追加实验里，搜索器借助第八条组合引理，把自然数上的已知结果搬到了固定位数的向量上。</p>
+    <p>单独给这一条，前置时只需 44 次。八条一起给，要 648 次。只给前七条，16,384 次仍未成功。这项删减实验在看到结果后才做，只说明这一题。</p>
+    <p>换到 2,483 道确认题，五组在追加实验的主预算下都解出相同的 414 道。这个例子没有带来可重复的整体提升。</p>
+    <a href="../Search/lesson.zh-CN.md">读懂这道题和它的对照</a>
+    <h3>多解一道，也可能暴露了搜索器的弱点</h3>
+    <p>换成 Mathlib，在追加设置下把预算调到 1,024，覆盖组前置时多解一道。题目问，如果 x 等于 y，那么 x 属于只含 y 的集合吗？展开定义后，给出的等式本身就是答案。基线在尝试前把它筛掉了。</p>
+    <a href="../Search/Singleton.lean">看这份只有一个假设的证明</a>
+  </div>
+  <div>
+    <h3>位向量左移的单题复验</h3>
+    <code>BitVec.zero_shiftLeft</code>
+    <table>
+      <thead><tr><th>组合引理</th><th>前置</th><th>后置</th></tr></thead>
+      <tbody>
+        <tr><td>仅第八条</td><td>44</td><td>248</td></tr>
+        <tr><td>八条齐全</td><td>648</td><td>952</td></tr>
+        <tr><td>仅前七条</td><td>未解</td><td>未解</td></tr>
+      </tbody>
+    </table>
+    <p class="note">基线在第 1,536 次试完了三步限制内的候选路径，未找到证明。<a href="../Search/BitVec.lean">查看独立 Lean 证明</a></p>
+  </div>
+</section>
+<footer><span>每份成功证明都经过 Lean 内核检查。所有数据可离线查看。</span><a href="../Search/PROTOCOL.md">原实验方案</a></footer>
+</main>
+</body>
+</html>

@@ -16,6 +16,10 @@ Which shortcuts travel from one theorem to another? We learned pairs of calls fr
 
 Run `python3 pilot.py --example` to see both forms of `Fin.lt_irrefl`. Lean checks the new proof, and expanding the helper recovers the original term. [Results, controls and limitations](Pilot/README.md) · [中文实验课](Pilot/lesson.zh-CN.md)
 
+## Can the same lemmas help find a proof?
+
+With 256 attempts per statement, putting the eight support-ranked lemmas first reduced solves from **61 to 51** on the six Mathlib modules. Letting Lean unfold more definitions produced one extra solution in the development set at 1,024 attempts. On **2,483** reserved Lean statements, all five searches then solved the same **414**. The one extra Mathlib solution in that setting disappeared as a gain when the baseline could try a previously filtered hypothesis. [Inspect the evidence](Search/README.md) or open the [offline budget explorer](docs/search.html) locally.
+
 ## One example in the tree model
 
 A transfer between two tanks preserves total water. Repeating that transfer any number of times also preserves it. Nest two loops and the ordinary proof calls three theorems.
@@ -71,7 +75,7 @@ The exporter covers five historical libraries. The newer eight-template and capa
 | Do shorter proofs reduce search effort? | [Arena](Arena/README.md) and [bounded search](Boundary/README.md) |
 | Where can I explore the data offline? | Open [index.html](index.html) locally after cloning. The Chinese reader covers the original five experiments. |
 
-Run `python3 check.py` for the regular suite. Install Node.js 18+ to include viewer tests. `python3 check.py --full` also replays the larger experiments, compares 2,278,564 individual cost entries across four replays and rebuilds the chart through size 64. Allow about an hour or more, depending on hardware. Timing samples are checked against the archive. The [proof-mining pilot](Pilot/README.md) has separate replay commands.
+Run `python3 check.py` for the regular suite. Install Node.js 18+ to include viewer tests. `python3 check.py --full` also replays the larger tree experiments, compares 2,278,564 individual cost entries across four replays and rebuilds the chart through size 64. Allow about an hour or more, depending on hardware. Timing samples are checked against the archive. Both suites check the search records and small fixtures. The full suite also replays the BitVec ablation and all Lean targets solved by any arm in each setting. The [folding](Pilot/README.md) and [search](Search/README.md) studies have separate commands for rerunning entire corpora.
 
 ## Research in progress
 

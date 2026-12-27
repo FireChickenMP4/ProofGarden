@@ -69,10 +69,13 @@ def replay(full):
         print("[进行中]", " ".join(args), flush=True)
         subprocess.run(args, cwd=lab.ROOT, env=env, check=True)
 
+    run(sys.executable, "search_report.py", "--check")
+    run(sys.executable, "search.py", "--smoke")
     if shutil.which("node"):
         run("node", "tests/model.cjs")
         run("node", "tests/reader.cjs")
         run("node", "tests/atlas.cjs")
+        run("node", "tests/search.cjs")
         # Node 只生成源码，交由现有 Lean 执行通道统一验证。
         generated = lab.execute(["node", "tests/planner.cjs", "--samples"])
         samples = []
@@ -93,6 +96,8 @@ def replay(full):
         print("[跳过] 未安装 Node.js，已跳过阅读器的交互和导出测试")
     run(sys.executable, "profiles.py", *(["--full"] if full else []))
     if full:
+        run(sys.executable, "search.py", "--witness")
+        run(sys.executable, "search_report.py", "--recheck")
         run(sys.executable, "horizon.py", "--check")
         run(sys.executable, "forge.py", "--fresh")
         run(sys.executable, "controls.py", "--fresh", "--replay")
@@ -111,7 +116,7 @@ def replay(full):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--full", action="store_true", help="另从头重放第三至五轮全部目标和候选库")
+    parser.add_argument("--full", action="store_true", help="另重放第三至五轮全部目标和候选库、位向量消融及 Lean 搜索命中题")
     args = parser.parse_args()
     print(lab.execute(["lean", "--version"]).strip(), flush=True)
     lab.execute(["lake", "build"])
