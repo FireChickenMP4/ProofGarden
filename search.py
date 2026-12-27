@@ -80,7 +80,7 @@ ARMS = ("base", "support", "frequency", "supportLast", "frequencyLast")
 BUDGETS = (64, 256, 1024)
 
 
-def validate(rows, expected):
+def validate(rows, expected, budget=BUDGETS[-1]):
     require([(x["root"], x["name"]) for x in rows] == [tuple(x) for x in expected],
             "题单和结果的题号、顺序或分组不一致")
     for row in rows:
@@ -91,7 +91,7 @@ def validate(rows, expected):
             cost = r["stats"]
             probes, extra, matched = (cost[k] for k in ("probes", "helperProbes", "helperMatches"))
             require(all(type(x) is int for x in (probes, extra, matched, r["wave"])) and
-                    0 <= matched <= extra <= probes <= BUDGETS[-1] and 0 <= r["wave"] <= 3,
+                    0 <= matched <= extra <= probes <= budget and 0 <= r["wave"] <= 3,
                     "预算或引理计数异常")
             require(arm != "base" or extra == 0, "基线调用了新引理")
             if r["status"] == "solved":
@@ -104,7 +104,7 @@ def validate(rows, expected):
                         "证明与搜索路径中的引理不一致")
                 require(r["helpers"] or r["proofHash"] == r["expandedHash"], "展开前后不一致")
             else:
-                require(r["status"] == ("budget" if probes == BUDGETS[-1] else "exhausted") and
+                require(r["status"] == ("budget" if probes == budget else "exhausted") and
                         (r["status"] == "budget" or r["wave"] == 3) and
                         not {"trace", "proofHash", "expandedHash", "helpers"}.intersection(r),
                         "未成功记录的终止条件有误")
@@ -133,8 +133,15 @@ def summary(rows):
     return result
 
 
+def standalone(env):
+    witness = invoke(env, "Search/BitVec.lean")
+    for n in ("BitVec.zero_shiftLeft", "Search.direct"):
+        require(f"'{n}' depends on axioms: [propext]" in witness, "位向量例子的公理审计发生变化")
+
+
 def smoke(env):
     invoke(env, "Search/Isolation.lean")
+    standalone(env)
     rows = records(invoke(env, "Search/Checks.lean"))["trial"]
     names = ["chain", "reverse", "both", "point", "premise", "implication", "joint"]
     validate(rows, [("Checks", "Search.Checks." + n) for n in names] + [("Checks", "Checks.Unprovable")])
@@ -147,29 +154,60 @@ def smoke(env):
     print("[完成] 隔离、回溯、顺序、预算边界、双重内核检查与负对照")
 
 
-def search_batch(env, batch, external=False, explain=False):
+def witness(env):
+    split(env, None)
+    standalone(env)
+    events = records(invoke(env, "Search/Witness.lean"))["witness"]
+    expected = {
+        ("base", False): ("exhausted", 1536),
+        ("one", False): ("solved", 44), ("one", True): ("solved", 248),
+        ("others", False): ("budget", 16384), ("others", True): ("budget", 16384),
+        ("support", False): ("solved", 648), ("support", True): ("solved", 952),
+    }
+    observed = {(e["arm"], e["last"]): (e["result"]["status"], e["result"]["stats"]["probes"])
+                for e in events}
+    require(len(events) == len(expected) and observed == expected, "位向量单题消融结果变化")
+    hits = [e["result"] for e in events if e["result"]["status"] == "solved"]
+    require(len({r["expanded"] for r in hits}) == 1, "展开后的证明显示不同")
+    labels = {"base": "基线", "one": "仅第八条", "others": "仅前七条", "support": "八条齐全"}
+    outcomes = {"solved": "成功", "budget": "到达预算", "exhausted": "路径穷尽"}
+    print("BitVec.zero_shiftLeft   Lean 默认透明度   上限 16,384 次")
+    for (arm, last), (status, count) in observed.items():
+        order = "后置" if last else "前置" if arm != "base" else "无组合"
+        print(labels[arm], order, count, outcomes[status])
+    print("[完成] 四条成功路径均通过内核复核，展开结果如下")
+    print(hits[0]["expanded"])
+
+
+def search_batch(env, batch, external=False, explain=False, unfold=False, budget=BUDGETS[-1]):
     roots = pilot.EXTERNAL if external else pilot.HELD
+    require(type(budget) is int and budget > 0, "预算必须为正整数")
     args = dict(env, PROOFGARDEN_NAMES=json.dumps([n for _, n in batch], ensure_ascii=False),
                 PROOFGARDEN_EXPLAIN="1" if explain else "0")
-    log = invoke(args, "--stdin", source=source("Trial", roots, "Search.trial"))
+    action = f"Search.trial {'true' if unfold else 'false'} {budget}"
+    log = invoke(args, "--stdin", source=source("Trial", roots, action))
     rows = records(log)["trial"]
-    validate(rows, batch)
+    validate(rows, batch, budget)
     return rows
 
 
-def experiment(env, part, box, emit_json):
+def experiment(env, part, box, emit_json, unfold=False):
     rows = []
-    for i in range(0, len(box), 64):
-        rows.extend(search_batch(env, box[i:i+64], part == "mathlib"))
+    # 默认透明度下，展开定义的单题成本较高。缩小批次以便在同一时限内重放。
+    stride = 16 if unfold else 48 if part == "mathlib" else 64
+    for i in range(0, len(box), stride):
+        rows.extend(search_batch(env, box[i:i+stride], part == "mathlib", unfold=unfold))
         if not emit_json:
             print(f"[完成] {len(rows)} / {len(box)}", flush=True)
     validate(rows, box)
     totals = summary(rows)
     digest = lab.digest(lab.dump(rows))
+    mode = "default" if unfold else "reducible"
     if emit_json:
-        print(lab.dump({"part": part, "rows": rows, "summary": totals, "sha256": digest}), end="")
+        print(lab.dump({"part": part, "mode": mode, "rows": rows, "summary": totals,
+                        "sha256": digest}), end="")
         return
-    print(part, digest)
+    print(part, mode, digest)
     print("budget arm solved shared gained lost used")
     for budget, stats in totals.items():
         for arm, r in stats.items():
@@ -182,31 +220,43 @@ def main():
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--split", action="store_true", help="打印按实际运行顺序排列的题单")
     mode.add_argument("--smoke", action="store_true", help="仅运行小型对照与隔离测试")
+    mode.add_argument("--witness", action="store_true", help="重放位向量单题消融与预算边界")
     mode.add_argument("--run", choices=("pilot", "confirm", "mathlib"), help="搜索冻结题单")
     mode.add_argument("--explain", metavar="NAME", help="重放一道题并显示各组证明")
+    cli.add_argument("--unfold", action="store_true", help="使用 Lean 默认透明度重放追加实验")
+    cli.add_argument("--budget", type=int, help="指定单题复验的正整数预算，需搭配 --explain")
     cli.add_argument("--json", action="store_true", help="输出完整搜索结果，需搭配 --run")
     args = cli.parse_args()
     if args.json and not args.run:
         cli.error("--json 需搭配 --run")
+    if args.budget is not None and (not args.explain or args.budget <= 0):
+        cli.error("--budget 需与 --explain 一起使用，且必须为正整数")
+    if args.unfold and not (args.run or args.explain):
+        cli.error("--unfold 需搭配 --run 或 --explain")
     if args.run and (args.run == "mathlib") != bool(args.mathlib):
         cli.error("仅 --run mathlib 需指定 --mathlib 路径")
-    if args.smoke and args.mathlib:
-        cli.error("--smoke 使用内置小题")
+    if (args.smoke or args.witness) and args.mathlib:
+        cli.error("--smoke 和 --witness 只使用 Lean 发行版")
     with tempfile.TemporaryDirectory(prefix="proofgarden-search-") as tmp:
         build = Path(tmp)
-        modules = ("Scope", "Engine", "Trial") if args.smoke or args.run or args.explain else ("Scope",)
+        needs_engine = args.smoke or args.witness or args.run or args.explain
+        modules = ("Scope", "Engine", "Trial") if needs_engine else ("Scope",)
         compile_modules(build, modules)
         env = environment(build, args.mathlib)
         if args.smoke:
             return smoke(env)
+        if args.witness:
+            return witness(env)
         parts = split(env, args.mathlib)
         if args.run:
-            experiment(env, args.run, parts[args.run], args.json)
+            experiment(env, args.run, parts[args.run], args.json, args.unfold)
         elif args.explain:
             box = [x for group in parts.values() for x in group if x[1] == args.explain]
             require(len(box) == 1, "题目不在可用题单中")
-            print(json.dumps(search_batch(env, box, bool(args.mathlib), True)[0],
-                             ensure_ascii=False, indent=2))
+            budget = args.budget or BUDGETS[-1]
+            row, = search_batch(env, box, bool(args.mathlib), True, args.unfold, budget)
+            row.update(mode="default" if args.unfold else "reducible", budget=budget)
+            print(json.dumps(row, ensure_ascii=False, indent=2))
         elif args.split:
             print(lab.dump(parts), end="")
         else:

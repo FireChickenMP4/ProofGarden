@@ -91,3 +91,16 @@ class SearchResults(unittest.TestCase):
         self.rows[0]["base"]["stats"]["helperProbes"] = 1
         with self.assertRaises(ValueError):
             search.validate(self.rows, self.expected)
+
+    def test_independent_cap(self):
+        row = self.rows[0]
+        for arm in search.ARMS:
+            row[arm] = outcome(64, True)
+        search.validate([row], self.expected[:1], 64)
+        with self.assertRaises(ValueError):
+            search.validate([row], self.expected[:1], 63)
+        row["frequency"] = outcome(64)
+        with self.assertRaises(ValueError):
+            search.validate([row], self.expected[:1], 64)
+        row["frequency"]["status"] = "budget"
+        search.validate([row], self.expected[:1], 64)

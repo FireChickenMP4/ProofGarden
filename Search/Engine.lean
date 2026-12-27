@@ -119,7 +119,7 @@ private partial def visit (m : Menu) (meter : IO.Ref Stats) (budget : Nat) (root
   return none
 
 private def solveCore (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
-    (budget := 1024) : MetaM Result := withReducible do
+    (budget : Nat) (mode : TransparencyMode) : MetaM Result := withTransparency mode do
   forallTelescope type fun xs body => do
     let m ← menu xs fixed retrieved helpers last
     let meter ← IO.mkRef ({} : Stats)
@@ -133,9 +133,9 @@ private def solveCore (type : Expr) (fixed retrieved helpers : Array Name) (last
 
 /-- Lean 4.12 的合一器也会尝试求解普通实例孔。超过嵌套上限才会阻止首次调用。 -/
 def solve (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
-    (budget := 1024) : MetaM Result := do
+    (budget := 1024) (mode := TransparencyMode.reducible) : MetaM Result := do
   let depth := maxSynthPendingDepth.get (← getOptions) + 1
   withReader (fun ctx : Meta.Context => { ctx with synthPendingDepth := depth }) <|
-    solveCore type fixed retrieved helpers last budget
+    solveCore type fixed retrieved helpers last budget mode
 
 end Search
