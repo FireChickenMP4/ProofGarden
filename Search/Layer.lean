@@ -38,14 +38,17 @@ def overlap (old fresh : Array ConstantVal) : Array (Name × Name) := Id.run do
       index := index.insert k t.name
   return repeated
 
-def manifest (old roots : Array Name) : CoreM Unit := do
+def oldTypes (old : Array Name) : CoreM (Array ConstantVal) := do
   let env ← getEnv
-  let sc ← scope (← Pilot.loadSelection) roots true
   let prior := (Pilot.train ++ Pilot.heldOut).foldl (fun acc n => acc ++ statements env n) #[]
   let external := old.foldl (fun acc n => acc ++ statements env n true) #[]
   unless prior.size == 2644 + 3005 && external.size == 1745 do
     throwError "old statement inventory changed"
+  return prior ++ external
+
+def manifest (old roots : Array Name) : CoreM Unit := do
+  let sc ← scope (← Pilot.loadSelection) roots true
   emitSplit sc
-  Pilot.emit "overlap" <| toJson <| overlap (prior ++ external) (sc.answers.map Prod.snd)
+  Pilot.emit "overlap" <| toJson <| overlap (← oldTypes old) (sc.answers.map Prod.snd)
 
 end Search.Layer

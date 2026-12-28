@@ -1,0 +1,124 @@
+[
+  {
+    "bank": 2644,
+    "excluded": [],
+    "modules": [
+      "Mathlib.Data.Countable.Defs",
+      "Mathlib.Data.Fin.Tuple.Basic",
+      "Mathlib.Data.List.Chain",
+      "Mathlib.Data.List.Intervals",
+      "Mathlib.Data.List.Lemmas",
+      "Mathlib.Data.List.Permutation",
+      "Mathlib.Data.List.Sections",
+      "Mathlib.Data.List.Zip",
+      "Mathlib.Data.Nat.Order.Lemmas",
+      "Mathlib.Data.PNat.Equiv",
+      "Mathlib.Data.PSigma.Order",
+      "Mathlib.Data.Set.Opposite",
+      "Mathlib.Data.Sigma.Order",
+      "Mathlib.Data.Stream.Init"
+    ],
+    "overlap": [
+      [
+        "Countable.exists_injective_nat'",
+        "Countable.exists_injective_nat"
+      ],
+      [
+        "Fin.exists_iff_succ",
+        "Fin.exists_fin_succ"
+      ],
+      [
+        "Fin.forall_iff_succ",
+        "Fin.forall_fin_succ"
+      ],
+      [
+        "List.get?_zip_with",
+        "List.get?_zipWith'"
+      ],
+      [
+        "List.get?_zip_with_eq_some",
+        "List.get?_zipWith_eq_some"
+      ],
+      [
+        "List.getElem?_zip_with",
+        "List.getElem?_zipWith'"
+      ],
+      [
+        "List.getElem?_zip_with_eq_some",
+        "List.getElem?_zipWith_eq_some"
+      ],
+      [
+        "List.getElem_reverse'",
+        "List.getElem_reverse"
+      ],
+      [
+        "not_countable",
+        "Uncountable.not_countable"
+      ]
+    ],
+    "parts": {
+      "layer": {
+        "count": 462,
+        "groups": {
+          "Mathlib.Data.Countable.Defs": 22,
+          "Mathlib.Data.Fin.Tuple.Basic": 122,
+          "Mathlib.Data.List.Chain": 66,
+          "Mathlib.Data.List.Intervals": 30,
+          "Mathlib.Data.List.Lemmas": 11,
+          "Mathlib.Data.List.Permutation": 26,
+          "Mathlib.Data.List.Sections": 3,
+          "Mathlib.Data.List.Zip": 26,
+          "Mathlib.Data.Nat.Order.Lemmas": 3,
+          "Mathlib.Data.PNat.Equiv": 2,
+          "Mathlib.Data.PSigma.Order": 0,
+          "Mathlib.Data.Set.Opposite": 14,
+          "Mathlib.Data.Sigma.Order": 6,
+          "Mathlib.Data.Stream.Init": 131
+        },
+        "sha256": "8a505664ac5d3f8a6051ec0b0a2c86a0c9d46cefbd6c21cc73ef4fff1678f56b"
+      }
+    },
+    "selection": "f85eef49df078a8b7bfca3f874ff781226034cb159bdf06d1fc3981ed8e7094c",
+    "signatures": "fc656430ebe370fbf21481698a72f785ed9d8b5ebaa751ea22cf741d2fb0eaba"
+  },
+  {
+    "bank": 2644,
+    "excluded": [],
+    "modules": [
+      "Mathlib.Data.List.Destutter",
+      "Mathlib.Data.Seq.Computation"
+    ],
+    "overlap": [],
+    "parts": {
+      "layer": {
+        "count": 158,
+        "groups": {
+          "Mathlib.Data.List.Destutter": 23,
+          "Mathlib.Data.Seq.Computation": 135
+        },
+        "sha256": "59f048bba787c3ea46aeba5cbc8434d6fe0a0c5e6d2c7950e0a4037a5b57e8fa"
+      }
+    },
+    "selection": "f85eef49df078a8b7bfca3f874ff781226034cb159bdf06d1fc3981ed8e7094c",
+    "signatures": "d20ecf7181b6d90c39668388ab8357be91b68fa6e3f917b12fb34728c82bc53e"
+  },
+  {
+    "bank": 2644,
+    "excluded": [],
+    "modules": [
+      "Mathlib.Data.Seq.Seq"
+    ],
+    "overlap": [],
+    "parts": {
+      "layer": {
+        "count": 80,
+        "groups": {
+          "Mathlib.Data.Seq.Seq": 80
+        },
+        "sha256": "334413105aac567670602ace7d162c79e6313d56ac21a6aca87f3ec319666078"
+      }
+    },
+    "selection": "f85eef49df078a8b7bfca3f874ff781226034cb159bdf06d1fc3981ed8e7094c",
+    "signatures": "2fa9d67d81a4b6b667df4a13717c2aa44bd5ba04f25ba256328943010a7ed0e5"
+  }
+]

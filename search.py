@@ -94,13 +94,18 @@ def next_modules(prior, edges):
     return tuple(sorted(modules))
 
 
-def layer_snapshot(env, mathlib):
+def module_inventory(env, mathlib):
     paths = sorted(p.relative_to(mathlib).as_posix() for p in (mathlib / "Mathlib/Data").rglob("*.lean"))
     args = dict(env, PROOFGARDEN_MATHLIB=str(mathlib.resolve()), PROOFGARDEN_HEADERS=json.dumps(paths))
     first = source("Layer", pilot.EXTERNAL, "Search.Layer.inventory")
     inventory, = records(invoke(args, "--stdin", source=first))["inventory"]
     prior, edges = sorted(inventory["prior"]), inventory["edges"]
     require([p for p, _ in edges] == paths and set(pilot.EXTERNAL) <= set(prior), "模块清单不完整")
+    return prior, edges
+
+
+def layer_snapshot(env, mathlib):
+    prior, edges = module_inventory(env, mathlib)
     layer = next_modules(prior, edges)
     require(len(layer) == len(set(layer)) == 47, "新模块数量发生变化")
     old = "#[" + ", ".join("`" + name for name in pilot.EXTERNAL) + "]"
