@@ -11,6 +11,10 @@ inductive Step : Nat → Prop where
 private def problem (n : Nat) : ConstantVal :=
   {name := Name.num `Check.Stage n, levelParams := [], type := mkApp (mkConst ``Step) (mkRawNatLit n)}
 
+theorem hint : True := True.intro
+def Uses (_h : True) : Prop := True
+theorem dependent : Uses hint := True.intro
+
 private def mustFail (action : CoreM Unit) : CoreM Unit := do
   let ok ← try
     action
@@ -25,6 +29,21 @@ run_meta do
   let seen ← closure env (fixed ++ leaves)
   let sc : Scope := ⟨fixed, {}, seen, #[], #[], 0⟩
   let base ← initial sc
+  -- 同批另一题的类型可以含有某个声明名。两种入库顺序应得到相同的可用依赖。
+  let make := fun name => do
+    let t := (← getConstInfo name).toConstantVal
+    return (← Carry.check base seen t (mkConst ``True.intro) #[]).1
+  let left ← make ``dependent
+  let right ← make ``hint
+  for batch in [#[left, right], #[right, left]] do
+    let book ← promote base batch
+    unless book.allowed.contains ``hint && book.allowed.contains ``Uses do
+      throwError "incomplete dependency closure"
+    mustFail do
+      let _ ← Carry.check book seen right.source (mkConst ``hint) #[]
+  mustFail do
+    let self := { left.source with name := ``hint }
+    let _ ← promote base #[{ left with source := self }]
   let mut growing := base
   let mut seed := base
   for i in [1:5] do

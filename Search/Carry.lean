@@ -22,6 +22,15 @@ def initial (sc : Scope) : CoreM Library := do
 
 /-- 每批结束后才调用。原题名参与检索，新名字才会进入求解器。 -/
 def promote (lib : Library) (items : Array Fact) : CoreM Library := do
+  let original ← getEnv
+  -- 同批题面之间可能互相提及。每个禁用名都对照同一份批前闭包检查，
+  -- 全批通过后再合并新签名，避免入库顺序改变审计结论。
+  let mut roots := #[]
+  for f in items do
+    let names := f.source.type.getUsedConstants
+    let _ ← closure original names f.source.name lib.allowed
+    roots := roots ++ names
+  let allowed ← closure original roots Name.anonymous lib.allowed
   let mut lib := lib
   for f in items do
     let t := f.source
@@ -30,13 +39,12 @@ def promote (lib : Library) (items : Array Fact) : CoreM Library := do
     let name := Name.num `Search.Carried lib.nextId
     let env ← Pilot.checked lib.env {
       name, levelParams := t.levelParams, type := t.type, value := f.expanded }
-    let allowed ← closure (← getEnv) t.type.getUsedConstants t.name lib.allowed
     let mut index := lib.index
     for key in keys t.type do
       index := index.insert key (((index.find? key).getD #[]).push t.name)
     lib := {env, allowed, index, nextId := lib.nextId + 1, aliases := lib.aliases.insert t.name name,
             facts := lib.facts.insert name f}
-  return lib
+  return { lib with allowed }
 
 def expand (lib : Library) (e : Expr) : Expr :=
   e.replace fun x => do

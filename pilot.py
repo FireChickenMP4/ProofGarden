@@ -110,7 +110,10 @@ def invoke(env, *args, source=None):
     run = subprocess.run([lean, "-t", "0", *args], cwd=ROOT, env=env, input=source,
                          capture_output=True, encoding="utf-8", timeout=600)
     if run.returncode or run.stderr or "warning:" in run.stdout:
-        raise RuntimeError((run.stdout + run.stderr)[-2500:])
+        # Lean 可能先报告编译错误，再打印已经缓冲的逐题记录。
+        lines = [s for s in run.stdout.splitlines() if not s.startswith("PILOT ")]
+        message = "\n".join([*lines, run.stderr]).strip()
+        raise RuntimeError(message[:2500] or f"Lean 运行异常，退出码 {run.returncode}")
     return run.stdout
 
 

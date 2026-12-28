@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pilot
@@ -25,6 +26,15 @@ def fixture():
 
 
 class PilotTests(unittest.TestCase):
+    def test_diagnostics_survive_large_record_output(self):
+        records = "PILOT carry " + "x" * 3000 + "\n"
+        err = "<stdin>:8:1: error: missing reference"
+        with patch.object(pilot.subprocess, "run", return_value=subprocess.CompletedProcess(
+                [], 1, err + "\n" + records, "")):
+            with self.assertRaisesRegex(RuntimeError, "missing reference") as result:
+                pilot.invoke({}, "--stdin")
+            self.assertNotIn("PILOT carry", str(result.exception))
+
     def test_keep_unmatched_targets_and_charge_once(self):
         report = pilot.summarize(fixture(), ("A",))
         total = report["all"]
