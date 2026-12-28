@@ -63,6 +63,7 @@ run_meta do
   unless ← withReducible <| approxDefEq <| isDefEq (.proj ``Flag 0 x) (mkConst ``Bool.true) do
     throwError "missing positive instance control"
   let target := mkApp (mkConst ``Goal) (mkConst ``Bool.true)
-  let r ← withEnv env <| solve target #[projectionRule.name] #[] #[] false
-  if r.hit.isSome then throwError "global instance solved a step"
+  for tryLocals in [false, true] do
+    let r ← withEnv env <| solve target #[projectionRule.name] #[] #[] false (tryLocals := tryLocals)
+    if r.hit.isSome then throwError "global instance solved a step"
 end InstanceGuard

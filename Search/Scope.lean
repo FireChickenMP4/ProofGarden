@@ -17,10 +17,10 @@ def common (s : Pilot.Selection) : Array Name := Id.run do
   return out
 
 /-- 只把定理的签名带出模块枚举。 -/
-def statements (env : Environment) (root : Name) : Array ConstantVal := Id.run do
+def statements (env : Environment) (root : Name) (exactModule := false) : Array ConstantVal := Id.run do
   let mut out := #[]
   for name in env.header.moduleNames, data in env.header.moduleData do
-    if root.isPrefixOf name then
+    if (if exactModule then root == name else root.isPrefixOf name) then
       for c in data.constants do
         if let .thmInfo t := c then
           if !t.name.isInternalDetail then out := out.push t.toConstantVal
@@ -77,7 +77,7 @@ structure Scope where
   excluded : Array Name
   bankSize : Nat
 
-def scope (s : Pilot.Selection) (roots : Array Name) : CoreM Scope := do
+def scope (s : Pilot.Selection) (roots : Array Name) (exactModules := false) : CoreM Scope := do
   let env ← getEnv
   if env.header.trustLevel != 0 then throwError "need lean -t 0"
   let bank := Pilot.train.foldl (fun acc n => acc ++ statements env n) #[]
@@ -86,8 +86,9 @@ def scope (s : Pilot.Selection) (roots : Array Name) : CoreM Scope := do
   let mut answers := #[]
   let mut excluded := #[]
   for root in roots do
-    let all := statements env root
-    if all.isEmpty then throwError "no statements under {root}"
+    let all := statements env root exactModules
+    if all.isEmpty && !(exactModules && env.header.moduleNames.contains root) then
+      throwError "no statements under {root}"
     for t in all do
       if seen.contains t.name then
         excluded := excluded.push t.name
@@ -95,13 +96,15 @@ def scope (s : Pilot.Selection) (roots : Array Name) : CoreM Scope := do
         answers := answers.push (root, t)
   return ⟨fixed, indexBank bank (fixed ++ leaves), seen, answers, excluded, bank.size⟩
 
-def manifest (roots : Array Name) : CoreM Unit := do
-  let sc ← scope (← Pilot.loadSelection) roots
+def emitSplit (sc : Scope) : CoreM Unit := do
   Pilot.emit "split" <| Json.mkObj [
     ("bank", toJson sc.bankSize), ("excluded", toJson sc.excluded),
     ("signatures", toJson <| sc.answers.map fun (_, t) =>
       Json.arr #[toJson t.name, toJson t.levelParams, toJson (toString t.type),
                  toJson (hash t.type).toNat]),
     ("eligible", toJson <| sc.answers.map (fun (r, t) => (r, t.name)))]
+
+def manifest (roots : Array Name) : CoreM Unit := do
+  emitSplit (← scope (← Pilot.loadSelection) roots)
 
 end Search

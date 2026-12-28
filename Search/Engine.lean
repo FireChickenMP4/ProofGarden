@@ -27,13 +27,16 @@ structure Menu where
   direct : Array Candidate
   steps : Array Candidate
 
-def menu (xs : Array Expr) (fixed retrieved helpers : Array Name) (last : Bool) : MetaM Menu := do
+def menu (xs : Array Expr) (fixed retrieved helpers : Array Name) (last : Bool)
+    (tryLocals := false) : MetaM Menu := do
   let mut direct := #[]
   let mut steps := #[]
   for x in xs, i in [:xs.size] do
     let ty ← inferType x
     if ← isProp ty then
-      let c : Candidate := {label := s!"@{i}", head := head? ty, variable? := some x, exactLocal := true}
+      -- 放开原样使用的假设时，应用局部函数仍按其结论筛选。
+      let head := if tryLocals then none else head? ty
+      let c : Candidate := {label := s!"@{i}", head, variable? := some x, exactLocal := true}
       direct := direct.push c
       if ty.isForall then
         steps := steps.push { c with
@@ -119,9 +122,9 @@ private partial def visit (m : Menu) (meter : IO.Ref Stats) (budget : Nat) (root
   return none
 
 private def solveCore (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
-    (budget : Nat) (mode : TransparencyMode) : MetaM Result := withTransparency mode do
+    (budget : Nat) (mode : TransparencyMode) (tryLocals : Bool) : MetaM Result := withTransparency mode do
   forallTelescope type fun xs body => do
-    let m ← menu xs fixed retrieved helpers last
+    let m ← menu xs fixed retrieved helpers last tryLocals
     let meter ← IO.mkRef ({} : Stats)
     let root ← mkFreshExprMVar body
     for wave in [:4] do
@@ -133,9 +136,9 @@ private def solveCore (type : Expr) (fixed retrieved helpers : Array Name) (last
 
 /-- Lean 4.12 的合一器也会尝试求解普通实例孔。超过嵌套上限才会阻止首次调用。 -/
 def solve (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
-    (budget := 1024) (mode := TransparencyMode.reducible) : MetaM Result := do
+    (budget := 1024) (mode := TransparencyMode.reducible) (tryLocals := false) : MetaM Result := do
   let depth := maxSynthPendingDepth.get (← getOptions) + 1
   withReader (fun ctx : Meta.Context => { ctx with synthPendingDepth := depth }) <|
-    solveCore type fixed retrieved helpers last budget mode
+    solveCore type fixed retrieved helpers last budget mode tryLocals
 
 end Search

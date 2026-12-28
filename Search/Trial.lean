@@ -49,9 +49,9 @@ private def pretty (env : Environment) (e : Expr) : CoreM String :=
   withEnv env <| MetaM.run' do return (← ppExpr e).pretty
 
 def testArm (m : Model) (t : ConstantVal) (allowed : NameSet) (fixed retrieved : Array Name)
-    (last explain : Bool) (budget : Nat) (mode : TransparencyMode) : CoreM Json := do
+    (last explain : Bool) (budget : Nat) (mode : TransparencyMode) (tryLocals := false) : CoreM Json := do
   let helpers := m.rules.map (·.decl.name)
-  let res ← withEnv m.env <| MetaM.run' (solve t.type fixed retrieved helpers last budget mode)
+  let res ← withEnv m.env <| MetaM.run' (solve t.type fixed retrieved helpers last budget mode tryLocals)
   let mut fields := [("wave", toJson res.wave), ("stats", toJson res.stats)]
   if let some hit := res.hit then
     let expanded ← certify t allowed m hit.proof
@@ -68,31 +68,32 @@ def testArm (m : Model) (t : ConstantVal) (allowed : NameSet) (fixed retrieved :
   return Json.mkObj fields
 
 def row (sc : Scope) (arms : Array Model) (root : Name) (t : ConstantVal) (explain : Bool)
-    (budget := 1024) (mode := TransparencyMode.reducible) : CoreM Json := do
+    (budget := 1024) (mode := TransparencyMode.reducible) (tryLocals := false) : CoreM Json := do
   let env ← getEnv
   let allowed ← closure env t.type.getUsedConstants t.name sc.seen
   let retrieved := retrieve sc.index t.type
   let mut fields := [("root", toJson root), ("name", toJson t.name), ("retrieved", toJson retrieved)]
   if explain then fields := ("statement", toJson (← pretty env t.type)) :: fields
   for m in arms do
-    let front ← testArm m t allowed sc.fixed retrieved false explain budget mode
+    let front ← testArm m t allowed sc.fixed retrieved false explain budget mode tryLocals
     fields := (m.label, front) :: fields
     if !m.rules.isEmpty then
-      let back ← testArm m t allowed sc.fixed retrieved true explain budget mode
+      let back ← testArm m t allowed sc.fixed retrieved true explain budget mode tryLocals
       fields := (m.label ++ "Last", back) :: fields
   return Json.mkObj fields
 
-def trial (unfoldDefs : Bool) (budget : Nat) (roots : Array Name) : CoreM Unit := do
+def trial (unfoldDefs : Bool) (budget : Nat) (roots : Array Name)
+    (tryLocals := false) (exactModules := false) : CoreM Unit := do
   let mode := if unfoldDefs then TransparencyMode.default else TransparencyMode.reducible
   let some input ← IO.getEnv "PROOFGARDEN_NAMES" | throwError "missing statement list"
   let names : Array String ← IO.ofExcept (Json.parse input >>= fromJson?)
   let explain := (← IO.getEnv "PROOFGARDEN_EXPLAIN") == some "1"
   let s ← Pilot.loadSelection
-  let sc ← scope s roots
+  let sc ← scope s roots exactModules
   let arms ← MetaM.run' (models s)
   for name in names do
     let some (root, t) := sc.answers.find? (fun x => x.2.name.toString == name)
       | throwError "missing or excluded target {name}"
-    Pilot.emit "trial" (← row sc arms root t explain budget mode)
+    Pilot.emit "trial" (← row sc arms root t explain budget mode tryLocals)
 
 end Search

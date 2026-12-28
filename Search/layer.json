@@ -1,0 +1,386 @@
+{
+  "bank": 2644,
+  "excluded": [],
+  "imports": "85d381c131161fded48a7df23a99bd7ffc8bcd14b8a0e1e7eefcd0ff29ae7842",
+  "modules": [
+    "Mathlib.Data.Array.ExtractLemmas",
+    "Mathlib.Data.Bool.AllAny",
+    "Mathlib.Data.Bool.Set",
+    "Mathlib.Data.Bracket",
+    "Mathlib.Data.Bundle",
+    "Mathlib.Data.Char",
+    "Mathlib.Data.Erased",
+    "Mathlib.Data.Finite.Defs",
+    "Mathlib.Data.Finset.Attr",
+    "Mathlib.Data.Int.Align",
+    "Mathlib.Data.Int.Defs",
+    "Mathlib.Data.List.Count",
+    "Mathlib.Data.List.DropRight",
+    "Mathlib.Data.List.Enum",
+    "Mathlib.Data.List.Forall2",
+    "Mathlib.Data.List.GetD",
+    "Mathlib.Data.List.Infix",
+    "Mathlib.Data.List.InsertNth",
+    "Mathlib.Data.List.Join",
+    "Mathlib.Data.List.Lattice",
+    "Mathlib.Data.List.Lex",
+    "Mathlib.Data.List.Palindrome",
+    "Mathlib.Data.List.ProdSigma",
+    "Mathlib.Data.List.ReduceOption",
+    "Mathlib.Data.List.TFAE",
+    "Mathlib.Data.MLList.DepthFirst",
+    "Mathlib.Data.MLList.IO",
+    "Mathlib.Data.Matroid.Init",
+    "Mathlib.Data.Nat.Find",
+    "Mathlib.Data.Nat.Set",
+    "Mathlib.Data.Opposite",
+    "Mathlib.Data.Option.NAry",
+    "Mathlib.Data.Ordering.Lemmas",
+    "Mathlib.Data.PEquiv",
+    "Mathlib.Data.PNat.Defs",
+    "Mathlib.Data.Prod.Lex",
+    "Mathlib.Data.Set.BoolIndicator",
+    "Mathlib.Data.Set.List",
+    "Mathlib.Data.Set.NAry",
+    "Mathlib.Data.Sigma.Lex",
+    "Mathlib.Data.Stream.Defs",
+    "Mathlib.Data.String.Lemmas",
+    "Mathlib.Data.Sym.Sym2.Init",
+    "Mathlib.Data.Tree.Basic",
+    "Mathlib.Data.TwoPointing",
+    "Mathlib.Data.TypeMax",
+    "Mathlib.Data.Vector.Defs"
+  ],
+  "overlap": [
+    [
+      "Int.add_emod_eq_add_mod_right",
+      "Int.add_emod_eq_add_emod_right"
+    ],
+    [
+      "Int.cast_eq_cast_iff_Nat",
+      "Int.ofNat_inj"
+    ],
+    [
+      "Int.coe_nat_div",
+      "Int.ofNat_ediv"
+    ],
+    [
+      "Int.coe_nat_dvd",
+      "Int.ofNat_dvd"
+    ],
+    [
+      "Int.coe_nat_nonneg",
+      "Int.ofNat_nonneg"
+    ],
+    [
+      "Int.coe_nat_pos",
+      "Int.ofNat_pos"
+    ],
+    [
+      "Int.coe_nat_pow",
+      "Int.natCast_pow"
+    ],
+    [
+      "Int.coe_nat_sub",
+      "Int.ofNat_sub"
+    ],
+    [
+      "Int.coe_nat_succ_pos",
+      "Int.ofNat_succ_pos"
+    ],
+    [
+      "Int.dvd_natCast",
+      "Int.coe_nat_dvd_right"
+    ],
+    [
+      "Int.emod_two_eq_zero_or_one",
+      "Int.emod_two_eq"
+    ],
+    [
+      "Int.le_antisymm_iff",
+      "Int.eq_iff_le_and_ge"
+    ],
+    [
+      "Int.le_rfl",
+      "Int.le_refl"
+    ],
+    [
+      "Int.lt_or_lt_of_ne",
+      "Int.lt_or_gt_of_ne"
+    ],
+    [
+      "Int.natAbs_cast",
+      "Int.natAbs_ofNat"
+    ],
+    [
+      "Int.natAbs_sq",
+      "Int.natAbs_pow_two"
+    ],
+    [
+      "Int.natCast_div",
+      "Int.ofNat_ediv"
+    ],
+    [
+      "Int.natCast_dvd",
+      "Int.coe_nat_dvd_left"
+    ],
+    [
+      "Int.natCast_dvd_natCast",
+      "Int.ofNat_dvd"
+    ],
+    [
+      "Int.natCast_ediv",
+      "Int.coe_nat_ediv"
+    ],
+    [
+      "Int.natCast_eq_zero",
+      "Int.ofNat_eq_zero"
+    ],
+    [
+      "Int.natCast_inj",
+      "Int.ofNat_inj"
+    ],
+    [
+      "Int.natCast_mod",
+      "Int.ofNat_emod"
+    ],
+    [
+      "Int.natCast_ne_zero",
+      "Int.ofNat_ne_zero"
+    ],
+    [
+      "Int.natCast_nonneg",
+      "Int.ofNat_nonneg"
+    ],
+    [
+      "Int.natCast_pos",
+      "Int.ofNat_pos"
+    ],
+    [
+      "Int.natCast_pred_of_pos",
+      "Int.coe_pred_of_pos"
+    ],
+    [
+      "Int.natCast_sub",
+      "Int.ofNat_sub"
+    ],
+    [
+      "Int.natCast_succ_pos",
+      "Int.ofNat_succ_pos"
+    ],
+    [
+      "Int.nat_succ_eq_int_succ",
+      "Int.natCast_succ"
+    ],
+    [
+      "Int.ofNat_add_out",
+      "Int.ofNat_add_ofNat"
+    ],
+    [
+      "Int.ofNat_eq_cast",
+      "Int.ofNat_eq_coe"
+    ],
+    [
+      "Int.ofNat_eq_natCast",
+      "Int.ofNat_eq_coe"
+    ],
+    [
+      "Int.ofNat_mul_out",
+      "Int.ofNat_mul_ofNat"
+    ],
+    [
+      "Int.one_pos",
+      "Int.zero_lt_one"
+    ],
+    [
+      "Int.sign_coe_add_one",
+      "Int.sign_of_add_one"
+    ],
+    [
+      "Int.sign_coe_nat_of_nonzero",
+      "Int.sign_ofNat_of_nonzero"
+    ],
+    [
+      "Int.sign_natCast_add_one",
+      "Int.sign_of_add_one"
+    ],
+    [
+      "Int.sign_natCast_of_ne_zero",
+      "Int.sign_ofNat_of_nonzero"
+    ],
+    [
+      "Int.succ_neg_nat_succ",
+      "Int.succ_neg_natCast_succ"
+    ],
+    [
+      "Int.toNat_coe_nat",
+      "Int.toNat_ofNat"
+    ],
+    [
+      "Int.toNat_coe_nat_add_one",
+      "Int.toNat_ofNat_add_one"
+    ],
+    [
+      "Int.toNat_natCast",
+      "Int.toNat_ofNat"
+    ],
+    [
+      "Int.toNat_natCast_add_one",
+      "Int.toNat_ofNat_add_one"
+    ],
+    [
+      "List.IsPrefix.filter_map",
+      "List.IsPrefix.filterMap"
+    ],
+    [
+      "List.IsPrefix.head_eq",
+      "List.IsPrefix.head"
+    ],
+    [
+      "List.all_iff_forall",
+      "List.all_eq_true"
+    ],
+    [
+      "List.any_iff_exists",
+      "List.any_eq_true"
+    ],
+    [
+      "List.eq_of_infix_of_length_eq",
+      "List.IsInfix.eq_of_length"
+    ],
+    [
+      "List.eq_of_prefix_of_length_eq",
+      "List.IsPrefix.eq_of_length"
+    ],
+    [
+      "List.eq_of_suffix_of_length_eq",
+      "List.IsSuffix.eq_of_length"
+    ],
+    [
+      "List.get?_enum",
+      "List.enum_get?"
+    ],
+    [
+      "List.get?_enumFrom",
+      "List.enumFrom_get?"
+    ],
+    [
+      "List.getElem?_getD_replicate_default_eq",
+      "List.getD_replicate_default_eq"
+    ],
+    [
+      "List.getElem?_getD_singleton_default_eq",
+      "List.getD_singleton_default_eq"
+    ],
+    [
+      "List.insertNth_removeNth_of_ge",
+      "List.insertNth_eraseIdx_of_ge"
+    ],
+    [
+      "List.insertNth_removeNth_of_le",
+      "List.insertNth_eraseIdx_of_le"
+    ],
+    [
+      "List.isInfix.reverse",
+      "List.IsInfix.reverse"
+    ],
+    [
+      "List.isPrefix.reverse",
+      "List.IsPrefix.reverse"
+    ],
+    [
+      "List.isSuffix.reverse",
+      "List.IsSuffix.reverse"
+    ],
+    [
+      "List.join_filter_isEmpty_eq_false",
+      "List.join_filter_not_isEmpty"
+    ],
+    [
+      "List.length_join'",
+      "List.length_join"
+    ],
+    [
+      "List.mem_of_mem_suffix",
+      "List.IsSuffix.mem"
+    ],
+    [
+      "List.removeNth_insertNth",
+      "List.eraseIdx_insertNth"
+    ],
+    [
+      "List.sublist_join",
+      "List.sublist_join_of_mem"
+    ],
+    [
+      "Option.map₂_some_some",
+      "Option.map₂_coe_coe"
+    ],
+    [
+      "Set.range_list_nthLe",
+      "Set.range_list_get"
+    ],
+    [
+      "not_finite",
+      "Finite.false"
+    ]
+  ],
+  "parts": {
+    "layer": {
+      "count": 810,
+      "groups": {
+        "Mathlib.Data.Array.ExtractLemmas": 5,
+        "Mathlib.Data.Bool.AllAny": 5,
+        "Mathlib.Data.Bool.Set": 3,
+        "Mathlib.Data.Bracket": 0,
+        "Mathlib.Data.Bundle": 17,
+        "Mathlib.Data.Char": 0,
+        "Mathlib.Data.Erased": 12,
+        "Mathlib.Data.Finite.Defs": 16,
+        "Mathlib.Data.Finset.Attr": 0,
+        "Mathlib.Data.Int.Align": 0,
+        "Mathlib.Data.Int.Defs": 147,
+        "Mathlib.Data.List.Count": 2,
+        "Mathlib.Data.List.DropRight": 33,
+        "Mathlib.Data.List.Enum": 14,
+        "Mathlib.Data.List.Forall2": 46,
+        "Mathlib.Data.List.GetD": 22,
+        "Mathlib.Data.List.Infix": 42,
+        "Mathlib.Data.List.InsertNth": 23,
+        "Mathlib.Data.List.Join": 16,
+        "Mathlib.Data.List.Lattice": 34,
+        "Mathlib.Data.List.Lex": 20,
+        "Mathlib.Data.List.Palindrome": 6,
+        "Mathlib.Data.List.ProdSigma": 10,
+        "Mathlib.Data.List.ReduceOption": 15,
+        "Mathlib.Data.List.TFAE": 12,
+        "Mathlib.Data.MLList.DepthFirst": 0,
+        "Mathlib.Data.MLList.IO": 0,
+        "Mathlib.Data.Matroid.Init": 0,
+        "Mathlib.Data.Nat.Find": 29,
+        "Mathlib.Data.Nat.Set": 5,
+        "Mathlib.Data.Opposite": 15,
+        "Mathlib.Data.Option.NAry": 31,
+        "Mathlib.Data.Ordering.Lemmas": 6,
+        "Mathlib.Data.PEquiv": 57,
+        "Mathlib.Data.PNat.Defs": 24,
+        "Mathlib.Data.Prod.Lex": 5,
+        "Mathlib.Data.Set.BoolIndicator": 6,
+        "Mathlib.Data.Set.List": 7,
+        "Mathlib.Data.Set.NAry": 65,
+        "Mathlib.Data.Sigma.Lex": 9,
+        "Mathlib.Data.Stream.Defs": 0,
+        "Mathlib.Data.String.Lemmas": 6,
+        "Mathlib.Data.Sym.Sym2.Init": 0,
+        "Mathlib.Data.Tree.Basic": 8,
+        "Mathlib.Data.TwoPointing": 23,
+        "Mathlib.Data.TypeMax": 0,
+        "Mathlib.Data.Vector.Defs": 14
+      },
+      "sha256": "99d02848faea50329660ac1864f4b1dd2c0cacccf497f07484dae720efa0c0cf"
+    }
+  },
+  "prior": "3a690ce798008d82a82705a2a4431b601e6436ec1ada6551af9cac620798e8fe",
+  "selection": "f85eef49df078a8b7bfca3f874ff781226034cb159bdf06d1fc3981ed8e7094c",
+  "signatures": "0738e4ef9903dc0f01463b1bb6d01bed023d070fba7ebaccb7dd71c7275baaf4"
+}

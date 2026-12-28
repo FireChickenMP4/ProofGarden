@@ -1,7 +1,10 @@
 """题单分割与搜索记录的低成本一致性检查。"""
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pilot
@@ -45,6 +48,24 @@ class Split(unittest.TestCase):
         data["signatures"].pop()
         with self.assertRaises(ValueError):
             search.partition(data, pilot.HELD)
+
+    def test_one_layer_keeps_empty_modules(self):
+        prior = ["Mathlib.Data.Seen"]
+        edges = [("Mathlib/Data/Seen.lean", []),
+                 ("Mathlib/Data/Z.lean", prior),
+                 ("Mathlib/Data/Next.lean", ["Mathlib.Data.Z"]),
+                 ("Mathlib/Data/A.lean", [])]
+        roots = ("Mathlib.Data.A", "Mathlib.Data.Z")
+        self.assertEqual(search.next_modules(prior, edges), roots)
+        self.assertEqual(search.next_modules(prior, edges[::-1]), roots)
+        data = {"bank": 2644, "eligible": [[roots[0], "x"]], "excluded": [],
+                "signatures": [["x", [], "True", 0]]}
+        parts, snap = search.partition(data, roots, layer=True)
+        self.assertEqual(parts, {"layer": [[roots[0], "x"]]})
+        self.assertEqual(snap["parts"]["layer"]["groups"], {roots[0]: 1, roots[1]: 0})
+        data["eligible"][0][0] = "Mathlib.Data.A.Other"
+        with self.assertRaises(ValueError):
+            search.partition(data, roots, layer=True)
 
 
 def outcome(probes, solved=False):
@@ -104,3 +125,47 @@ class SearchResults(unittest.TestCase):
             search.validate([row], self.expected[:1], 64)
         row["frequency"]["status"] = "budget"
         search.validate([row], self.expected[:1], 64)
+
+    def test_policy_is_part_of_checkpoint_key(self):
+        with patch.object(search, "invoke", return_value="test"), \
+             patch.object(search, "dependency_digest", return_value="inputs"):
+            keys = {search.run_key({}, "pilot", self.expected, mode, flag)
+                    for mode in (True, False) for flag in (True, False)}
+        self.assertEqual(len(keys), 4)
+
+    def test_changed_dependency_invalidates_checkpoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Example.olean"
+            event = "PILOT imports " + json.dumps([["Example", str(path)]]) + "\n"
+            def invoke(env, *args, **kwargs):
+                return "test" if args == ("--version",) else event
+            with patch.object(search, "invoke", side_effect=invoke):
+                path.write_bytes(b"one")
+                before = search.run_key({}, "mathlib", self.expected, True, True)
+                path.write_bytes(b"two")
+                after = search.run_key({}, "mathlib", self.expected, True, True)
+                self.assertNotEqual(before, after)
+
+    def test_restore_and_detect_corruption(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+            def run():
+                return search.checked_batch(store, "one", self.expected, self.fail)
+            with self.assertRaises(AssertionError):
+                run()
+            self.assertFalse(list(store.rglob("*.json")))
+            with self.assertRaises(ValueError):
+                search.checked_batch(store, "one", self.expected, lambda: self.rows[::-1])
+            self.assertFalse(list(store.rglob("*.json")))
+            search.checked_batch(store, "one", self.expected, lambda: self.rows)
+            self.assertEqual(run(), self.rows)
+            with self.assertRaises(AssertionError):
+                search.checked_batch(store, "two", self.expected, self.fail)
+            with self.assertRaises(AssertionError):
+                search.checked_batch(store, "one", self.expected[::-1], self.fail)
+            path, = store.rglob("*.json")
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["rows"][0]["base"]["stats"]["probes"] += 1
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "断点损坏"):
+                run()
