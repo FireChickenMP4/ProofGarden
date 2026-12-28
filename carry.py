@@ -92,6 +92,8 @@ def validate(rows, boxes, duplicates):
                     0 <= a["wave"] <= 3, "尝试次数或深度无效")
             if solved(a):
                 used = set(a["used"])
+                require(all(n not in all_names and n not in duplicates for n in a["trace"]),
+                        "搜索路径直接引用了原题名")
                 calls = {n for n in a["trace"] if n.startswith("Search.Carried.")}
                 require(calls <= aliases.keys() and {aliases[n] for n in calls} == used and
                         len(used) == len(a["used"]) and used <= fetched-base,
@@ -148,7 +150,8 @@ def summary(rows):
 def run(env, groups, boxes, manifest, example):
     skipped = {n for m in [read("layer.json"), *manifest] for n, _ in m["overlap"]}
     command = program(groups, True)
-    out = invoke(dict(env, PROOFGARDEN_DEMO=example or ""), "--stdin", source=command)
+    # 同一 Lean 进程保留四批已核验证明。独立限时只决定何时中断整次重放。
+    out = invoke(dict(env, PROOFGARDEN_DEMO=example or ""), "--stdin", source=command, timeout=3 * 3600)
     rows = records(out)["carry"]
     aliases = validate(rows, boxes, skipped)
     if example:

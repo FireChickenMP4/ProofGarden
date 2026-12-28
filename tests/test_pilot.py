@@ -26,6 +26,13 @@ def fixture():
 
 
 class PilotTests(unittest.TestCase):
+    def test_session_timeout_separate_from_search_budget(self):
+        with patch.object(pilot.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "", "")) as call:
+            pilot.invoke({}, "--stdin")
+            self.assertEqual(call.call_args.kwargs["timeout"], 600)
+            pilot.invoke({}, "--stdin", timeout=3 * 3600)
+            self.assertEqual(call.call_args.kwargs["timeout"], 3 * 3600)
+
     def test_diagnostics_survive_large_record_output(self):
         records = "PILOT carry " + "x" * 3000 + "\n"
         err = "<stdin>:8:1: error: missing reference"

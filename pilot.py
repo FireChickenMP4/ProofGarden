@@ -105,10 +105,10 @@ def fingerprint(events):
     return lab.digest(lab.dump({k: v for k, v in events.items() if k != "timing"}))
 
 
-def invoke(env, *args, source=None):
+def invoke(env, *args, source=None, timeout=600):
     lean = str(lab.LOCAL / "lean") if (lab.LOCAL / "lean").is_file() else "lean"
     run = subprocess.run([lean, "-t", "0", *args], cwd=ROOT, env=env, input=source,
-                         capture_output=True, encoding="utf-8", timeout=600)
+                         capture_output=True, encoding="utf-8", timeout=timeout)
     if run.returncode or run.stderr or "warning:" in run.stdout:
         # Lean 可能先报告编译错误，再打印已经缓冲的逐题记录。
         lines = [s for s in run.stdout.splitlines() if not s.startswith("PILOT ")]

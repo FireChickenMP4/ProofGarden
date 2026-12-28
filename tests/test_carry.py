@@ -71,3 +71,11 @@ class CarryTests(unittest.TestCase):
         item["used"] = ["b"]
         with self.assertRaises(ValueError):
             carry.validate(self.rows, self.boxes, {"skip"})
+
+    def test_original_answer_instead_of_fresh_name(self):
+        for source in ("a", "b", "skip", "multi"):
+            bad = copy.deepcopy(self.rows)
+            for arm in ("seed", "growing"):
+                bad[2][arm].update(trace=[source], used=[], proofHash=1, expandedHash=1)
+            with self.assertRaisesRegex(ValueError, "原题名"):
+                carry.validate(bad, self.boxes, {"skip"})
