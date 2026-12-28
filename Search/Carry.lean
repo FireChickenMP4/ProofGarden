@@ -96,10 +96,11 @@ def check (lib : Library) (bank : NameSet) (t : ConstantVal) (proof : Expr)
   let _ ← Pilot.checked env (declare t expanded)
   return (⟨t, expanded, ancestors⟩, direct.qsort fun a b => a.toString < b.toString)
 
-def attempt (sc : Scope) (lib : Library) (t : ConstantVal) (explain := false) : CoreM Outcome := do
+def attempt (sc : Scope) (lib : Library) (t : ConstantVal) (explain := false)
+    (observer : Option Observer := none) : CoreM Outcome := do
   let retrieved := retrieve lib.index t.type
   let choices := retrieved.map fun n => (lib.aliases.find? n).getD n
-  let res ← withEnv lib.env <| MetaM.run' (solve t.type sc.fixed choices #[] false 256 .default true)
+  let res ← withEnv lib.env <| MetaM.run' (solve t.type sc.fixed choices #[] false 256 .default true observer)
   let fields := [("retrieved", toJson retrieved), ("probes", toJson res.stats.probes),
                  ("wave", toJson res.wave)]
   let some hit := res.hit | do

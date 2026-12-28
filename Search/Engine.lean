@@ -63,6 +63,14 @@ structure Result where
   wave : Nat
   deriving Inhabited
 
+inductive Decision where
+  | screened
+  | rejected
+  | matched (pending : Nat)
+
+/-- 观测者只接收当前候选、已走的路径、调用前的探测数和目标快照。 -/
+abbrev Observer := Candidate → Array String → Nat → Expr → Decision → BaseIO Unit
+
 private def matchesHead (c : Candidate) (target : Option Name) : Bool :=
   match c.head, target with
   | some a, some b => a == b
@@ -97,48 +105,90 @@ private def attempt (goal : MVarId) (target : Expr) (c : Candidate) :
 
 /-- 对一整条证明路径分配步数。回溯恢复 Lean 元变量，探测次数始终累计。 -/
 private partial def visit (m : Menu) (meter : IO.Ref Stats) (budget : Nat) (root : Expr)
-    (pending : List MVarId) (steps : Nat) (trace : Array String) : MetaM (Option Hit) := do
+    (pending : List MVarId) (steps : Nat) (trace : Array String)
+    (observer : Option Observer) : MetaM (Option Hit) := do
   let goal :: rest := pending | do
     let value ← instantiateMVars root
     if value.hasMVar then return none
     return some ⟨value, trace⟩
-  if ← goal.isAssigned then return ← visit m meter budget root rest steps trace
+  if ← goal.isAssigned then return ← visit m meter budget root rest steps trace observer
   let target ← instantiateMVars (← goal.getType)
   let head := head? target
   for (candidates, cost) in [(m.direct, 0), (m.steps, 1)] do
     if steps < cost then break
     for c in candidates do
-      if !matchesHead c head then continue
+      if !matchesHead c head then
+        if let some log := observer then
+          let before := (← meter.get).probes
+          if before < budget then log c trace before target .screened
+        continue
       if (← meter.get).probes >= budget then return none
       meter.modify fun s => { s with
         probes := s.probes+1,
         helperProbes := s.helperProbes + (if c.helper then 1 else 0) }
       let saved ← saveState
-      if let some more ← attempt goal target c then
+      let outcome ← attempt goal target c
+      if let some log := observer then
+        let result := match outcome with
+          | none => Decision.rejected
+          | some more => Decision.matched more.length
+        log c trace ((← meter.get).probes - 1) target result
+      if let some more := outcome then
         if c.helper then meter.modify fun s => {s with helperMatches := s.helperMatches+1}
-        if let some hit ← visit m meter budget root (more ++ rest) (steps-cost) (trace.push c.label) then
+        if let some hit ← visit m meter budget root (more ++ rest) (steps-cost) (trace.push c.label) observer then
           return some hit
       saved.restore
   return none
 
 private def solveCore (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
-    (budget : Nat) (mode : TransparencyMode) (tryLocals : Bool) : MetaM Result := withTransparency mode do
+    (budget : Nat) (mode : TransparencyMode) (tryLocals : Bool)
+    (observer : Option Observer) : MetaM Result := withTransparency mode do
   forallTelescope type fun xs body => do
     let m ← menu xs fixed retrieved helpers last tryLocals
     let meter ← IO.mkRef ({} : Stats)
     let root ← mkFreshExprMVar body
     for wave in [:4] do
-      if let some hit ← visit m meter budget root [root.mvarId!] wave #[] then
+      if let some hit ← visit m meter budget root [root.mvarId!] wave #[] observer then
         let proof ← mkLambdaFVars xs hit.proof
         return ⟨some { hit with proof }, ← meter.get, wave⟩
       if (← meter.get).probes >= budget then return ⟨none, ← meter.get, wave⟩
     return ⟨none, ← meter.get, 3⟩
 
 /-- Lean 4.12 的合一器也会尝试求解普通实例孔。超过嵌套上限才会阻止首次调用。 -/
-def solve (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
-    (budget := 1024) (mode := TransparencyMode.reducible) (tryLocals := false) : MetaM Result := do
+private def guarded {α} (run : MetaM α) : MetaM α := do
   let depth := maxSynthPendingDepth.get (← getOptions) + 1
-  withReader (fun ctx : Meta.Context => { ctx with synthPendingDepth := depth }) <|
-    solveCore type fixed retrieved helpers last budget mode tryLocals
+  withReader (fun ctx : Meta.Context => { ctx with synthPendingDepth := depth }) run
+
+def solve (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
+    (budget := 1024) (mode := TransparencyMode.reducible) (tryLocals := false)
+    (observer : Option Observer := none) : MetaM Result :=
+  guarded <| solveCore type fixed retrieved helpers last budget mode tryLocals observer
+
+structure FirstStep where
+  passesHead : Bool
+  pending : Option Nat
+  result : Result
+
+/-- 只在根部指定一次已入库的事实。余下各轮从同一次根赋值出发，共用原基线菜单。 -/
+def forceFirst (type : Expr) (fixed retrieved : Array Name) (fact : Name)
+    (budget := 256) : MetaM FirstStep := guarded <| withTransparency .default do
+  if budget == 0 then throwError "a forced root costs one probe"
+  forallTelescope type fun xs body => do
+    let c ← named fact
+    let passes := matchesHead c (head? body)
+    let root ← mkFreshExprMVar body
+    let meter ← IO.mkRef ({probes := 1} : Stats)
+    let some goals ← attempt root.mvarId! body c
+      | return ⟨passes, none, ⟨none, ← meter.get, 1⟩⟩
+    let m ← menu xs fixed retrieved #[] false true
+    for slots in [:3] do
+      let saved ← saveState
+      if let some hit ← visit m meter budget root goals slots #[c.label] none then
+        let proof ← mkLambdaFVars xs hit.proof
+        return ⟨passes, some goals.length, ⟨some {hit with proof}, ← meter.get, slots+1⟩⟩
+      saved.restore
+      if (← meter.get).probes >= budget then
+        return ⟨passes, some goals.length, ⟨none, ← meter.get, slots+1⟩⟩
+    return ⟨passes, some goals.length, ⟨none, ← meter.get, 3⟩⟩
 
 end Search
