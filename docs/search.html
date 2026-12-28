@@ -6,6 +6,7 @@
 <title>多给八条引理，能多解几道题？ | ProofGarden</title>
 <link rel="stylesheet" href="search.css">
 <script defer src="search-data.js"></script>
+<script defer src="premises-data.js"></script>
 <script defer src="search.js"></script>
 </head>
 <body>
@@ -26,11 +27,19 @@
       <option value="pilot">Lean 试验集 · 256 道</option>
       <option value="confirm">Lean 确认集 · 2,483 道</option>
       <option value="mathlib" selected>Mathlib · 1,745 道</option>
+      <option value="layer">新增 47 个模块 · 810 道</option>
+      <option value="unique">新增题去重后 · 742 道</option>
     </select>
     <label for="mode">匹配时能展开哪些定义</label>
     <select id="mode">
       <option value="reducible">原设置，限可约定义</option>
       <option value="default">追加实验，Lean 默认范围</option>
+    </select>
+    <label for="locals">题目给出的假设</label>
+    <select id="locals">
+      <option value="screened">先按最外层符号筛选</option>
+      <option value="open">逐个尝试，失败也计数</option>
+      <option value="compare">只用基线，比较筛选和全试</option>
     </select>
     <label for="arm">怎样使用引理</label>
     <select id="arm">
@@ -57,16 +66,19 @@
     </div>
     <p class="key"><span class="gain" id="gained"></span><span class="loss" id="lost"></span><span id="both"></span></p>
     <svg id="curve" viewBox="0 0 640 272" role="img" aria-label="预算变化时新增和失去的题数"></svg>
-    <p class="caption">横轴每格把预算翻四倍。上方为新解出的题，下方为基线解出而新方案没解出的题。点击图中任意位置切换预算。</p>
+    <p class="caption">横轴每格把预算翻四倍。上方是新增的题，下方是失去的题。点击图中任意位置切换预算。</p>
     <div id="reading"></div>
   </div>
 </section>
-<div class="examples" role="group" aria-label="重放四个例子">
+<div class="examples" role="group" aria-label="重放实验例子">
   <strong>试一试</strong>
   <button id="lossCase">为什么少解 10 道？</button>
   <button id="winCase">第 648 次的转折</button>
   <button id="confirmCase">换 2,483 道再试</button>
   <button id="setCase">为什么这题只需一个假设？</button>
+  <button id="localCase">基线怎样多解 19 道？</button>
+  <button id="tieCase">同为 297 道，哪两道不同？</button>
+  <button id="layerCase">换 810 道新题</button>
 </div>
 <section class="records">
   <div class="row"><h2>逐题看第一次成功</h2>
@@ -77,7 +89,7 @@
   </select></div>
   <p class="note" id="explain"></p>
   <table>
-    <thead><tr><th>定理</th><th>基线</th><th>新方案</th><th>当前结果</th></tr></thead>
+    <thead><tr><th>定理</th><th id="before">基线</th><th id="after">新方案</th><th>当前结果</th></tr></thead>
     <tbody id="records"></tbody>
   </table>
   <p id="empty"></p>
@@ -93,6 +105,9 @@
     <h3>多解一道，也可能暴露了搜索器的弱点</h3>
     <p>换成 Mathlib，在追加设置下把预算调到 1,024，覆盖组前置时多解一道。题目问，如果 x 等于 y，那么 x 属于只含 y 的集合吗？展开定义后，给出的等式本身就是答案。基线在尝试前把它筛掉了。</p>
     <a href="../Search/Singleton.lean">看这份只有一个假设的证明</a>
+    <h3>总数相同，解出的题也相同吗？</h3>
+    <p>把假设逐个试一遍，两组在 1,024 次内各解出 297 道，其中 296 道相同。把仅一边成功的两道题单独延长到 2,048 次，另一边分别在第 1,026 次和第 1,401 次赶上。逐题展开后，两组写出的证明完全相同。</p>
+    <a href="../Search/learning.zh-CN.md">看新题对照和跨批复用实验</a>
   </div>
   <div>
     <h3>位向量左移的单题复验</h3>

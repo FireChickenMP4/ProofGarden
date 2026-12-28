@@ -70,7 +70,9 @@ def replay(full):
         subprocess.run(args, cwd=lab.ROOT, env=env, check=True)
 
     run(sys.executable, "search_report.py", "--check")
+    run(sys.executable, "premises.py", "--check")
     run(sys.executable, "search.py", "--smoke")
+    run(sys.executable, "carry.py", "--smoke")
     if shutil.which("node"):
         run("node", "tests/model.cjs")
         run("node", "tests/reader.cjs")
@@ -98,6 +100,7 @@ def replay(full):
     if full:
         run(sys.executable, "search.py", "--witness")
         run(sys.executable, "search_report.py", "--recheck")
+        run(sys.executable, "premises.py", "--recheck")
         run(sys.executable, "horizon.py", "--check")
         run(sys.executable, "forge.py", "--fresh")
         run(sys.executable, "controls.py", "--fresh", "--replay")

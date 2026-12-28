@@ -10,6 +10,12 @@ budget. The effect depends on where search stops.
 [Protocol](PROTOCOL.md) | [Search order](METHOD.md) |
 [Unfolding follow-up](FOLLOWUP.md) | [Prefix control](ORDER.md)
 
+**Later experiments.** [Testing local hypotheses](LOCAL-RESULTS.md)
+repeats both settings with a different filter and brings in 810 statements
+from 47 more modules. [Carrying proofs forward](CARRY-RESULTS.md)
+changed 230 retrieval lists in the next three rounds. None of the
+completed proofs used a carried declaration.
+
 ## What changed since the folding study?
 
 In [Trial 1](../Pilot/README.md) we rewrote finished proofs. Here the
@@ -128,16 +134,13 @@ expanded proof with just the definitions module. It also checks that
 **H alone is a proof**. Membership in this singleton reduces to equality.
 
 The solver's syntactic filter sees `Membership.mem` and `Eq` as distinct
-heads and skips H before unification. In a post hoc copy, changing only
-`if !matchesHead c head then continue` in [Engine.lean](Engine.lean) to
-`if !c.exactLocal && !matchesHead c head then continue` allowed unification
-to try local hypotheses as given. All five arms then closed this one
-statement on probe 1 with H. To repeat the control, make that change in
-a separate checkout and run the following command. The original six
-runs retain the filter.
+heads and skips H before unification. In a post hoc control we let the
+unifier try local hypotheses as given. All five arms then closed this
+statement on probe 1 with H. The original six runs retain the filter.
+To repeat the control, turn on the new switch in [Engine.lean](Engine.lean).
 
 ```fish
-python3 search.py --unfold --mathlib /path/to/mathlib4 --explain Set.mem_singleton_of_eq --budget 1
+python3 search.py --unfold --try-locals --mathlib /path/to/mathlib4 --explain Set.mem_singleton_of_eq --budget 1
 ```
 
 ## Can the two searches share a budget?

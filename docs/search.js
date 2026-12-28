@@ -1,5 +1,22 @@
 "use strict";
 
+// 两个基线各自可能漏题。先按定理名取并集，再用相同的预算截断两条轨迹。
+function selectSet(data, mode, corpus, policy) {
+  const key = mode+"-"+corpus;
+  const screened = data.sets[key] ?? data.sets["screened-"+key];
+  const open = data.sets["open-"+key];
+  if (policy !== "compare") return {...(policy === "open" ? open : screened), labels:data.arms};
+  const pairs = new Map();
+  for (const [i,set] of [screened,open].entries()) {
+    for (const {name,times} of set.hits) {
+      if (times[0] === null) continue;
+      if (!pairs.has(name)) pairs.set(name,{name,times:[null,null],used:[]});
+      pairs.get(name).times[i] = times[0];
+    }
+  }
+  return {total:screened.total, hits:[...pairs.values()], labels:["screened","open"]};
+}
+
 function compareAt(set, arm, limit) {
   let base = 0, added = 0, both = 0, used = 0;
   const rows = set.hits.map(r => {
@@ -108,27 +125,39 @@ function start(data) {
   }
   function render() {
     const limit = Number($("slider").value), label = $("arm").value;
-    const arm = data.arms.indexOf(label);
-    const raw = data.sets[$("mode").value+"-"+$("corpus").value];
-    const set = {...raw, labels:data.arms};
+    const corpus = $("corpus").value, local = $("locals").value;
+    const comparing = local === "compare";
+    $("arm").disabled = comparing;
+    const arm = comparing ? 1 : data.arms.indexOf(label);
+    const set = selectSet(data,$("mode").value,corpus,local);
     const info = compareAt(set, arm, limit);
     const net = info.added-info.base;
     $("verdict").textContent = net === 0 ? "解出总数相同" :
       (net > 0 ? "多解 " : "少解 ")+Math.abs(net)+" 道";
     $("verdict").className = net === 0 ? "" : net > 0 ? "gain" : "loss";
-    $("totals").textContent = "基线 "+fmt(info.base)+" 道，新方案 "+fmt(info.added)+" 道";
+    const names = comparing ? ["筛选","全试"] : ["基线","新方案"];
+    $("before").textContent = names[0];
+    $("after").textContent = names[1];
+    $("totals").textContent = names[0]+" "+fmt(info.base)+" 道，"+names[1]+" "+fmt(info.added)+" 道";
     $("gained").textContent = "新增 "+info.gained;
     $("lost").textContent = "失去 "+info.lost;
     $("both").textContent = "两边都解出 "+info.both;
-    $("policy").textContent = label === "prefix" ?
+    $("policy").textContent = comparing ?
+      "两组都用基线。只改变原样使用题目假设时的筛选，其他规则不变。" : label === "prefix" ?
       "事后模拟。基线最多先试 64 次。若没解出，把剩余次数交给前置覆盖组，重复尝试也计费。" :
       (label.startsWith("support") ? "选训练中出现在更多定理里的组合。" : "选训练中重复出现总次数更多的组合。")+
       (label.endsWith("Last") ? "先试原来的非直接规则，再试组合。" : "组合排在原来的非直接规则之前。");
-    $("reading").textContent = "在 "+fmt(set.total)+" 道题中，新方案当前解出的 "+info.added+
-      " 道里，有 "+info.used+" 道的最终证明使用了组合引理。"+
-      (limit === 1024 ? "基线有 "+set.direct+" 道靠假设或自反性等直接解出。" : "")+
-      ($("corpus").value === "pilot" ? "这是开发试验集。请切换到确认集检查结论。" :
-       $("corpus").value === "confirm" ? "这批题与开发试验集分开统计。" : "这里只统计六个固定的 Mathlib 模块。");
+    const source = {
+      pilot:"这是开发试验集。请切换到确认集检查结论。",
+      confirm:"这批题与开发试验集分开统计。",
+      mathlib:"这里只统计六个固定的 Mathlib 模块。",
+      layer:"按导入关系选定 47 个新模块，保留题面重合的 68 道题。",
+      unique:"去掉与旧题或同批其他题类型重合的 68 道题，每种新类型只保留一个代表。"
+    };
+    $("reading").textContent = "在 "+fmt(set.total)+" 道题中，"+(comparing ?
+      "新增表示只有全试组解出，失去表示只有筛选组解出。" :
+      "新方案解出的 "+info.added+" 道里，有 "+info.used+" 道的最终证明使用了组合引理。"+
+      (limit === 1024 ? "基线有 "+set.direct+" 道靠假设或自反性等直接解出。" : ""))+source[corpus];
     $("curve").innerHTML = picture(set.hits, arm, limit);
     $("curve").setAttribute("aria-label","预算 "+limit+" 次时，新增 "+info.gained+" 道，失去 "+info.lost+" 道。");
     $("explain").textContent = "数字是完整回放中首次成功的尝试序号。“未解”表示 1,024 次内没找到证明。最后一列只看当前 "+fmt(limit)+" 次的结果。";
@@ -141,14 +170,15 @@ function start(data) {
     shown=10;
     render();
   }
-  function example(mode, corpus, n) {
+  function example(mode, corpus, n, local = "screened") {
     $("corpus").value = corpus;
     $("mode").value = mode;
+    $("locals").value = local;
     $("arm").value = "support";
     $("filter").value = "different";
     budget(n);
   }
-  for (const id of ["corpus","mode","arm","filter"]) $(id).onchange = () => {shown=10;render();};
+  for (const id of ["corpus","mode","locals","arm","filter"]) $(id).onchange = () => {shown=10;render();};
   presets.forEach(el => el.onclick = () => budget(Number(el.dataset.cost)));
   $("limit").onchange = () => budget(Number($("limit").value) || Number($("slider").value));
   $("slider").oninput = () => budget(Number($("slider").value));
@@ -161,9 +191,12 @@ function start(data) {
   $("winCase").onclick = () => example("default","pilot",648);
   $("confirmCase").onclick = () => example("default","confirm",1024);
   $("setCase").onclick = () => example("default","mathlib",1024);
+  $("localCase").onclick = () => example("default","mathlib",256,"compare");
+  $("tieCase").onclick = () => example("default","mathlib",1024,"open");
+  $("layerCase").onclick = () => example("default","layer",256,"open");
   $("more").onclick = () => { shown += 50; render(); };
   budget(Number($("slider").value));
 }
 
-if (typeof module !== "undefined") module.exports = {intervals,compareAt,xCoord,atX,picture};
-if (typeof document !== "undefined") start(searchData);
+if (typeof module !== "undefined") module.exports = {selectSet,intervals,compareAt,xCoord,atX,picture};
+if (typeof document !== "undefined") start({...searchData,sets:{...searchData.sets,...premiseSets}});

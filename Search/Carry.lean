@@ -20,6 +20,17 @@ structure Library where
 def initial (sc : Scope) : CoreM Library := do
   return {env := ← getEnv, allowed := sc.seen, index := sc.index}
 
+/-- 只导出题面中的常量名，供独立排序程序逐题重建检索名单。 -/
+def emitKeys (roots : Array Name) : CoreM Unit := do
+  let env ← getEnv
+  let sc ← scope (← Pilot.loadSelection) roots true
+  let bank := Pilot.train.foldl (fun acc n => acc ++ statements env n) #[]
+  let fixed := sc.fixed ++ leaves
+  let describe := fun (t : ConstantVal) => (t.name, keys t.type)
+  Pilot.emit "roles" <| Json.mkObj [
+    ("bank", toJson ((bank.filter fun t => !fixed.contains t.name).map describe)),
+    ("targets", toJson (sc.answers.map fun (_, t) => describe t))]
+
 /-- 每批结束后才调用。原题名参与检索，新名字才会进入求解器。 -/
 def promote (lib : Library) (items : Array Fact) : CoreM Library := do
   let original ← getEnv
@@ -105,7 +116,13 @@ def attempt (sc : Scope) (lib : Library) (t : ConstantVal) (explain := false) : 
   return ⟨Json.mkObj fields, some fact⟩
 
 /-- 各组共用相同的题面。相同的库只求解一次，前两轮的相等性由构造保证。 -/
-def rounds (old : Array Name) (layers : Array (Array Name)) (run := false) : CoreM Unit := do
+def rounds (old : Array Name) (layers : Array (Array Name)) (run := false)
+    (hitsOnly := false) : CoreM Unit := do
+  -- 复验时仍先在整批上计算类型重合。跳过各组都未解的题可保留所有入库声明及其编号。
+  let keep : Array String ← if hitsOnly then do
+    let some names ← IO.getEnv "PROOFGARDEN_NAMES" | throwError "missing replay list"
+    IO.ofExcept (Json.parse names >>= fromJson?)
+  else pure #[]
   let s ← Pilot.loadSelection
   let mut prior ← Layer.oldTypes old
   let empty ← scope s #[]
@@ -126,6 +143,7 @@ def rounds (old : Array Name) (layers : Array (Array Name)) (run := false) : Cor
     for (group, t) in sc.answers do
       let duplicate := overlaps.any fun (n, _) => n == t.name
       if i > 0 && duplicate then continue
+      if hitsOnly && !keep.contains t.name.toString then continue
       let explain := target == t.name.toString
       let a ← attempt sc base t explain
       let b ← if i == 0 then pure a else attempt sc seed t explain

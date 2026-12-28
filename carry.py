@@ -32,12 +32,13 @@ def names(group):
     return "#[" + ", ".join("`" + n for n in group) + "]"
 
 
-def program(groups, run=False):
+def program(groups, run=False, *, hits_only=False):
     imports = [*pilot.EXTERNAL, *(n for group in groups for n in group)]
     header = "import Search.Carry\n" + "".join(f"import {n}\n" for n in imports)
     batches = "#[" + ", ".join(names(g) for g in groups) + "]"
+    replay = " (hitsOnly := true)" if hits_only else ""
     return (header + "set_option maxHeartbeats 0 in\n"
-            f"run_meta Search.Carry.rounds {names(pilot.EXTERNAL)} {batches} {str(run).lower()}\n")
+            f"run_meta Search.Carry.rounds {names(pilot.EXTERNAL)} {batches} {str(run).lower()}{replay}\n")
 
 
 def inventory(env, mathlib):
@@ -60,6 +61,19 @@ def inventory(env, mathlib):
         skip = {a for a, _ in overlaps} if i else set()
         boxes.append([p for p in data["eligible"] if p[1] not in skip])
     return groups, boxes, manifest
+
+
+def signature_keys(env, groups):
+    roots = tuple(n for group in groups for n in group)
+    src = search.source("Carry", roots, "Search.Carry.emitKeys", prior=pilot.EXTERNAL)
+    data, = records(invoke(env, "--stdin", source=src))["roles"]
+    result = {}
+    for role in ("bank", "targets"):
+        entries = data[role]
+        index = {name: sorted(keys) for name, keys in entries}
+        require(len(index) == len(entries), "重复的检索签名")
+        result[role] = index
+    return result
 
 
 def solved(row):

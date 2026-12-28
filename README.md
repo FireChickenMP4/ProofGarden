@@ -20,6 +20,10 @@ Run `python3 pilot.py --example` to see both forms of `Fin.lt_irrefl`. Lean chec
 
 With 256 attempts per statement, putting the eight support-ranked lemmas first reduced solves from **61 to 51** on the six Mathlib modules. Letting Lean unfold more definitions produced one extra solution in the development set at 1,024 attempts. On **2,483** reserved Lean statements, all five searches then solved the same **414**. The one extra Mathlib solution in that setting disappeared as a gain when the baseline could try a previously filtered hypothesis. [Inspect the evidence](Search/README.md) or open the [offline budget explorer](docs/search.html) locally.
 
+On [810 statements from 47 more Mathlib modules](Search/LOCAL-RESULTS.md), with default unfolding and every local proof offered, the five searches solved the same **149** at 256 probes. No combination appeared in a finished proof. On the six earlier modules, changing the hypothesis filter alone brought the baseline from **276 to 295** at that budget.
+
+[Can today's proof help tomorrow?](Search/CARRY-RESULTS.md) We passed verified proofs to later modules. Across 691 later statements, the growing library changed 230 retrieval lists. All three libraries solved the same 138 statements. No finished proof used a newly carried fact.
+
 ## One example in the tree model
 
 A transfer between two tanks preserves total water. Repeating that transfer any number of times also preserves it. Nest two loops and the ordinary proof calls three theorems.
