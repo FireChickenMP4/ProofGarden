@@ -24,6 +24,8 @@ On [810 statements from 47 more Mathlib modules](Search/LOCAL-RESULTS.md), with 
 
 [Can today's proof help tomorrow?](Search/CARRY-RESULTS.md) We passed verified proofs to later modules. Across 691 later statements, the growing library changed 230 retrieval lists. All three libraries solved the same 138 statements. No finished proof used a newly carried fact.
 
+[Would better ranking help at the first step?](Search/REACH-RESULTS.md) On 553 unsolved statements we tried every available earlier proof first. None of the 82,519 pairs matched the initial goal under this searcher's unification rules.
+
 ## One example in the tree model
 
 A transfer between two tanks preserves total water. Repeating that transfer any number of times also preserves it. Nest two loops and the ordinary proof calls three theorems.

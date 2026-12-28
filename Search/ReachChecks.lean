@@ -29,6 +29,8 @@ run_meta do
   let lib ← promote (← initial sc) (← helpers.mapM asFact)
   let alias := fun i => Name.num `Search.Carried i
   let t : ConstantVal := {name := `Fixture.goal, type := mkConst ``Goal, levelParams := []}
+  let baseline ← solve t.type fixed #[] #[] false 256 .default true
+  if baseline.hit.isSome then throwError "synthetic baseline unexpectedly closed"
   let run := fun i n => withEnv lib.env <| MetaM.run' (forceFirst t.type fixed #[] (alias i) n)
   -- 只有两步余量时先走到 Mid 再到 Origin。重试扣费，回溯不能丢掉指定根。
   let first ← run 1 256

@@ -69,6 +69,8 @@ any retrieved step. Only one further statement succeeded, `List.get_zip`,
 using the existing `List.getElem_zip`. Of the remaining 167, 157 reached
 the probe cap and ten exhausted their paths. Entering a list does not tell
 us whether a fact was tried, matched or appeared on an abandoned path.
+The [follow-up replay](REACH-RESULTS.md) records those attempts and
+tests every earlier fact as a first step.
 
 A post hoc check helps explain one frequent retrieval. Round one proved
 `Bundle.TotalSpace.mk.sizeOf_spec` by reflexivity. The fact appeared on
