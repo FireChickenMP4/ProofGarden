@@ -75,6 +75,7 @@ def replay(full):
     run(sys.executable, "search.py", "--smoke")
     run(sys.executable, "carry.py", "--smoke")
     run(sys.executable, "reach.py", "--smoke")
+    run(sys.executable, "branch.py", "--smoke")
     if shutil.which("node"):
         run("node", "tests/model.cjs")
         run("node", "tests/reader.cjs")

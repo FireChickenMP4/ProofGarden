@@ -46,7 +46,8 @@ private def readNames (key : String) : IO (Array String) := do
   IO.ofExcept (Json.parse text >>= fromJson?)
 
 /-- 用原轮次中确实入库的题名重建历史，诊断路径始终只读这份历史。 -/
-def replay (layers : Array (Array Name)) (round : Nat) (force : Bool) : CoreM Unit := do
+def withHistory (layers : Array (Array Name)) (round : Nat)
+    (run : Scope → Library → Library → ConstantVal → CoreM Unit) : CoreM Unit := do
   unless 2 ≤ round && round ≤ layers.size do throwError "invalid replay round"
   let admit ← readNames "PROOFGARDEN_HISTORY"
   let selected ← readNames "PROOFGARDEN_NAMES"
@@ -60,18 +61,7 @@ def replay (layers : Array (Array Name)) (round : Nat) (force : Bool) : CoreM Un
       unless actual == admit do throwError "promotion order or membership changed"
       for (_, t) in sc.answers do
         unless selected.contains t.name.toString do continue
-        if force then
-          let ordinary := retrieve sc.index t.type
-          let mut pairs := #[]
-          for j in [:growing.nextId] do
-            pairs := pairs.push (← one sc growing t ordinary (Name.num `Search.Carried j))
-          Pilot.emit "roots" <| Json.mkObj [
-            ("name", toJson t.name), ("base", toJson ordinary), ("pairs", .arr pairs)]
-        else
-          let a ← observe sc base t
-          let b ← observe sc growing t
-          Pilot.emit "observed" <| Json.mkObj [
-            ("name", toJson t.name), ("base", a), ("growing", b)]
+        run sc base growing t
       return
     let mut ready := #[]
     for (_, t) in sc.answers do
@@ -82,5 +72,20 @@ def replay (layers : Array (Array Name)) (round : Nat) (force : Bool) : CoreM Un
       actual := actual.push t.name.toString
       Pilot.emit "admitted" <| Json.mkObj [("name", toJson t.name), ("outcome", old.row)]
     growing ← promote growing ready
+
+def replay (layers : Array (Array Name)) (round : Nat) (force : Bool) : CoreM Unit :=
+  withHistory layers round fun sc base growing t => do
+    if force then
+      let ordinary := retrieve sc.index t.type
+      let mut pairs := #[]
+      for j in [:growing.nextId] do
+        pairs := pairs.push (← one sc growing t ordinary (Name.num `Search.Carried j))
+      Pilot.emit "roots" <| Json.mkObj [
+        ("name", toJson t.name), ("base", toJson ordinary), ("pairs", .arr pairs)]
+    else
+      let a ← observe sc base t
+      let b ← observe sc growing t
+      Pilot.emit "observed" <| Json.mkObj [
+        ("name", toJson t.name), ("base", a), ("growing", b)]
 
 end Search.Reach

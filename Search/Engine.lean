@@ -71,6 +71,19 @@ inductive Decision where
 /-- 观测者只接收当前候选、已走的路径、调用前的探测数和目标快照。 -/
 abbrev Observer := Candidate → Array String → Nat → Expr → Decision → BaseIO Unit
 
+/-- 只在当前局部上下文中使用。保留整个证明与兄弟目标，共享的未知量才能一起约束。 -/
+structure Checkpoint where
+  binders : Array Expr
+  choices : Menu
+  root : Expr
+  queue : List MVarId
+  path : Array String
+  wave : Nat
+  slots : Nat
+  before : Nat
+
+private abbrev OnVisit := List MVarId → Array String → Nat → Nat → MetaM Unit
+
 private def matchesHead (c : Candidate) (target : Option Name) : Bool :=
   match c.head, target with
   | some a, some b => a == b
@@ -106,12 +119,18 @@ private def attempt (goal : MVarId) (target : Expr) (c : Candidate) :
 /-- 对一整条证明路径分配步数。回溯恢复 Lean 元变量，探测次数始终累计。 -/
 private partial def visit (m : Menu) (meter : IO.Ref Stats) (budget : Nat) (root : Expr)
     (pending : List MVarId) (steps : Nat) (trace : Array String)
-    (observer : Option Observer) : MetaM (Option Hit) := do
+    (observer : Option Observer) (onVisit : Option OnVisit := none) : MetaM (Option Hit) := do
   let goal :: rest := pending | do
     let value ← instantiateMVars root
     if value.hasMVar then return none
     return some ⟨value, trace⟩
-  if ← goal.isAssigned then return ← visit m meter budget root rest steps trace observer
+  if ← goal.isAssigned then return ← visit m meter budget root rest steps trace observer onVisit
+  if let some fork := onVisit then
+    let before := (← meter.get).probes
+    if !trace.isEmpty && steps > 0 && before < budget then
+      let saved ← saveState
+      fork pending trace steps before
+      saved.restore
   let target ← instantiateMVars (← goal.getType)
   let head := head? target
   for (candidates, cost) in [(m.direct, 0), (m.steps, 1)] do
@@ -135,20 +154,24 @@ private partial def visit (m : Menu) (meter : IO.Ref Stats) (budget : Nat) (root
         log c trace ((← meter.get).probes - 1) target result
       if let some more := outcome then
         if c.helper then meter.modify fun s => {s with helperMatches := s.helperMatches+1}
-        if let some hit ← visit m meter budget root (more ++ rest) (steps-cost) (trace.push c.label) observer then
+        if let some hit ← visit m meter budget root (more ++ rest) (steps-cost) (trace.push c.label)
+            observer onVisit then
           return some hit
       saved.restore
   return none
 
 private def solveCore (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
     (budget : Nat) (mode : TransparencyMode) (tryLocals : Bool)
-    (observer : Option Observer) : MetaM Result := withTransparency mode do
+    (observer : Option Observer) (fork : Option (Checkpoint → MetaM Unit)) : MetaM Result :=
+    withTransparency mode do
   forallTelescope type fun xs body => do
     let m ← menu xs fixed retrieved helpers last tryLocals
     let meter ← IO.mkRef ({} : Stats)
     let root ← mkFreshExprMVar body
     for wave in [:4] do
-      if let some hit ← visit m meter budget root [root.mvarId!] wave #[] observer then
+      let onVisit : Option OnVisit := fork.map fun f pending path slots before =>
+        f ⟨xs, m, root, pending, path, wave, slots, before⟩
+      if let some hit ← visit m meter budget root [root.mvarId!] wave #[] observer onVisit then
         let proof ← mkLambdaFVars xs hit.proof
         return ⟨some { hit with proof }, ← meter.get, wave⟩
       if (← meter.get).probes >= budget then return ⟨none, ← meter.get, wave⟩
@@ -161,13 +184,36 @@ private def guarded {α} (run : MetaM α) : MetaM α := do
 
 def solve (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
     (budget := 1024) (mode := TransparencyMode.reducible) (tryLocals := false)
-    (observer : Option Observer := none) : MetaM Result :=
-  guarded <| solveCore type fixed retrieved helpers last budget mode tryLocals observer
+    (observer : Option Observer := none)
+    (fork : Option (Checkpoint → MetaM Unit) := none) : MetaM Result :=
+  guarded <| solveCore type fixed retrieved helpers last budget mode tryLocals observer fork
 
 structure FirstStep where
   passesHead : Bool
   pending : Option Nat
   result : Result
+
+/-- 独立尝试当前子目标的一条规则。余下的新旧目标共用同一份预算，只允许直接闭合。 -/
+def Checkpoint.probe (p : Checkpoint) (c : Candidate) (budget := 256) : MetaM FirstStep := do
+  let goal :: rest := p.queue | throwError "no live goal"
+  if p.slots == 0 || budget == 0 then throwError "no branch allowance"
+  let saved ← saveState
+  try
+    let target ← instantiateMVars (← goal.getType)
+    let passes := matchesHead c (head? target)
+    let meter ← IO.mkRef ({probes := 1} : Stats)
+    let some more ← attempt goal target c
+      | return ⟨passes, none, ⟨none, ← meter.get, p.wave⟩⟩
+    let hit ← visit p.choices meter budget p.root (more ++ rest) 0 (p.path.push c.label) none
+    let closed ← hit.mapM fun h => do
+      let proof ← mkLambdaFVars p.binders h.proof
+      return { h with proof }
+    return ⟨passes, some more.length, ⟨closed, ← meter.get, p.wave⟩⟩
+  finally
+    saved.restore
+
+def Checkpoint.probeStored (p : Checkpoint) (alias : Name) (budget := 256) : MetaM FirstStep := do
+  p.probe (← named alias) budget
 
 /-- 只在根部指定一次已入库的事实。余下各轮从同一次根赋值出发，共用原基线菜单。 -/
 def forceFirst (type : Expr) (fixed retrieved : Array Name) (fact : Name)
