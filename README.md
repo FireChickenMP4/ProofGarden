@@ -24,7 +24,7 @@ On [810 statements from 47 more Mathlib modules](Search/LOCAL-RESULTS.md), with 
 
 [Can today's proof help tomorrow?](Search/CARRY-RESULTS.md) We passed verified proofs to later modules. Across 691 later statements, the growing library changed 230 retrieval lists. All three libraries solved the same 138 statements. No finished proof used a newly carried fact.
 
-[Would better ranking help at the first step?](Search/REACH-RESULTS.md) On 553 unsolved statements we tried every available earlier proof first. None of the 82,519 pairs matched the initial goal under this searcher's unification rules.
+On 553 unsolved statements, no earlier proof matched the [initial goal](Search/REACH-RESULTS.md) in 82,519 attempts. At [intermediate goals](Search/BRANCH-RESULTS.md), an earlier proof matched on **538 statements**. None finished with only direct closers left. [Try a two-step example](docs/search.html#branch) (Chinese).
 
 ## One example in the tree model
 

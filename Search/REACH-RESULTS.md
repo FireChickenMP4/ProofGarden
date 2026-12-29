@@ -98,6 +98,9 @@ match here. The experiment leaves open what happens if another rule
 creates a useful subgoal first. It also cannot measure an equal-cost
 gain from trying all the alternatives.
 
+The [next experiment](BRANCH-RESULTS.md) tries the stored proofs at
+intermediate goals and checks whether the whole statement can be completed.
+
 ## Inspect and reproduce
 
 Use Python 3.10+ for the first four commands. The per-statement record
