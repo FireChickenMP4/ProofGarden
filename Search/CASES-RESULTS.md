@@ -51,6 +51,28 @@ that each type agrees with its Mathlib counterpart. The first proof
 uses no axioms. The other two depend on `propext`. These demonstrations
 do not enter the solver's menu.
 
+### Could it still do this without the original declarations?
+
+Yes. In a second post hoc check, [the isolation runner](../case_isolate.py)
+reads only the first 315 lines of `Mathlib/Data/Part.lean` and the first
+202 lines of `Mathlib/Data/List/EditDistance/Defs.lean`. Both prefixes
+end after the definitions we need and before any of the three theorems.
+We check each prefix against its pinned digest. For each file we
+elaborate that prefix and supply the statements as propositions.
+[Lean rejects the run](CaseIsolation.lean) if either complete module
+or any of the three original declarations is present in the environment.
+
+With the split enabled and only the original library, each proof still
+takes 67 probes. The unsplit base result, chosen variable, prefix, child
+type hashes, candidate lists, traces, proof hashes and costs for parent
+and local reproduce their archived values. A separate process imports
+each complete module to check the supplied statements against the
+original declarations.
+The elaborated statements also agree across processes, including type
+class arguments. This check covers only the three gains using the
+original library. The main study includes both successful and failed
+searches in the full imported environment.
+
 ## New statements
 
 We selected 38 modules by imports and directory, after the earlier 64.
@@ -255,6 +277,7 @@ lake build $new_modules
 popd
 python3 case_frontier.py $mathlib --check
 python3 cases.py --smoke
+python3 case_isolate.py $mathlib
 python3 case_report.py --recheck $mathlib
 ```
 
