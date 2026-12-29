@@ -8,7 +8,8 @@ Across all 44 earlier references, every setup repaired **the same 10
 pairs**. The rest of each proof was supplied throughout.
 
 [中文导读](learning.zh-CN.md#如果只挖掉这一步) |
-[Plan](REPAIR.md) | [Direct references](CITATION-RESULTS.md)
+[Plan](REPAIR.md) | [Direct references](CITATION-RESULTS.md) |
+[Offline budget explorer](../docs/repair.html) (Chinese)
 
 ## From the statement to one step
 

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把证明遮掉一步，旧笔记能帮上忙吗？ | ProofGarden</title>
+<link rel="stylesheet" href="search.css">
+<script defer src="repair-data.js"></script>
+<script defer src="repair.js"></script>
+<style>
+.figure h2 { font-size:clamp(24px,3vw,36px) }
+.strip { display:grid; grid-template-columns:repeat(44,1fr); gap:3px; margin:4px 0 14px }
+.strip i { height:28px; border:1px solid var(--rule); background:#e9ebe4 }
+.strip .yes { background:var(--pine); border-color:var(--pine) }
+.strip .alone { background:repeating-linear-gradient(135deg,var(--rust) 0 4px,#edb093 4px 6px); border-color:var(--rust) }
+.figure strong { font:600 17px var(--mono) }
+.figure .count { display:flex; justify-content:space-between; align-items:baseline }
+#summary { margin:6px 0 20px }
+#case { margin:16px 0 0; padding:12px 16px; background:#eef1e8 }
+#summary, #case { min-height:3.3em }
+aside p { margin:8px 0 20px }
+aside .quick button { min-width:3em }
+.records table { margin-top:14px }
+.records p { margin-top:8px }
+.records td:first-child { width:58% }
+td:first-child span { display:block; color:var(--muted); font:14px/1.5 system-ui }
+td.hit { color:var(--pine); font-weight:650 }
+td.wait { color:var(--muted) }
+td.only { color:var(--rust); background:#f8ebdd; font-weight:650 }
+@media(max-width:900px) {
+  .strip { grid-template-columns:repeat(22,1fr) }
+  .strip i { height:16px }
+}
+@media(max-width:600px) {
+  .records td:first-child { width:50% }
+  td:first-child span { font-size:12px }
+  #summary { margin-bottom:13px }
+  .intro p { margin-top:8px }
+  aside p { margin-bottom:10px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 34" width="28" height="30" aria-hidden="true"><path d="M6 17 16 5 26 17M16 29l10-12" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="16" cy="5" r="4"/><circle cx="6" cy="17" r="4"/><circle cx="26" cy="17" r="4"/></g><circle cx="16" cy="29" r="4" fill="#ae5129"/></svg>ProofGarden</a>
+  <nav><a href="search.html#branch">从拆题开始</a><a href="../Search/REPAIR-RESULTS.md">实验报告</a></nav>
+</header>
+<section class="intro">
+  <h1>把证明遮掉一步，<wbr>旧笔记能帮上忙吗？</h1>
+  <p>在 33 份 Mathlib 原解中，每次遮住对一条早期定理的引用，告诉搜索器这里缺什么。两边都按眼前的小题查找，只有一边还能翻阅自己先前证明的定理。试着把每个位置的尝试次数从 1 调到 9。</p>
+</section>
+<noscript>请启用 JavaScript 或<a href="../Search/learning.zh-CN.md#如果只挖掉这一步">阅读实验导读</a>。</noscript>
+<section class="lab" aria-label="按尝试上限比较补全结果">
+  <aside>
+    <div class="row"><label for="limit">每个空最多试几次</label>
+      <input id="limit" type="number" min="1" max="256" value="1" inputmode="numeric">
+    </div>
+    <input id="slider" type="range" min="1" max="256" value="1" aria-label="调整每个空的尝试上限">
+    <div class="quick" role="group" aria-label="切换典型预算">
+      <button>1</button><button>9</button><button>195</button><button>256</button>
+    </div>
+    <p class="note">试一条候选规则算一次，失败也算。256 次是原实验上限。较低上限重放同一次搜索的前段。</p>
+    <h3>为什么有 44 格？</h3>
+    <p>一格代表一份原解和其中一条被遮住的定理。它可能出现多次，全部补好才算成功。44 组引用共涉及 48 个位置。</p>
+  </aside>
+  <div class="figure">
+    <div aria-live="polite" aria-atomic="true">
+      <h2 id="verdict"></h2>
+      <p id="summary"></p>
+    </div>
+    <div class="count">只查原库<strong id="baseCount"></strong></div>
+    <div class="strip" id="baseStrip" aria-hidden="true"></div>
+    <div class="count">加入笔记<strong id="growingCount"></strong></div>
+    <div class="strip" id="growingStrip" aria-hidden="true"></div>
+    <p class="note">上下两排顺序相同。绿色表示两边都补好，斜纹表示只有这一边补好，灰色表示这一边还没补好。</p>
+    <p id="case"></p>
+  </div>
+</section>
+<section class="records">
+  <h2>是哪几组拉开了差距？</h2>
+  <p>表里是至少一边能在 256 次内补好的 10 组。其余 34 组在两边都没补好。每一行单独试验，原解的其他部分保留。</p>
+  <p class="note">数字是首次补好所需的尝试次数。括号表示超出当前上限。候选变多，有时会让同一条成功路径排得更靠后。</p>
+  <table aria-label="各组首次成功的尝试次数">
+    <thead><tr><th>原解与遮住的定理</th><th>原库</th><th>加入笔记</th></tr></thead>
+    <tbody id="records"></tbody>
+  </table>
+</section>
+<footer><span>这里已给出证明结构与确切位置。补好一步不计作独立解题。</span><a href="../Search/learning.zh-CN.md#如果只挖掉这一步">中文实验导读</a></footer>
+</main>
+</body>
+</html>
