@@ -1,0 +1,529 @@
+{
+  "bank": 2644,
+  "excluded": [],
+  "signatures": "930a601c67f841fefc80c725b8e8ffa2f1d361def174e4fb82f6e9556d5a9ab6",
+  "selection": "f85eef49df078a8b7bfca3f874ff781226034cb159bdf06d1fc3981ed8e7094c",
+  "parts": {
+    "layer": {
+      "count": 1254,
+      "groups": {
+        "Mathlib.Order.RelIso.Basic": 112,
+        "Mathlib.Data.List.EditDistance.Defs": 33,
+        "Mathlib.Order.Directed": 49,
+        "Mathlib.Logic.Equiv.PartialEquiv": 185,
+        "Mathlib.Init.Logic": 43,
+        "Mathlib.Data.Part": 153,
+        "Mathlib.Data.Set.Pairwise.Basic": 74,
+        "Mathlib.Control.Traversable.Basic": 25,
+        "Mathlib.Algebra.Group.Defs": 220,
+        "Mathlib.Data.Nat.Cast.Defs": 19,
+        "Mathlib.Order.Iterate": 25,
+        "Mathlib.Order.Monotone.Monovary": 78,
+        "Mathlib.Order.Circular": 49,
+        "Mathlib.Control.Lawful": 13,
+        "Mathlib.Logic.Nontrivial.Basic": 10,
+        "Mathlib.Order.Heyting.Boundary": 18,
+        "Mathlib.Logic.Small.Defs": 11,
+        "Mathlib.Control.EquivFunctor": 8,
+        "Mathlib.Algebra.Order.ZeroLEOne": 6,
+        "Mathlib.Logic.Lemmas": 15,
+        "Mathlib.Data.ULift": 24,
+        "Mathlib.Logic.Pairwise": 15,
+        "Mathlib.Logic.Function.FiberPartition": 8,
+        "Mathlib.Control.ULift": 8,
+        "Mathlib.Control.Bifunctor": 16,
+        "Mathlib.Logic.Function.CompTypeclasses": 5,
+        "Mathlib.Combinatorics.Quiver.Basic": 15,
+        "Mathlib.Control.Monad.Basic": 4,
+        "Mathlib.Order.Nat": 1,
+        "Mathlib.Order.SetNotation": 8,
+        "Mathlib.CategoryTheory.ConcreteCategory.Bundled": 4,
+        "Mathlib.Algebra.Expr": 0,
+        "Mathlib.Algebra.HierarchyDesign": 0,
+        "Mathlib.Algebra.Quotient": 0,
+        "Mathlib.CategoryTheory.Category.Init": 0,
+        "Mathlib.Combinatorics.SimpleGraph.Init": 0,
+        "Mathlib.Std.Data.HashMap": 0,
+        "Mathlib.Topology.Sheaves.Init": 0
+      },
+      "sha256": "ff4a32671e8616fa0223f9f29a9430356800c14e2f76af592f9d1921890527f1"
+    }
+  },
+  "first": [
+    "Mathlib.Algebra.Expr",
+    "Mathlib.Algebra.Group.Defs",
+    "Mathlib.Algebra.HierarchyDesign",
+    "Mathlib.Algebra.Order.ZeroLEOne",
+    "Mathlib.Algebra.Quotient",
+    "Mathlib.CategoryTheory.Category.Init",
+    "Mathlib.CategoryTheory.ConcreteCategory.Bundled",
+    "Mathlib.Combinatorics.Quiver.Basic",
+    "Mathlib.Combinatorics.SimpleGraph.Init",
+    "Mathlib.Control.Bifunctor",
+    "Mathlib.Control.EquivFunctor",
+    "Mathlib.Control.Lawful",
+    "Mathlib.Control.Monad.Basic",
+    "Mathlib.Control.Traversable.Basic",
+    "Mathlib.Control.ULift",
+    "Mathlib.Init.Logic",
+    "Mathlib.Logic.Equiv.PartialEquiv",
+    "Mathlib.Logic.Function.CompTypeclasses",
+    "Mathlib.Logic.Function.FiberPartition",
+    "Mathlib.Logic.Lemmas",
+    "Mathlib.Logic.Nontrivial.Basic",
+    "Mathlib.Logic.Pairwise",
+    "Mathlib.Logic.Small.Defs",
+    "Mathlib.Order.Circular",
+    "Mathlib.Order.Directed",
+    "Mathlib.Order.Heyting.Boundary",
+    "Mathlib.Order.Iterate",
+    "Mathlib.Order.Monotone.Monovary",
+    "Mathlib.Order.Nat",
+    "Mathlib.Order.RelIso.Basic",
+    "Mathlib.Order.SetNotation",
+    "Mathlib.Std.Data.HashMap",
+    "Mathlib.Topology.Sheaves.Init"
+  ],
+  "extra": [
+    "Mathlib.Data.List.EditDistance.Defs",
+    "Mathlib.Data.Nat.Cast.Defs",
+    "Mathlib.Data.Part",
+    "Mathlib.Data.Set.Pairwise.Basic",
+    "Mathlib.Data.ULift"
+  ],
+  "imports": {
+    "Mathlib.Algebra.Expr": [
+      "Init",
+      "Mathlib.Algebra.Group.ZeroOne",
+      "Qq"
+    ],
+    "Mathlib.Algebra.Group.Defs": [
+      "Init",
+      "Mathlib.Data.Int.Notation",
+      "Mathlib.Algebra.Group.ZeroOne",
+      "Mathlib.Logic.Function.Defs",
+      "Mathlib.Tactic.Lemma",
+      "Mathlib.Tactic.TypeStar",
+      "Mathlib.Tactic.Simps.Basic",
+      "Mathlib.Tactic.ToAdditive",
+      "Mathlib.Util.AssertExists",
+      "Batteries.Logic"
+    ],
+    "Mathlib.Algebra.HierarchyDesign": [
+      "Init",
+      "Mathlib.Init",
+      "Batteries.Util.LibraryNote"
+    ],
+    "Mathlib.Algebra.Order.ZeroLEOne": [
+      "Init",
+      "Mathlib.Order.Basic",
+      "Mathlib.Algebra.NeZero"
+    ],
+    "Mathlib.Algebra.Quotient": [
+      "Init",
+      "Mathlib.Tactic.Common"
+    ],
+    "Mathlib.CategoryTheory.Category.Init": [
+      "Init",
+      "Mathlib.Init",
+      "Aesop"
+    ],
+    "Mathlib.CategoryTheory.ConcreteCategory.Bundled": [
+      "Init",
+      "Mathlib.Init",
+      "Batteries.Tactic.Lint.Misc"
+    ],
+    "Mathlib.Combinatorics.Quiver.Basic": [
+      "Init",
+      "Mathlib.Data.Opposite"
+    ],
+    "Mathlib.Combinatorics.SimpleGraph.Init": [
+      "Init",
+      "Mathlib.Init",
+      "Aesop"
+    ],
+    "Mathlib.Control.Bifunctor": [
+      "Init",
+      "Mathlib.Control.Functor",
+      "Mathlib.Tactic.Common",
+      "Batteries.Data.Sum.Basic"
+    ],
+    "Mathlib.Control.EquivFunctor": [
+      "Init",
+      "Mathlib.Logic.Equiv.Defs",
+      "Mathlib.Tactic.Convert"
+    ],
+    "Mathlib.Control.Lawful": [
+      "Init",
+      "Mathlib.Tactic.Basic"
+    ],
+    "Mathlib.Control.Monad.Basic": [
+      "Init",
+      "Mathlib.Logic.Equiv.Defs"
+    ],
+    "Mathlib.Control.Traversable.Basic": [
+      "Init",
+      "Mathlib.Data.Option.Defs",
+      "Mathlib.Control.Functor",
+      "Batteries.Data.List.Basic"
+    ],
+    "Mathlib.Control.ULift": [
+      "Init",
+      "Mathlib.Init"
+    ],
+    "Mathlib.Init.Logic": [
+      "Init",
+      "Batteries.Tactic.Alias"
+    ],
+    "Mathlib.Logic.Equiv.PartialEquiv": [
+      "Init",
+      "Mathlib.Data.Set.Function",
+      "Mathlib.Logic.Equiv.Defs",
+      "Mathlib.Tactic.Core",
+      "Mathlib.Tactic.Attr.Core"
+    ],
+    "Mathlib.Logic.Function.CompTypeclasses": [
+      "Init",
+      "Mathlib.Logic.Function.Defs"
+    ],
+    "Mathlib.Logic.Function.FiberPartition": [
+      "Init",
+      "Mathlib.Data.Set.Basic"
+    ],
+    "Mathlib.Logic.Lemmas": [
+      "Init",
+      "Mathlib.Logic.Basic",
+      "Mathlib.Tactic.Convert",
+      "Mathlib.Tactic.SplitIfs",
+      "Mathlib.Tactic.Tauto"
+    ],
+    "Mathlib.Logic.Nontrivial.Basic": [
+      "Init",
+      "Mathlib.Data.Prod.Basic",
+      "Mathlib.Logic.Function.Basic",
+      "Mathlib.Logic.Nontrivial.Defs",
+      "Mathlib.Logic.Unique",
+      "Mathlib.Order.Defs",
+      "Mathlib.Tactic.Attr.Register"
+    ],
+    "Mathlib.Logic.Pairwise": [
+      "Init",
+      "Mathlib.Logic.Function.Basic",
+      "Mathlib.Data.Set.Defs",
+      "Mathlib.Tactic.Common"
+    ],
+    "Mathlib.Logic.Small.Defs": [
+      "Init",
+      "Mathlib.Logic.Equiv.Defs",
+      "Mathlib.Tactic.MkIffOfInductiveProp",
+      "Mathlib.Tactic.PPWithUniv"
+    ],
+    "Mathlib.Order.Circular": [
+      "Init",
+      "Mathlib.Data.Set.Basic"
+    ],
+    "Mathlib.Order.Directed": [
+      "Init",
+      "Mathlib.Data.Set.Image"
+    ],
+    "Mathlib.Order.Heyting.Boundary": [
+      "Init",
+      "Mathlib.Order.BooleanAlgebra",
+      "Mathlib.Tactic.Common"
+    ],
+    "Mathlib.Order.Iterate": [
+      "Init",
+      "Mathlib.Logic.Function.Iterate",
+      "Mathlib.Order.Monotone.Basic"
+    ],
+    "Mathlib.Order.Monotone.Monovary": [
+      "Init",
+      "Mathlib.Data.Set.Operations",
+      "Mathlib.Order.Lattice"
+    ],
+    "Mathlib.Order.Nat": [
+      "Init",
+      "Mathlib.Order.BoundedOrder"
+    ],
+    "Mathlib.Order.RelIso.Basic": [
+      "Init",
+      "Mathlib.Data.FunLike.Basic",
+      "Mathlib.Logic.Embedding.Basic",
+      "Mathlib.Order.RelClasses"
+    ],
+    "Mathlib.Order.SetNotation": [
+      "Init",
+      "Mathlib.Data.Set.Operations",
+      "Mathlib.Util.Notation3"
+    ],
+    "Mathlib.Std.Data.HashMap": [
+      "Init",
+      "Std.Data.HashMap.Basic"
+    ],
+    "Mathlib.Topology.Sheaves.Init": [
+      "Init",
+      "Mathlib.Init",
+      "Aesop"
+    ],
+    "Mathlib.Data.List.EditDistance.Defs": [
+      "Init",
+      "Mathlib.Algebra.Group.Defs",
+      "Batteries.Data.List.Basic"
+    ],
+    "Mathlib.Data.Nat.Cast.Defs": [
+      "Init",
+      "Mathlib.Algebra.Group.Defs",
+      "Mathlib.Tactic.SplitIfs"
+    ],
+    "Mathlib.Data.Part": [
+      "Init",
+      "Mathlib.Data.Set.Subsingleton",
+      "Mathlib.Logic.Equiv.Defs",
+      "Mathlib.Algebra.Group.Defs"
+    ],
+    "Mathlib.Data.Set.Pairwise.Basic": [
+      "Init",
+      "Mathlib.Data.Set.Function",
+      "Mathlib.Logic.Pairwise",
+      "Mathlib.Logic.Relation"
+    ],
+    "Mathlib.Data.ULift": [
+      "Init",
+      "Mathlib.Control.ULift",
+      "Mathlib.Logic.Equiv.Basic"
+    ]
+  },
+  "graph": "a94a0dede260eb19a5bdc0335cb47bca3a03bec6008178367b9ae1e579d76cf2",
+  "overlap": [
+    [
+      "CircularPartialOrder.btw_antisymm",
+      "Btw.btw.antisymm"
+    ],
+    [
+      "CircularPreorder.btw_cyclic_left",
+      "Btw.btw.cyclic_left"
+    ],
+    [
+      "Part.mem_ofOption",
+      "Part.mem_coe"
+    ],
+    [
+      "Part.ret_eq_some",
+      "Part.pure_eq_some"
+    ],
+    [
+      "Part.toOption_eq_none_iff",
+      "Part.toOption_eq_none"
+    ],
+    [
+      "Part.toOption_isNone",
+      "Part.toOption_eq_none"
+    ],
+    [
+      "PartialEquiv.map_source'",
+      "PartialEquiv.map_source"
+    ],
+    [
+      "SBtw.sbtw.trans_left",
+      "CircularPreorder.sbtw_trans_left"
+    ],
+    [
+      "add_assoc",
+      "AddSemigroup.add_assoc"
+    ],
+    [
+      "add_comm",
+      "AddCommMagma.add_comm"
+    ],
+    [
+      "add_left_cancel",
+      "IsLeftCancelAdd.add_left_cancel"
+    ],
+    [
+      "add_right_cancel",
+      "IsRightCancelAdd.add_right_cancel"
+    ],
+    [
+      "add_right_neg",
+      "add_neg_cancel"
+    ],
+    [
+      "add_right_self",
+      "add_neg_cancel"
+    ],
+    [
+      "add_zero",
+      "AddZeroClass.add_zero"
+    ],
+    [
+      "btw_cyclic_right",
+      "Btw.btw.cyclic_right"
+    ],
+    [
+      "btw_of_sbtw",
+      "SBtw.sbtw.btw"
+    ],
+    [
+      "btw_rfl",
+      "CircularPreorder.btw_refl"
+    ],
+    [
+      "btw_rfl_left",
+      "btw_refl_left"
+    ],
+    [
+      "btw_rfl_left_right",
+      "btw_refl_left_right"
+    ],
+    [
+      "btw_rfl_right",
+      "btw_refl_right"
+    ],
+    [
+      "directed_of",
+      "IsDirected.directed"
+    ],
+    [
+      "division_def",
+      "div_eq_mul_inv"
+    ],
+    [
+      "exists_zpow_surjective",
+      "IsCyclic.exists_zpow_surjective"
+    ],
+    [
+      "exists_zsmul_surjective",
+      "IsAddCyclic.exists_zsmul_surjective"
+    ],
+    [
+      "inv_inv",
+      "InvolutiveInv.inv_inv"
+    ],
+    [
+      "inv_mul_self",
+      "inv_mul_cancel"
+    ],
+    [
+      "inv_one",
+      "InvOneClass.inv_one"
+    ],
+    [
+      "mul_assoc",
+      "Semigroup.mul_assoc"
+    ],
+    [
+      "mul_comm",
+      "CommMagma.mul_comm"
+    ],
+    [
+      "mul_inv_self",
+      "mul_inv_cancel"
+    ],
+    [
+      "mul_left_cancel",
+      "IsLeftCancelMul.mul_left_cancel"
+    ],
+    [
+      "mul_left_inv",
+      "inv_mul_cancel"
+    ],
+    [
+      "mul_one",
+      "MulOneClass.mul_one"
+    ],
+    [
+      "mul_right_cancel",
+      "IsRightCancelMul.mul_right_cancel"
+    ],
+    [
+      "mul_right_inv",
+      "mul_inv_cancel"
+    ],
+    [
+      "natCast_zsmul",
+      "coe_nat_zsmul"
+    ],
+    [
+      "neg_add_cancel",
+      "add_left_neg"
+    ],
+    [
+      "neg_add_self",
+      "add_left_neg"
+    ],
+    [
+      "neg_neg",
+      "InvolutiveNeg.neg_neg"
+    ],
+    [
+      "neg_zero",
+      "NegZeroClass.neg_zero"
+    ],
+    [
+      "not_btw_of_sbtw",
+      "SBtw.sbtw.not_btw"
+    ],
+    [
+      "not_sbtw_of_btw",
+      "Btw.btw.not_sbtw"
+    ],
+    [
+      "one_mul",
+      "MulOneClass.one_mul"
+    ],
+    [
+      "sbtw_asymm",
+      "SBtw.sbtw.not_sbtw"
+    ],
+    [
+      "sbtw_cyclic_left",
+      "SBtw.sbtw.cyclic_left"
+    ],
+    [
+      "sbtw_cyclic_right",
+      "SBtw.sbtw.cyclic_right"
+    ],
+    [
+      "sbtw_iff_btw_not_btw",
+      "CircularPreorder.sbtw_iff_btw_not_btw"
+    ],
+    [
+      "sbtw_of_btw_not_btw",
+      "Btw.btw.sbtw_of_not_btw"
+    ],
+    [
+      "sbtw_trans_right",
+      "SBtw.sbtw.trans_right"
+    ],
+    [
+      "sq",
+      "pow_two"
+    ],
+    [
+      "zero_add",
+      "AddZeroClass.zero_add"
+    ],
+    [
+      "zero_le_one",
+      "ZeroLEOneClass.zero_le_one"
+    ],
+    [
+      "zero_le_one'",
+      "ZeroLEOneClass.zero_le_one"
+    ],
+    [
+      "zero_lt_one",
+      "one_pos"
+    ],
+    [
+      "zero_lt_one'",
+      "one_pos"
+    ],
+    [
+      "zpow_natCast",
+      "zpow_coe_nat"
+    ]
+  ],
+  "retained": 1197,
+  "ordered": "2d48aec587615819cfc83c9f838928e08b1c8a5957fe141f90902e5908f69832"
+}
