@@ -15,7 +15,7 @@ import reach
 import search
 import search_report as archive
 
-MODULES = (*case_frontier.MODULES, "Cases", "CaseTrial")
+MODULES = (*case_frontier.MODULES, "Cases", "CaseTrial", "CaseFit")
 SPLIT = ("parent", "local", "reuse")
 COHORTS = ("development", "evaluation")
 CONSTRUCTORS = {"List": ("nil", "cons"), "Option": ("none", "some"), "Nat": ("zero", "succ"),
@@ -68,6 +68,7 @@ def compile_checks(build, mathlib=None):
     search.compile_modules(build, MODULES)
     env = search.environment(build, mathlib)
     pilot.invoke(env, "Search/CaseChecks.lean")
+    pilot.invoke(env, "Search/CaseFitChecks.lean")
     return env
 
 
@@ -262,7 +263,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="proofgarden-cases-") as tmp:
         env = compile_checks(Path(tmp), args.mathlib)
         if args.smoke:
-            print("[完成] 十种分类、依赖保留、兄弟分支、旧证明和整题预算")
+            print("[完成] 十种分类、依赖保留、兄弟分支、旧证明、越界候选和整题预算")
             return
         data = collect(env, args.mathlib, args.run)
         validate(data, args.run)

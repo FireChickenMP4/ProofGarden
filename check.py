@@ -75,12 +75,14 @@ def replay(full):
     run(sys.executable, "branch_report.py", "--check")
     run(sys.executable, "citations.py", "--check")
     run(sys.executable, "repair.py", "--check")
+    run(sys.executable, "case_report.py", "--check")
     run(sys.executable, "search.py", "--smoke")
     run(sys.executable, "carry.py", "--smoke")
     run(sys.executable, "reach.py", "--smoke")
     run(sys.executable, "branch.py", "--smoke")
     run(sys.executable, "citations.py", "--smoke")
     run(sys.executable, "repair.py", "--smoke")
+    run(sys.executable, "cases.py", "--smoke")
     if shutil.which("node"):
         run("node", "tests/model.cjs")
         run("node", "tests/reader.cjs")
@@ -88,6 +90,7 @@ def replay(full):
         run("node", "tests/search.cjs")
         run("node", "tests/branch.cjs")
         run("node", "tests/repair.cjs")
+        run("node", "tests/cases.cjs")
         # Node 只生成源码，交由现有 Lean 执行通道统一验证。
         generated = lab.execute(["node", "tests/planner.cjs", "--samples"])
         samples = []

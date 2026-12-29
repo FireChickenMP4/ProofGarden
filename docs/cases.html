@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>先分情况，能多证几道题？ | ProofGarden</title>
+<link rel="stylesheet" href="search.css">
+<script defer src="cases-data.js"></script>
+<script defer src="cases.js"></script>
+<style>
+.intro p { max-width:54em }
+.intro strong { color:var(--pine) }
+aside p { margin:4px 0 16px }
+aside .note { margin-bottom:0 }
+.figure { min-width:0 }
+.focus { display:flex; flex-direction:column; align-items:center; text-align:center; margin:0 0 16px }
+.focus h2 { font-size:clamp(22px,2.1vw,28px); margin:8px 0 }
+#sample { color:var(--pine); font:600 14px/1.4 var(--mono); overflow-wrap:anywhere }
+.fork { display:grid; grid-template-columns:1fr 1fr; gap:16px; position:relative; margin-top:26px }
+.fork::before { content:""; position:absolute; left:25%; right:25%; top:-17px; height:16px; border:1px solid var(--pine); border-bottom:0 }
+.fork::after { content:""; position:absolute; left:50%; top:-26px; height:10px; border-left:1px solid var(--pine) }
+.branch { min-width:0; padding:14px 17px 16px; background:var(--soft); border-top:3px solid var(--pine) }
+.branch.wait { background:#f6eee2; border-color:var(--rust) }
+.branch h3 { color:var(--pine); font-size:19px }
+.branch.wait h3 { color:var(--rust) }
+.branch code { display:block; margin:5px 0 }
+.branch p { font-size:15px; overflow-wrap:anywhere }
+#count { font:600 16px/1.65 var(--mono) }
+#result { margin:16px 0 5px; font-weight:650 }
+#reason { font-size:15px }
+.lesson h3 { margin-bottom:8px }
+.lesson .note { margin:12px 0 0 }
+.lesson select { min-width:10.5em }
+#overlap th { white-space:normal }
+#overlap td { font:600 18px var(--mono) }
+#overlap th[scope=row] { color:var(--ink); font-weight:500 }
+#missing { color:var(--rust); background:var(--paper); box-shadow:inset 0 -2px var(--rust) }
+@media(max-width:570px){
+  .fork { gap:8px }
+  .branch { padding:10px }
+  .branch h3 { font-size:17px }
+  .branch p,.branch code { font-size:13px }
+  .lesson th,.lesson td { white-space:normal }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 32 34" width="28" height="30" aria-hidden="true"><path d="M6 17 16 5 26 17M16 29l10-12" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="16" cy="5" r="4"/><circle cx="6" cy="17" r="4"/></g><circle cx="16" cy="29" r="4" fill="#ae5129"/></svg>ProofGarden</a>
+  <nav><a href="repair.html">看原解补空</a><a href="search.html">搜索实验</a><a href="../Search/CASES-RESULTS.md">完整报告</a></nav>
+</header>
+<section class="intro">
+  <h1>先分情况，<wbr>能多证几道题？</h1>
+  <p>这次只给题目。每道题最多试 256 次，搜索器自己选一个变量分情况。1,197 道新题里，普通搜索证出 253 道，分情况后证出 <strong>256 道</strong>。新增的 3 道都能用原库完成。下面可以重放它们的每一步。</p>
+</section>
+<noscript>请启用 JavaScript 或<a href="../Search/CASES-RESULTS.md">阅读实验报告</a>。</noscript>
+<section class="lab" aria-label="重放整题和两条分支">
+  <aside>
+    <label for="problem">选择题目</label>
+    <select id="problem"></select>
+    <label for="policy">分支里怎么找定理</label>
+    <select id="policy">
+      <option value="parent">沿用整题的候选名单</option>
+      <option value="local">按小题重新查原库</option>
+      <option value="reuse">按小题查原库和旧笔记</option>
+    </select>
+    <label for="position">按题面顺序选变量</label>
+    <select id="position">
+      <option value="first">第一个可拆的变量</option>
+      <option value="last">最后一个可拆的变量</option>
+    </select>
+    <p id="tip" class="note"></p>
+    <p id="base"></p>
+    <p class="note">分类本身花一次。每个分支分到自己的尝试次数，没用完的次数不转给另一支。这里只重放已检查的记录。</p>
+  </aside>
+  <div class="figure" aria-live="polite" aria-atomic="true">
+    <div class="focus">
+      <span id="sample"></span>
+      <h2 id="question"></h2>
+      <p id="pivot"></p>
+    </div>
+    <div class="fork">
+      <div class="branch" id="left"><h3></h3><code></code><p></p></div>
+      <div class="branch" id="right"><h3></h3><code></code><p></p></div>
+    </div>
+    <div class="row" id="result"><span id="status"></span><span id="count"></span></div>
+    <p id="reason"></p>
+  </div>
+</section>
+<section class="lesson">
+  <div>
+    <h2>换了规则，还是多给了次数？</h2>
+    <p>把普通搜索的上限从 256 次放宽到 16,384 次。它在同样的三步限制下走完了所有可选路径，三题依然都没找到证明。分情况之后，两支都能直接用等式的自反性收尾。</p>
+    <p>在空列表那道开发题上，先选“按小题重新查原库”，再切到“按小题查原库和旧笔记”。这样只改动了可查的资料。另一支还没解决，所以整题依然没得分。</p>
+    <a href="../Search/CaseExamples.lean">看三份独立的 Lean 证明</a>
+  </div>
+  <div>
+    <h3>三道新题的尝试次数</h3>
+    <table>
+      <thead><tr><th>题目</th><th>普通搜索用尽路径</th><th>分类后完成</th></tr></thead>
+      <tbody>
+        <tr><td>可选值往返</td><td>1,057</td><td>67</td></tr>
+        <tr><td>首项插入</td><td>1,511</td><td>67</td></tr>
+        <tr><td>后缀代价</td><td>1,113</td><td>67</td></tr>
+      </tbody>
+    </table>
+    <p class="note">这三题集中在两个模块。表里的普通搜索是事后延长的对照，次数不能直接换算成耗时。</p>
+  </div>
+</section>
+<section class="lesson" id="overlap">
+  <div>
+    <h2>把旧笔记全翻一遍呢？</h2>
+    <p>只看第一次选变量拆出的分支。先按小题查原库，再单独试遍当时可用的旧笔记，看看能否用一条笔记直接证完。每个分支在表里只算一次。</p>
+    <p>想找笔记能帮上忙的地方，先看标出的格子。那里统计原库没解出、却能直接用旧笔记证完的分支。</p>
+    <label for="cohort">查看哪一组</label>
+    <select id="cohort">
+      <option value="evaluation">1,197 道新题</option>
+      <option value="development">691 道开发题</option>
+    </select>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <h3 id="sites"></h3>
+    <table aria-labelledby="sites">
+      <thead><tr><th scope="col">分支</th><th scope="col">笔记一步证完</th><th scope="col">笔记未能一步证完</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">原库已证</th><td id="both"></td><td id="ordinary"></td></tr>
+        <tr><th scope="row">原库未解</th><td id="missing"></td><td id="neither"></td></tr>
+      </tbody>
+    </table>
+    <p id="comparison"></p>
+    <p id="diagnostic" class="note"></p>
+  </div>
+</section>
+<footer><span>开发题和新题分开统计。每个分支都要证完，合并后还要通过 Lean 内核检查。</span><a href="../Search/CASES.md">实验方案</a></footer>
+</main>
+</body>
+</html>

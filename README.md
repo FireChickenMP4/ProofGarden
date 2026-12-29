@@ -26,6 +26,8 @@ On [810 statements from 47 more Mathlib modules](Search/LOCAL-RESULTS.md), with 
 
 On 553 unsolved statements, earlier proofs matched [no initial goal](Search/REACH-RESULTS.md) but matched [intermediate goals on 538 statements](Search/BRANCH-RESULTS.md). None finished with direct closers alone. Given the original solutions afterwards, Lean accepted [substitutions in four Mathlib proofs](Search/CITATION-RESULTS.md). The base solver also [filled all four gaps](Search/REPAIR-RESULTS.md). [Try a two-step example](docs/search.html#branch) (Chinese).
 
+What if the searcher chooses the split itself? On [1,197 new Mathlib statements](Search/CASES-RESULTS.md), one case split raised the solve count from **253 to 256** at 256 probes per statement. All three gains came from two modules and worked with the original library. Adding earlier proofs gave no further wins. [Replay the branches](docs/cases.html) (Chinese).
+
 ## One example in the tree model
 
 A transfer between two tanks preserves total water. Repeating that transfer any number of times also preserves it. Nest two loops and the ordinary proof calls three theorems.

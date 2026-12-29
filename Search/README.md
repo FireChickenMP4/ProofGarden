@@ -16,6 +16,12 @@ from 47 more modules. [Carrying proofs forward](CARRY-RESULTS.md)
 changed 230 retrieval lists in the next three rounds. None of the
 completed proofs used a carried declaration.
 
+We then [checked intermediate goals](BRANCH-RESULTS.md) and
+[hid one reference at a time](REPAIR-RESULTS.md). Finally we let the
+searcher [choose a case split from the statement](CASES-RESULTS.md).
+This added three solutions on 1,197 new statements. The original library
+sufficed for all three.
+
 ## What changed since the folding study?
 
 In [Trial 1](../Pilot/README.md) we rewrote finished proofs. Here the
