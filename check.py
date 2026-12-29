@@ -81,6 +81,7 @@ def replay(full):
         run("node", "tests/reader.cjs")
         run("node", "tests/atlas.cjs")
         run("node", "tests/search.cjs")
+        run("node", "tests/branch.cjs")
         # Node 只生成源码，交由现有 Lean 执行通道统一验证。
         generated = lab.execute(["node", "tests/planner.cjs", "--samples"])
         samples = []

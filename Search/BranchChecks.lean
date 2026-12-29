@@ -7,6 +7,7 @@ inductive Point | a | b | c
 inductive Edge : Point → Point → Prop
   | first : Edge .a .b
   | stay : Edge .a .a
+  | finish : Edge .b .c
   | compose {x y z : Point} : Edge x y → Edge y z → Edge x z
 
 inductive Extra : Prop | done
@@ -35,14 +36,16 @@ run_meta do
     if p.path == #[toString ``Edge.compose] then
       tried.set true
       -- 第一个子目标决定两个边共用的中点。停在 a 时右边仍是原题。
-      let cut ← p.probeStored (alias 1) 1
+      for i in [:helpers.size] do
+        let cut ← p.probeStored (alias i) 1
+        unless cut.pending.isSome && cut.result.stats.probes == 1 && cut.result.hit.isNone do
+          throwError "one-probe cutoff"
       let good ← p.probeStored (alias 1) 2
       let wrong ← p.probeStored (alias 0)
       let data ← p.probeStored (alias 2)
       let extra ← p.probeStored (alias 3)
       let again ← p.probeStored (alias 1) 2
-      unless cut.pending == some 0 && cut.result.stats.probes == 1 && cut.result.hit.isNone &&
-          wrong.pending == some 0 && wrong.result.hit.isNone && data.pending == some 0 &&
+      unless wrong.pending == some 0 && wrong.result.hit.isNone && data.pending == some 0 &&
           data.result.hit.isNone && extra.pending == some 1 && extra.result.hit.isNone do
         throwError "sibling, budget, data or extra step leaked"
       let some hit := good.result.hit | throwError "missed the shared intermediate"
@@ -66,5 +69,6 @@ run_meta do
   let _ ← withEnv lib.env <| MetaM.run' <|
     solve t.type fixed #[] #[] false 1 .default true none (some (sample lib.nextId zero))
   unless (← zero.get).nodes.isEmpty do throwError "fork outside the budget"
+  Pilot.emit "branchExample" <| Json.mkObj [("labels", toJson helpers), ("row", row)]
 
 end Search.BranchChecks

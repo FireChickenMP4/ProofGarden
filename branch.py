@@ -1,5 +1,6 @@
 """在基线没有完成的题上，比较同一子目标处的原菜单与此前入库的证明。"""
 import argparse
+import json
 from pathlib import Path
 import tempfile
 
@@ -131,6 +132,17 @@ def validate(data, past, targets):
         require([times[t] for t in sorted(times)] == sorted(times.values()), "搜索轮次出现倒序")
 
 
+def demo(env):
+    output = pilot.records(pilot.invoke(env, "Search/BranchChecks.lean"))["branchExample"]
+    example, = output
+    point, = [node for node in example["row"]["nodes"] if node["path"] == ["Search.BranchChecks.Edge.compose"]]
+    choices = point["stored"]["matches"]
+    require([m["index"] for m in choices] == list(range(len(example["labels"]))) and
+            all(m["probes"] == 2 for m in choices), "示例应在第二次探测时结束")
+    records = [dict(m, source=name) for m, name in zip(choices, example["labels"], strict=True)]
+    return "const branchExample = " + json.dumps(records, sort_keys=True, ensure_ascii=False, indent=2) + ";\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -146,7 +158,8 @@ def main():
         search.compile_modules(build, MODULES)
         env = search.environment(build, args.mathlib)
         if args.smoke:
-            pilot.invoke(env, "Search/BranchChecks.lean")
+            require((lab.ROOT / "docs/branch-demo.js").read_text(encoding="utf-8") == demo(env),
+                    "页面例子与 Lean 分叉记录不同")
             print("[完成] 同一节点的两份菜单、完整兄弟目标、共享变量、预算与状态恢复")
             return
         groups = reach.prepare(env, args.mathlib)

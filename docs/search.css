@@ -72,6 +72,31 @@ td:last-child { white-space:nowrap }
 .lesson code { display:block; margin-top:5px }
 .lesson table { margin-bottom:14px }
 footer { border-top:1px solid var(--rule); padding-top:16px; color:var(--muted) }
+#branch { border-top:1px solid var(--ink); padding:28px 0; scroll-margin-top:12px }
+.branch-kicker { color:var(--pine); font-size:14px; font-weight:650; margin-bottom:6px }
+#branch h2+p { margin-top:10px; max-width:48em }
+#branch h2 span { display:inline-block }
+.branch-lab { display:grid; grid-template-columns:minmax(300px,34%) 1fr; gap:40px; margin:22px 0 14px }
+.branch-lab fieldset { min-width:0; padding:0; margin:0; border:0 }
+.branch-lab legend { font-weight:650; margin-bottom:8px; padding:0 }
+.branch-lab label { display:flex; align-items:center; gap:10px; margin:0; font-size:15px; font-weight:450; border-top:1px solid var(--rule); padding:11px 10px; cursor:pointer }
+.branch-lab label:has(:checked) { color:var(--pine); background:var(--soft); font-weight:650 }
+.branch-lab input { margin:0; flex:0 0 17px; width:17px; height:17px }
+.branch-lab .edge-cap { margin-top:10px; border-color:var(--ink) }
+.branch-board { min-width:0; margin:0; background:#edf1e9; align-self:stretch }
+.branch-board svg { display:block; width:min(100%,530px); margin:auto; text-anchor:middle; font:16px system-ui; fill:var(--muted) }
+.branch-board circle { stroke:var(--ink); fill:var(--paper); stroke-width:1.6 }
+.branch-board .middle { fill:var(--soft); stroke:var(--pine); stroke-width:2.5 }
+.letters { font:700 27px var(--mono); fill:var(--ink) }
+.segment { color:var(--pine); fill:currentColor; font-weight:600 }
+.segment path:first-child { stroke:currentColor; stroke-width:2.4 }
+.segment.waiting { color:var(--rust) }
+.segment.waiting path:first-child { stroke-dasharray:6 5 }
+.branch-board figcaption { border-top:1px solid var(--rule); margin:0 24px; padding:14px 0; min-height:154px }
+.branch-board h3 { color:var(--rust) }
+.branch-board.solved h3 { color:var(--pine) }
+.branch-board figcaption p { margin:6px 0 3px }
+.branch-board code,#edge-count { font-size:14px; color:var(--muted) }
 @media(max-width:940px) {
   main { padding-inline:24px }
   .figure { padding-left:20px }
@@ -82,6 +107,11 @@ footer { border-top:1px solid var(--rule); padding-top:16px; color:var(--muted) 
   header,nav { gap:10px }
   .intro { padding:24px 0 }
   .lab,.lesson { display:block }
+  .branch-lab { grid-template-columns:minmax(0,1fr); gap:12px; margin:14px 0 }
+  .branch-board figcaption { margin:0 14px }
+  .branch-lab label { padding:9px 8px; min-height:44px }
+  .branch-board svg { font-size:19px }
+  .branch-board .row { gap:4px 10px }
   aside { padding:18px 0; border:none; border-bottom:1px solid var(--rule) }
   .figure { padding:18px 0 }
   .figure .row { align-items:start; gap:3px; flex-direction:column }

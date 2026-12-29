@@ -8,12 +8,14 @@
 <script defer src="search-data.js"></script>
 <script defer src="premises-data.js"></script>
 <script defer src="search.js"></script>
+<script defer src="branch-demo.js"></script>
+<script defer src="branch.js"></script>
 </head>
 <body>
 <main>
 <header>
   <a href="../index.html" class="brand"><svg viewBox="0 0 32 34" width="28" height="30" aria-hidden="true"><path d="M6 17 16 5 26 17M16 29l10-12" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="16" cy="5" r="4"/><circle cx="6" cy="17" r="4"/><circle cx="26" cy="17" r="4"/></g><circle cx="16" cy="29" r="4" fill="#ae5129"/></svg>ProofGarden</a>
-  <nav><a href="atlas.html">操作树选库图</a><a href="../Search/README.md">实验记录</a></nav>
+  <nav><a href="#branch">选一条旧证明</a><a href="atlas.html">操作树选库图</a><a href="../Search/README.md">实验记录</a></nav>
 </header>
 <section class="intro">
   <h1>多给八条引理，<wbr>能多解几道题？</h1>
@@ -94,6 +96,43 @@
   </table>
   <p id="empty"></p>
   <button id="more" hidden>查看更多</button>
+</section>
+<section id="branch" aria-labelledby="branch-question">
+  <p class="branch-kicker">Lean 合成练习 / 独立于上方题单</p>
+  <h2 id="branch-question">第一段接上了，<span>为什么还没证完？</span></h2>
+  <p>目标是从 a 走到 c，手里有一条从 b 到 c 的边。把目标拆成两段，中间点必须相同。选一条旧证明补第一段，看看还缺什么。</p>
+  <div class="branch-lab">
+    <fieldset>
+      <legend>用哪条旧证明起步？</legend>
+      <label><input type="radio" name="edge" value="0" checked>从 a 回到 a</label>
+      <label><input type="radio" name="edge" value="1">从 a 到 b</label>
+      <label><input type="radio" name="edge" value="2">从 a 到 b，还要填一个数</label>
+      <label><input type="radio" name="edge" value="3">从 a 到 b，还要证明额外条件</label>
+      <label class="edge-cap"><input type="checkbox" id="edge-cap">只给一次尝试</label>
+    </fieldset>
+    <figure class="branch-board" id="edge-board">
+      <svg viewBox="0 0 480 146" aria-hidden="true">
+        <g class="segment" id="edge-left">
+          <path d="M76 78H204"/><path class="tip" d="m198 72 9 6-9 6Z"/>
+          <text x="139" y="46" id="edge-first"></text>
+        </g>
+        <g class="segment" id="edge-right">
+          <path d="M272 78H400"/><path class="tip" d="m394 72 9 6-9 6Z"/>
+          <text x="337" y="46" id="edge-last"></text>
+        </g>
+        <circle cx="44" cy="78" r="26"/><circle cx="240" cy="78" r="26" class="middle"/>
+        <circle cx="436" cy="78" r="26"/>
+        <g class="letters"><text x="44" y="86">a</text><text x="240" y="86" id="edge-mid"></text><text x="436" y="86">c</text></g>
+        <text x="240" y="132">共享的中间点</text>
+      </svg>
+      <figcaption aria-live="polite" aria-atomic="true">
+        <div class="row"><h3 id="edge-status"></h3><span id="edge-count"></span></div>
+        <p id="edge-reason"></p>
+        <code id="edge-source"></code>
+      </figcaption>
+    </figure>
+  </div>
+  <p class="note">这里重放的是一道人造题。第一步之后只能直接使用现成的条件或基础规则。页面读取 Lean 的检查记录，切换选项无需联网。<a href="../Search/BranchChecks.lean">查看这道练习的源码</a></p>
 </section>
 <section class="lesson">
   <div>
