@@ -12,6 +12,7 @@ def echoCase : Prop := ∀ b : Bool, Echo b
 def already : Prop := ∀ x : Nat, x = x
 def unused : Prop := ∀ _ : Nat, True
 def late : Prop := ∀ x : Nat, x = 0 → True
+def twoKinds : Prop := ∀ (n : Nat) (xs : List Nat), xs.length = n → True
 def listCase : Prop := ∀ (α : Type) (xs : List α) (ys : List α), xs = ys → ys = xs
 def optCase : Prop := ∀ s : Option Bool, s = none ∨ s ≠ none
 def sumCase : Prop := ∀ s : Sum Nat Bool, s = s
@@ -41,6 +42,16 @@ run_meta do
     unless p.pivots[0]!.family == head do throwError "wrong split for {name}"
     if name == ``listCase then
       unless p.pivots == #[⟨1, ``List⟩, ⟨2, ``List⟩] do throwError "wrong variable order"
+      let some q ← Cases.prepare t.type true | throwError "missing second list"
+      q.verify t
+      if Expr.equal p.children[0]!.type q.children[0]!.type then throwError "same slot used twice"
+  let pair ← target ``twoKinds
+  let some p ← Cases.prepare pair.type | throwError "missing first choice"
+  let some q ← Cases.prepare pair.type true | throwError "missing last choice"
+  p.verify pair
+  q.verify pair
+  unless p.pivots == q.pivots && p.elim == ``Nat.casesOn && q.elim == ``List.casesOn do
+    throwError "unexpected alternative"
   unless (candidates (← target ``unused).type).isEmpty do throwError "unused variable selected"
   unless share 64 2 0 == 96 && share 64 2 1 == 95 && share 11 1 0 == 244 do
     throwError "allocation error"

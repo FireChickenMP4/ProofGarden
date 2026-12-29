@@ -107,6 +107,16 @@ class CaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cases.rank(self.index, ["Goal", "Goal"], self.aliases)
 
+    def test_select_last(self):
+        self.reject(["children", 0, "ctor"], "Option.none")
+        row = deepcopy(self.row)
+        for c, name in zip(row["children"], ("Option.none", "Option.some"), strict=True):
+            c["ctor"] = name
+        cases.check_row(row, self.index, self.aliases, self.fixed, last=True)
+        with self.assertRaises(ValueError):
+            cases.check_row(self.row, self.index, self.aliases, self.fixed, last=True)
+
+
 
 if __name__ == "__main__":
     unittest.main()

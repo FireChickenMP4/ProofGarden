@@ -29,12 +29,13 @@ def histories(rows, skip):
                     and carry.solved(r["growing"])] for stage in (2, 3, 4, 5)}
 
 
-def run(env, groups, stage, past, targets):
+def run(env, groups, stage, past, targets, *, last=False):
     header = "import Search.CaseTrial\n"
     imports = [*pilot.EXTERNAL, *(n for group in groups for n in group)]
     header += "".join(f"import {n}\n" for n in imports)
     batches = "#[" + ", ".join(carry.names(g) for g in groups) + "]"
-    source = header + f"set_option maxHeartbeats 0 in\nrun_meta Search.Cases.replay {batches} {stage}\n"
+    arg = " true" if last else ""
+    source = header + f"set_option maxHeartbeats 0 in\nrun_meta Search.Cases.replay {batches} {stage}{arg}\n"
     args = dict(env, PROOFGARDEN_HISTORY=lab.dump([r["name"] for r in past]),
                 PROOFGARDEN_NAMES=lab.dump([n for _, n in targets]))
     events = pilot.records(pilot.invoke(args, "--stdin", source=source, timeout=4*3600))
@@ -42,22 +43,24 @@ def run(env, groups, stage, past, targets):
             "历史证明未能按原样重建")
     data = events["cases"]
     require([r["name"] for r in data] == [n for _, n in targets], "拆题搜索题单或顺序改变")
+    if last:
+        return [r for r in data if "pivots" in r]
     return [dict(r, root=root, round=stage) for r, (root, _) in zip(data, targets, strict=True)]
 
 
-def collect(env, mathlib, cohort):
+def collect(env, mathlib, cohort, *, last=False):
     rows, skip = reach.inputs()
     pools = histories(rows, skip)
     if cohort == "evaluation":
         groups, keep, manifest = case_frontier.inventory(env, mathlib)
         require(manifest == carry.read("frontier.json"), "固定的新题单不一致")
-        return run(env, groups, 5, pools[5], keep)
+        return run(env, groups, 5, pools[5], keep, last=last)
     require(cohort == "development", "未知题组")
     groups = reach.prepare(env, mathlib)
     data = []
     for stage in reach.ROUNDS:
         targets = [(r["root"], r["name"]) for r in rows if r["round"] == stage]
-        data.extend(run(env, groups, stage, pools[stage], targets))
+        data.extend(run(env, groups, stage, pools[stage], targets, last=last))
     return data
 
 
@@ -154,7 +157,7 @@ def check_arm(arm, children, rankings, aliases, fixed, spent):
     proof(arm, {n for p in arm["parts"] for n in p["used"]})
 
 
-def check_row(row, index, aliases, fixed):
+def check_row(row, index, aliases, fixed, *, last=False):
     base, growing = rank(index, row["keys"], aliases)
     check_search(row["base"], base, aliases, fixed)
     check_search(row["growing"], growing, aliases, fixed)
@@ -172,10 +175,10 @@ def check_row(row, index, aliases, fixed):
     require(all((k in row) == active for k in ("children", *SPLIT)), "拆题触发条件不符")
     if not active:
         return
-    family = pivots[0]["family"]
+    family = pivots[-1 if last else 0]["family"]
     children = row["children"]
     require([c["ctor"] for c in children] == [f"{family}.{n}" for n in CONSTRUCTORS[family]],
-            "未按首个变量的构造子顺序拆题")
+            "未按指定变量的构造子顺序拆题")
     menus = {"parent": [], "local": [], "reuse": []}
     for child in children:
         require(type(child["typeHash"]) is int, "分支类型摘要有误")
@@ -217,6 +220,34 @@ def validate(data, cohort):
     for row in data:
         check_row(row, *contexts[row["round"]], fixed)
     return pools
+
+
+def alternative(rows, replacements, pools):
+    """除拆题坐标及其后续结果外，附加对照继承同一份题单、前缀和两组普通搜索。"""
+    expected = [r["name"] for r in rows if len(r["pivots"]) > 1]
+    require([r["name"] for r in replacements] == expected, "替换变量的题单不完整")
+    index = {r["name"]: r for r in replacements}
+    fixed = branch.fixed_menu()
+    signatures = archive.raw("carry-keys")
+    contexts = {}
+    for i, past in pools.items():
+        aliases = reach.aliases(past)
+        contexts[i] = index_for(signatures, aliases), aliases
+    result = []
+    for row in rows:
+        alt = index.get(row["name"])
+        if alt is None:
+            result.append(row)
+            continue
+        fields = {"name", "pivots", "prefix"}
+        if "children" in row:
+            fields.update(("children", *SPLIT))
+        require(alt.keys() == fields and alt["pivots"] == row["pivots"] and alt["prefix"] == row["prefix"],
+                "替换变量改变了选点集合、共享前缀或普通搜索")
+        changed = {**row, **alt}
+        check_row(changed, *contexts[row["round"]], fixed, last=True)
+        result.append(changed)
+    return result
 
 
 def main():

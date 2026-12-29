@@ -33,19 +33,19 @@ structure Plan where
   deriving Inhabited
 
 /-- 在坐标处截断原命题。之后的参数、前提和结论一起成为消去子的 motive。 -/
-def prepare (ty : Expr) : MetaM (Option Plan) := do
+def prepare (ty : Expr) (lastChoice := false) : MetaM (Option Plan) := do
   let pivots := candidates ty
-  let some first := pivots[0]? | return none
+  let some picked := pivots[if lastChoice then pivots.size-1 else 0]? | return none
   forallTelescope ty fun xs goal => do
-    let some x := xs[first.slot]? | throwError "binder missing"
-    let before := xs.extract 0 first.slot
-    let after ← mkForallFVars (xs.extract (first.slot+1) xs.size) goal
+    let some x := xs[picked.slot]? | throwError "binder missing"
+    let before := xs.extract 0 picked.slot
+    let after ← mkForallFVars (xs.extract (picked.slot+1) xs.size) goal
     let motive ← mkLambdaFVars #[x] after
     let dom := (← inferType x).consumeMData
-    let family ← getConstInfoInduct first.family
-    let elim := mkCasesOnName first.family
-    unless dom.getAppFn.isConstOf first.family && dom.getAppNumArgs == family.numParams &&
-        family.numIndices == 0 do throwError "unexpected elimination parameters {first.family}"
+    let family ← getConstInfoInduct picked.family
+    let elim := mkCasesOnName picked.family
+    unless dom.getAppFn.isConstOf picked.family && dom.getAppNumArgs == family.numParams &&
+        family.numIndices == 0 do throwError "unexpected elimination parameters {picked.family}"
     let lvls := dom.getAppFn.constLevels!
     -- Or 和 Exists 的消去目标限于 Prop，其余的 motive 层级取零。
     let levels := if (← getConstInfo elim).levelParams.length == lvls.length then lvls else .zero :: lvls

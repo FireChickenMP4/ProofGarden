@@ -67,9 +67,9 @@ def runArm (sc : Scope) (lib : Library) (t : ConstantVal) (plan : Plan) (spent :
     fields ++ proofFields proof fact.expanded used
 
 /-- 三组拆题策略共享同一段基线搜索。普通搜索的后续结果只供事后核对。 -/
-def intervention (sc : Scope) (base growing : Library) (t : ConstantVal) :
+def intervention (sc : Scope) (base growing : Library) (t : ConstantVal) (lastChoice := false) :
     CoreM (List (String × Json)) := do
-  let some plan ← MetaM.run' (prepare t.type) | return [("pivots", Json.arr #[])]
+  let some plan ← MetaM.run' (prepare t.type lastChoice) | return [("pivots", Json.arr #[])]
   plan.verify t
   let parent := retrieve base.index t.type
   let early ← withEnv base.env <| MetaM.run' (solve t.type sc.fixed parent #[] false 64 .default true)
@@ -93,8 +93,13 @@ def evaluate (sc : Scope) (base growing : Library) (t : ConstantVal) : CoreM Jso
   return Json.mkObj <| [("name", toJson t.name), ("keys", toJson (sortedKeys t.type)),
     ("base", a.row), ("growing", b.row)] ++ details
 
-def replay (layers : Array (Array Name)) (stage : Nat) : CoreM Unit :=
+def replay (layers : Array (Array Name)) (stage : Nat) (lastChoice := false) : CoreM Unit :=
   Reach.withHistory layers stage fun sc base growing t => do
-    Pilot.emit "cases" (← evaluate sc base growing t)
+    if lastChoice then
+      -- 以题面单独筛选有两个以上候选的题，保留其余题名核对全批覆盖范围。
+      let details ← if (candidates t.type).size > 1 then intervention sc base growing t true else pure []
+      Pilot.emit "cases" (Json.mkObj (("name", toJson t.name) :: details))
+    else
+      Pilot.emit "cases" (← evaluate sc base growing t)
 
 end Search.Cases
