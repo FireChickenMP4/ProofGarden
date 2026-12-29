@@ -8,7 +8,8 @@ particular way of finishing a branch.
 
 [中文导读](learning.zh-CN.md#对上了还差什么) |
 [Offline exercise](../docs/search.html#branch) |
-[Diagnostic plan](BRANCH.md) | [First-step study](REACH-RESULTS.md)
+[Diagnostic plan](BRANCH.md) | [First-step study](REACH-RESULTS.md) |
+[What the recorded proofs used](CITATION-RESULTS.md)
 
 ## Compare two choices at the same point
 
