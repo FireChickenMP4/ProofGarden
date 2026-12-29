@@ -162,20 +162,20 @@ private partial def visit (m : Menu) (meter : IO.Ref Stats) (budget : Nat) (root
 
 private def solveCore (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
     (budget : Nat) (mode : TransparencyMode) (tryLocals : Bool)
-    (observer : Option Observer) (fork : Option (Checkpoint → MetaM Unit)) : MetaM Result :=
+    (observer : Option Observer) (fork : Option (Checkpoint → MetaM Unit)) (maxWave : Nat) : MetaM Result :=
     withTransparency mode do
   forallTelescope type fun xs body => do
     let m ← menu xs fixed retrieved helpers last tryLocals
     let meter ← IO.mkRef ({} : Stats)
     let root ← mkFreshExprMVar body
-    for wave in [:4] do
+    for wave in [:maxWave+1] do
       let onVisit : Option OnVisit := fork.map fun f pending path slots before =>
         f ⟨xs, m, root, pending, path, wave, slots, before⟩
       if let some hit ← visit m meter budget root [root.mvarId!] wave #[] observer onVisit then
         let proof ← mkLambdaFVars xs hit.proof
         return ⟨some { hit with proof }, ← meter.get, wave⟩
       if (← meter.get).probes >= budget then return ⟨none, ← meter.get, wave⟩
-    return ⟨none, ← meter.get, 3⟩
+    return ⟨none, ← meter.get, maxWave⟩
 
 /-- Lean 4.12 的合一器也会尝试求解普通实例孔。超过嵌套上限才会阻止首次调用。 -/
 private def guarded {α} (run : MetaM α) : MetaM α := do
@@ -186,7 +186,11 @@ def solve (type : Expr) (fixed retrieved helpers : Array Name) (last : Bool)
     (budget := 1024) (mode := TransparencyMode.reducible) (tryLocals := false)
     (observer : Option Observer := none)
     (fork : Option (Checkpoint → MetaM Unit) := none) : MetaM Result :=
-  guarded <| solveCore type fixed retrieved helpers last budget mode tryLocals observer fork
+  guarded <| solveCore type fixed retrieved helpers last budget mode tryLocals observer fork 3
+
+/-- 最外层的分类已占一个步骤，子证明独立搜索至多再用两个步骤。 -/
+def solveCase (type : Expr) (fixed retrieved : Array Name) (budget : Nat) : MetaM Result :=
+  guarded <| solveCore type fixed retrieved #[] false budget .default true none none 2
 
 structure FirstStep where
   passesHead : Bool
