@@ -13,7 +13,7 @@ def replaceStored (lib : Library) (e : Expr) : Expr :=
     let alias ← lib.aliases.find? n
     return mkConst alias levels
 
-private def verify (env : Environment) (t : TheoremVal) (proof : Expr) : CoreM Unit := do
+def verify (env : Environment) (t : TheoremVal) (proof : Expr) : CoreM Unit := do
   if proof.hasFVar || proof.hasMVar || proof.hasLooseBVars then throwError "open proof {t.name}"
   let _ ← Pilot.checked env {
     name := `Search.RecordedCheck, levelParams := t.levelParams,

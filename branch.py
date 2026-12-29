@@ -40,8 +40,8 @@ def run(env, groups, stage, past, targets):
     return data
 
 
-def base_menu(retrieved, direct, steps):
-    """从固定规则和训练阶段保存的组合重建基线后缀，核对局部假设编号。"""
+def fixed_menu():
+    """从固定规则和训练阶段保存的组合重建基线后缀。"""
     fixed = ["Eq.symm", "congrArg", "congr", "congrFun", "Eq.trans", "of_eq_true", "eq_self",
              "And.intro", "Or.inl", "Or.inr", "Iff.intro", "propext", "False.elim"]
     pairs = pilot.selection()
@@ -49,7 +49,11 @@ def base_menu(retrieved, direct, steps):
         for name in (item["outer"], item["inner"]):
             if name not in fixed:
                 fixed.append(name)
-    suffix = retrieved + fixed
+    return fixed
+
+
+def base_menu(retrieved, direct, steps):
+    suffix = retrieved + fixed_menu()
     require(direct[-3:] == ["Eq.refl", "Iff.rfl", "True.intro"] and steps[-len(suffix):] == suffix,
             "基线固定菜单或检索顺序改变")
     local = direct[:-3]

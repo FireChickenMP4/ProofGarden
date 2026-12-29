@@ -74,11 +74,13 @@ def replay(full):
     run(sys.executable, "reach_report.py", "--check")
     run(sys.executable, "branch_report.py", "--check")
     run(sys.executable, "citations.py", "--check")
+    run(sys.executable, "repair.py", "--check")
     run(sys.executable, "search.py", "--smoke")
     run(sys.executable, "carry.py", "--smoke")
     run(sys.executable, "reach.py", "--smoke")
     run(sys.executable, "branch.py", "--smoke")
     run(sys.executable, "citations.py", "--smoke")
+    run(sys.executable, "repair.py", "--smoke")
     if shutil.which("node"):
         run("node", "tests/model.cjs")
         run("node", "tests/reader.cjs")
