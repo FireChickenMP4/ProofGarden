@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 
 import lab
+from scripts import layout
 import pilot
 from pilot import invoke, records, require
 
@@ -275,11 +276,11 @@ run_meta do
 
 
 def run_key(env, part, box, unfold, try_locals, layer=()):
-    files = [lab.ROOT / name for name in ("lab.py", "pilot.py", "search.py", "lean-toolchain",
+    files = [layout.legacy_path(name) for name in ("lab.py", "pilot.py", "search.py", "lean-toolchain",
                                          "Pilot/selection.json", "Search/split.json", "Search/layer.json")]
     for directory in (pilot.PILOT, HERE):
         files.extend(sorted(directory.glob("*.lean")))
-    sources = {str(p.relative_to(lab.ROOT)): lab.digest(p.read_text(encoding="utf-8")) for p in files}
+    sources = layout.fingerprint(files, legacy=False)
     deps = dependency_digest(env, part, layer)
     return lab.digest(lab.dump([invoke(env, "--version"), sources, deps, part, box, unfold, try_locals]))
 

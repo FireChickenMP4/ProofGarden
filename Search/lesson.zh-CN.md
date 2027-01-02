@@ -1,6 +1,6 @@
 # 旧证明省了五次引用，重新找证明靠的是哪条引理？
 
-[打开离线实验](../docs/search.html) | [读英文结果和复验方法](README.md) | [回到第一轮折叠](../Pilot/lesson.zh-CN.md)
+[打开离线实验](../archive/exhibits/docs/search.html) | [读英文结果和复验方法](README.md) | [回到第一轮折叠](../Pilot/lesson.zh-CN.md)
 
 想象你做完了一本习题集，发现自己总把相邻的两步写在一起。你把它们整理成八条引理，带进下一场考试。这里有三个可以分别验证的问题。
 
@@ -26,7 +26,7 @@
 
 所有组都能使用相同的基础规则，包括构成八条引理的零件。每次在一个待证目标上试一条候选规则，就花掉一次机会。试错、回退后重试都记账。搜索器最多可以用三次非直接规则。一次尝试花多少秒并不固定。
 
-先打开[实验页](../docs/search.html)，依次试前三个按钮。
+先打开[实验页](../archive/exhibits/docs/search.html)，依次试前三个按钮。
 
 - **为什么少解 10 道？** 在六个 Mathlib 模块的 1,745 道题上，基线在 256 次以内解出 61 道。把八条组合放在普通推理规则前面，新方案解出 51 道，没有新增。看 `List.get_length_sub_one` 这一行。原来第 38 次就成功，现在要第 708 次。把上限调到 1,024，十道题全部回来。
 - **第 648 次的转折。** 这里换到了 256 道开发题，并允许 Lean 在匹配时展开更多定义。把预算从 648 降到 647，再调回去。第 648 次，搜索器解出了左移题，但还丢着一道数组题，两边各解出 44 道。到第 665 次找回数组题，才真正多解一道。把引理排在其他规则后面，左移题要到第 952 次才解出。
@@ -89,11 +89,11 @@ congrArg (BitVec.ofNat w) (Nat.zero_shiftLeft n)
 在仓库根目录，前两条命令只用 Python 标准库。后两条另需官方 Linux x86_64 Lean 4.12.0。
 
 ```fish
-python3 search_report.py
-python3 search_report.py --order
-python3 search_report.py --name BitVec.zero_shiftLeft
-python3 search.py --unfold --explain BitVec.zero_shiftLeft --budget 648
-python3 search.py --witness
+python3 tools/research.py run search_report
+python3 tools/research.py run search_report --order
+python3 tools/research.py run search_report --name BitVec.zero_shiftLeft
+python3 tools/research.py run search --unfold --explain BitVec.zero_shiftLeft --budget 648
+python3 tools/research.py run search --witness
 ```
 
 记录里的引理下标从 0 起算，`helpers: [7]` 就是正文的第八条。完整实验仍在导入了原声明的环境里运行。搜索器只拿到题面与限定的候选，检查器还会展开组合，排查直接和间接借用原答案的情况。这里复原的是已有定理的证明。

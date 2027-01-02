@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const make = require("../reader/model.js");
+const make = require("../archive/exhibits/reader/model.js");
 const fs = require("node:fs");
 const data = require("../evidence/results.json");
 data.sources = Object.fromEntries(["Core", "Facts", "Repeat", "Chain", "Story"].map(name =>

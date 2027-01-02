@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
-const {compareRepairs} = require("../docs/repair.js");
+const {compareRepairs} = require("../archive/exhibits/docs/repair.js");
 const read = file => fs.readFileSync(path.join(__dirname, "..", file));
 const rows = JSON.parse(zlib.gunzipSync(read("evidence/search/repair.json.gz")));
 
@@ -19,7 +19,7 @@ if (process.argv[2] === "--data") {
   process.stdout.write(source);
   process.exit(0);
 }
-assert.equal(read("docs/repair-data.js").toString(), source);
+assert.equal(read("archive/exhibits/docs/repair-data.js").toString(), source);
 assert.equal(rows.length, 44);
 assert.equal(new Set(rows.map(r => r.name)).size, 33);
 assert.equal(rows.reduce((n, r) => n + r.local.sites.length, 0), 48);

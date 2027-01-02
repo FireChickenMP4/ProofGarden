@@ -1,6 +1,6 @@
 # 固定排好 28 条引理，够用吗？
 
-[原来的 256 题](../Arena/README.md)在 40 格内全部通过，条件是先筛操作结构、长模板在前。换成同样大小的另一棵树，这个结论就可能失效。打开[离线实验台](../index.html#arena)，找到“追加复测”，把这一组的上限从 40 调到 41，再调到 42。
+[原来的 256 题](../Arena/README.md)在 40 格内全部通过，条件是先筛操作结构、长模板在前。换成同样大小的另一棵树，这个结论就可能失效。打开[离线实验台](../archive/exhibits/index.html#arena)，找到“追加复测”，把这一组的上限从 40 调到 41，再调到 42。
 
 这里有两个不同的问题。一个问特定排序会错过哪些题，另一个问把目录重新排一次、以后一直用这个顺序，能不能一劳永逸。第一个问题可以逐个算。第二个问题有一份不依赖枚举全部排列的 Lean 证明。
 
@@ -57,10 +57,10 @@ A = (a b)     B = (c d)     C = (e f)     D = (g (h i))
 
 ```fish
 lean Boundary/Bounds.lean
-python3 boundary_report.py
-python3 boundary.py
+python3 tools/research.py run boundary_report
+python3 tools/research.py run boundary
 ```
 
-- [操作树上的选择器](Policy.lean)从 Lean 目标中读取 `times` 和 `follow`，不展开领域动作。[搜索脚本](../boundary.py)在原检索与结构筛选之后重排候选，逐个核对实际使用的引理。
+- [操作树上的选择器](Policy.lean)从 Lean 目标中读取 `times` 和 `follow`，不展开领域动作。[搜索脚本](../scripts/experiments/boundary.py)在原检索与结构筛选之后重排候选，逐个核对实际使用的引理。
 - [Lean 枚举器](Tally.lean)和 Python 分别构造形状。每行形状、两种调用数都要一致。[原始证据](evidence/results.json)中 `model.levels` 的直方图每项按固定、自底向上、最少、频数排列。`model.hard` 记录追加形状及从零开始的序号。
 - `runs` 保存完整成功轨迹的成本、摘要与访问数。`example` 保存第一道新增水量题的两套完整步骤。固定组以 42 格完成后存档，比较 40 格上限时逐题截断。两次运行的共同前缀已经实测核对。旧 256 题的固定组逐题摘要还要与上一轮一致。

@@ -7,7 +7,7 @@ finished none under the same intervention. This result tests one
 particular way of finishing a branch.
 
 [中文导读](learning.zh-CN.md#对上了还差什么) |
-[Offline exercise](../docs/search.html#branch) |
+[Offline exercise](../archive/exhibits/docs/search.html#branch) |
 [Diagnostic plan](BRANCH.md) | [First-step study](REACH-RESULTS.md) |
 [What the recorded proofs used](CITATION-RESULTS.md)
 
@@ -100,7 +100,7 @@ this base search were sampled. The [synthetic control](BranchChecks.lean)
 needs a stored step to set a shared intermediate value before a local
 hypothesis can close its sibling. It succeeds on its second probe, fails
 with one probe and rejects a wrong intermediate, missing data and an
-extra premise. The [interactive exercise](../docs/search.html#branch)
+extra premise. The [interactive exercise](../archive/exhibits/docs/search.html#branch)
 replays those cases separately from the Mathlib observations.
 
 ## Inspect and reproduce
@@ -116,11 +116,11 @@ The JSON summary includes the paired path and statement tables, separate
 post hoc comparisons in `reflexivity`, and counts by source.
 
 ```fish
-python3 branch_report.py
-python3 branch_report.py --check
-python3 branch_report.py --json
-python3 branch_report.py --name List.nthLe_tail
-python3 branch.py --smoke
+python3 tools/research.py run branch_report
+python3 tools/research.py run branch_report --check
+python3 tools/research.py run branch_report --json
+python3 tools/research.py run branch_report --name List.nthLe_tail
+python3 tools/research.py run branch --smoke
 node tests/branch.cjs
 ```
 
@@ -132,10 +132,10 @@ that selects 10, 6 and 6 statements. For all rejections as well, run
 the loop and compare the reported `sha256` values with the three pins.
 
 ```fish
-python3 branch_report.py --recheck $mathlib
+python3 tools/research.py run branch_report --recheck $mathlib
 set out (mktemp -d "$HOME/proofgarden-branch.XXXXXX")
 for i in 2 3 4
-    python3 branch.py --run --round $i --mathlib $mathlib > "$out/branch-$i.json"
+    python3 tools/research.py run branch --run --round $i --mathlib $mathlib > "$out/branch-$i.json"
 end
 ```
 

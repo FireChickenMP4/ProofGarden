@@ -6,11 +6,11 @@ answer**. Counting distinct training theorems reached more new proofs.
 Counting repeated occurrences saved more theorem references, with large
 contributions from a few proofs. Both are heuristics.
 
-[中文实验课](lesson.zh-CN.md) | [Protocol](PROTOCOL.md) | [Frozen helpers](selection.json) | [Runner](../pilot.py)
+[中文实验课](lesson.zh-CN.md) | [Protocol](PROTOCOL.md) | [Frozen helpers](selection.json) | [Runner](../scripts/search/pilot.py)
 
 ## A fold you can inspect
 
-Run `python3 pilot.py --example` from the repository root. The first learned
+Run `python3 tools/research.py run pilot --example` from the repository root. The first learned
 helper has this type and proof, with readable binder names.
 
 ```lean
@@ -151,11 +151,11 @@ checkout. The default experiment uses only the bundled Init and Std libraries.
 Run from the ProofGarden root.
 
 ```fish
-python3 pilot.py --example
-python3 pilot.py --smoke
-python3 pilot.py --train
-python3 pilot.py
-python3 pilot.py --rename
+python3 tools/research.py run pilot --example
+python3 tools/research.py run pilot --smoke
+python3 tools/research.py run pilot --train
+python3 tools/research.py run pilot
+python3 tools/research.py run pilot --rename
 ```
 
 For the separate external probe, use [Mathlib v4.12.0](https://github.com/leanprover-community/mathlib4/tree/809c3fb3b5c8f5d7dace56e200b426187516535a)
@@ -170,8 +170,8 @@ lake exe cache get Mathlib/Logic/Basic.lean Mathlib/Order/Basic.lean Mathlib/Dat
 Back in ProofGarden, substitute your checkout path.
 
 ```fish
-python3 pilot.py --mathlib /path/to/mathlib4
-python3 pilot.py --mathlib /path/to/mathlib4 --rename
+python3 tools/research.py run pilot --mathlib /path/to/mathlib4
+python3 tools/research.py run pilot --mathlib /path/to/mathlib4 --rename
 ```
 
 Add `--json` to any full run to get the summary, input counts, candidate

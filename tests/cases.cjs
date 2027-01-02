@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
-const {readCase} = require("../docs/cases.js");
+const {readCase} = require("../archive/exhibits/docs/cases.js");
 const names = ["Part.to_ofOption", "levenshtein_nil_cons", "suffixLevenshtein_nil'",
                "List.destutter_is_chain'", "List.nthLe_tail"];
 const arms = ["parent", "local", "reuse"];
@@ -59,7 +59,7 @@ const source = "const caseData = [\n" + data.map(r => "  " + JSON.stringify(r)).
 if (process.argv[2] === "--data") {
   process.stdout.write(source);
 } else {
-  assert.equal(read("docs/cases-data.js").toString(), source);
+  assert.equal(read("archive/exhibits/docs/cases-data.js").toString(), source);
   assert.deepEqual(overlap.evaluation, {both:7,ordinary:3,missing:0,neither:144,pairs:39424,outside:0});
   assert.deepEqual(overlap.development, {both:58,ordinary:20,missing:0,neither:555,pairs:82678,outside:1});
   for (const [i,row] of data.entries()) {

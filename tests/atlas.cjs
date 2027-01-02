@@ -3,9 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
-const {rank, rational, decimal, boundary, longRun} = require("../docs/atlas.js");
+const {rank, rational, decimal, boundary, longRun} = require("../archive/exhibits/docs/atlas.js");
 
-const code = fs.readFileSync(path.join(__dirname, "../docs/atlas-data.js"), "utf8");
+const code = fs.readFileSync(path.join(__dirname, "../archive/exhibits/docs/atlas-data.js"), "utf8");
 const data = JSON.parse(JSON.stringify(vm.runInNewContext(code + "\natlasData")));
 assert.equal(data.limit, 64);
 assert.equal(Object.keys(data.machines).length, 28);

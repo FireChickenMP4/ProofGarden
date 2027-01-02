@@ -6,7 +6,7 @@ eight support-ranked lemmas first cost **10 of 61** baseline solutions on
 six Mathlib modules at the primary budget. All ten returned at the largest
 budget. The effect depends on where search stops.
 
-[中文导读](lesson.zh-CN.md) | [Offline explorer](../docs/search.html) |
+[中文导读](lesson.zh-CN.md) | [Offline explorer](../archive/exhibits/docs/search.html) |
 [Protocol](PROTOCOL.md) | [Search order](METHOD.md) |
 [Unfolding follow-up](FOLLOWUP.md) | [Prefix control](ORDER.md)
 
@@ -71,7 +71,7 @@ non-direct step in the base arm at 1,024.
 These are paired results. On Lean, equal counts in a row at the same
 budget always correspond to identical sets. On Mathlib, every departure
 from base is a pure loss except the two S comparisons detailed below.
-See `python3 search_report.py --json` for the exact names.
+See `python3 tools/research.py run search_report --json` for the exact names.
 
 * **Lean confirmation.** In the original setting, S found a proof of
   `Fin.val_congr` on probe 13 and base on probe 17. The advantage lasts
@@ -146,7 +146,7 @@ statement on probe 1 with H. The original six runs retain the filter.
 To repeat the control, turn on the new switch in [Engine.lean](Engine.lean).
 
 ```fish
-python3 search.py --unfold --try-locals --mathlib /path/to/mathlib4 --explain Set.mem_singleton_of_eq --budget 1
+python3 tools/research.py run search --unfold --try-locals --mathlib /path/to/mathlib4 --explain Set.mem_singleton_of_eq --budget 1
 ```
 
 ## Can the two searches share a budget?
@@ -190,10 +190,10 @@ Use Python 3.10+ from the repository root. The first commands need no Lean.
 The viewer opens locally with its adjacent JavaScript and CSS files.
 
 ```fish
-python3 search_report.py
-python3 search_report.py --order
-python3 search_report.py --name Fin.val_congr
-python3 search_report.py --check
+python3 tools/research.py run search_report
+python3 tools/research.py run search_report --order
+python3 tools/research.py run search_report --name Fin.val_congr
+python3 tools/research.py run search_report --check
 node tests/search.cjs
 ```
 
@@ -212,11 +212,11 @@ With official Linux x86_64 Lean 4.12.0 on the path, inspect the split,
 run the fixtures, or reconstruct selected proofs.
 
 ```fish
-python3 search.py --split
-python3 search.py --smoke
-python3 search.py --unfold --explain BitVec.zero_shiftLeft --budget 648
-python3 search.py --witness
-python3 search_report.py --recheck
+python3 tools/research.py run search --split
+python3 tools/research.py run search --smoke
+python3 tools/research.py run search --unfold --explain BitVec.zero_shiftLeft --budget 648
+python3 tools/research.py run search --witness
+python3 tools/research.py run search_report --recheck
 ```
 
 `--recheck` reruns **all five arms** on each statement solved by any arm
@@ -233,12 +233,12 @@ Add `--json` for the raw rows and digest. A crash or timeout invalidates a
 run. A partial output is never scored.
 
 ```fish
-python3 search.py --run pilot
-python3 search.py --run confirm
-python3 search.py --run mathlib --mathlib /path/to/mathlib4
-python3 search.py --unfold --run pilot
-python3 search.py --unfold --run confirm
-python3 search.py --unfold --run mathlib --mathlib /path/to/mathlib4
+python3 tools/research.py run search --run pilot
+python3 tools/research.py run search --run confirm
+python3 tools/research.py run search --run mathlib --mathlib /path/to/mathlib4
+python3 tools/research.py run search --unfold --run pilot
+python3 tools/research.py run search --unfold --run confirm
+python3 tools/research.py run search --unfold --run mathlib --mathlib /path/to/mathlib4
 ```
 
 The original runs used the fixed engine before the command-line

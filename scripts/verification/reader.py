@@ -11,12 +11,13 @@ import census
 import controls
 import forge
 import lab
+from scripts import layout
 import measure
 import planned
 import transfer
 
-ROOT = Path(__file__).resolve().parent
-READER = ROOT / "reader"
+ROOT = layout.ROOT
+READER = layout.EXHIBITS / "reader"
 
 
 def forge_data(lean):
@@ -117,11 +118,11 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true", help="只检查当前页面与数据是否一致")
     args = parser.parse_args()
     page = render()
-    path = ROOT / "index.html"
+    path = layout.EXHIBITS / "index.html"
     if args.check:
         if path.read_text(encoding="utf-8") != page:
-            raise ValueError("页面与数据不一致，请执行 python3 reader.py")
+            raise ValueError("页面与数据不一致，请执行 python3 tools/research.py run reader")
         print("[完成] 离线页与证据一致")
     else:
         lab.atomic(path, page)
-        print("[完成] 已生成 index.html")
+        print("[完成] 已生成 archive/exhibits/index.html")

@@ -3,13 +3,13 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
-const {selectSet, compareAt, intervals, xCoord, atX, picture} = require("../docs/search.js");
+const {selectSet, compareAt, intervals, xCoord, atX, picture} = require("../archive/exhibits/docs/search.js");
 
-const page = fs.readFileSync(path.join(__dirname, "../docs/search-data.js"), "utf8");
+const page = fs.readFileSync(path.join(__dirname, "../archive/exhibits/docs/search-data.js"), "utf8");
 const data = JSON.parse(page.split("const searchData = ")[1].trim().slice(0,-1));
 assert.deepEqual(data.arms, ["base","support","frequency","supportLast","frequencyLast","prefix"]);
 assert.equal(Object.keys(data.sets).length,6);
-const extra = fs.readFileSync(path.join(__dirname, "../docs/premises-data.js"), "utf8");
+const extra = fs.readFileSync(path.join(__dirname, "../archive/exhibits/docs/premises-data.js"), "utf8");
 Object.assign(data.sets, JSON.parse(extra.split("const premiseSets = ")[1].trim().slice(0,-1)));
 assert.equal(Object.keys(data.sets).length,20);
 const layer = JSON.parse(fs.readFileSync(path.join(__dirname, "../Search/layer.json"), "utf8"));

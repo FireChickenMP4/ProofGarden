@@ -1,0 +1,45 @@
+{
+  "base": "3f87ac97743387c6e0350132a3e707be8ef76aff",
+  "aliases": {
+    "arena.py": {
+      "historical_sha256": "526d90eec2a327ed4da842bf45f764571ac05b4704e32899abecd5276dcf9d87",
+      "relocated_sha256": "6d9d4aa47b8b85d254bcc68e4d6f5fe157938b3f4b04c5118a73724d0dc9c371"
+    },
+    "arena_filter.py": {
+      "historical_sha256": "ab708022d7f500016d3cffb45c7bf07b94408f5d1512c277f2c157d75290e9fd",
+      "relocated_sha256": "fa3e149ff4e317de11bf168ffcd2afddab563f4b353f230f9a8368713d84769c"
+    },
+    "arena_time.py": {
+      "historical_sha256": "76d46fe229c381de0d15f6ba6869391952e85013d4e421651fab30195fa8155e",
+      "relocated_sha256": "d16043aabcb4caa02029b3ad8501a91880424bd2f10f6a382f66de8b85cacf33"
+    },
+    "boundary.py": {
+      "historical_sha256": "fc1080f7dc7e61d6fac3b9d82fc3f87cfc4d2d2c426ff6c3a084ac3fd40e826e",
+      "relocated_sha256": "78155466b59ee2467b2840bd4908688e8e89464256947a19dfcfaac785ce8597"
+    },
+    "census.py": {
+      "historical_sha256": "32ef0e06d2c1e301cb644802c5f89c65ce3d3d57421a9ed6d968405f0d651c85",
+      "relocated_sha256": "d1f6375d1a4b06f8a299f468dfe4d2177962f0e201d805d7ed7f629792b8c9cc"
+    },
+    "controls.py": {
+      "historical_sha256": "8b156c57f675a38c20070f728dd04fa7d4895fee375d31a3f516c7b80cd5ce6b",
+      "relocated_sha256": "b511c91655b4eddb6c44d7d324ad877246d20b67129165371b6368ee1bfebad1"
+    },
+    "forge.py": {
+      "historical_sha256": "2c2170161c5986284362332a442d49741c9c85d5e5ed402083c52d74654da7c2",
+      "relocated_sha256": "91b534c586d6a4655615ba9cfd42e6e22d1911f50cc75bb9be43a27a6a2ccf4b"
+    },
+    "lab.py": {
+      "historical_sha256": "5dd9b2ff139baeab17a48df9711f137f6e8f1cb7340e2ffdb60e70f908372597",
+      "relocated_sha256": "2df53a8cc7b0af216f91a95fc8b01d8b6ad6b0f59c72ba6ced2d1246f5825503"
+    },
+    "planned.py": {
+      "historical_sha256": "3e921edad8699cd14d60fa34464a561e3b865d6ee40f8625d8d7edffcb921247",
+      "relocated_sha256": "b11554fc913543ab81a04d5dca431a15d91fe5e2c0bef076b328d96266ad231c"
+    },
+    "transfer.py": {
+      "historical_sha256": "b69a38735c4e346eec86fccbca2483a8990f5c2f32e951609ea59588f8e5dfd3",
+      "relocated_sha256": "293836303e375d2c4dce2ec2af976a3542f181bc22aa5352be0db87ae1ed4656"
+    }
+  }
+}

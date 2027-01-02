@@ -3,7 +3,7 @@
 打开终端，在 ProofGarden 根目录运行下面这行。只需要 Lean 4.12.0 和 Python 3.10 以上版本。
 
 ```fish
-python3 pilot.py --example
+python3 tools/research.py run pilot --example
 ```
 
 我们读的是 Lean 发行版中已经写好的证明。命令会找到一个可复用的步骤，把证明重新组装，再请 Lean 检查。
@@ -55,7 +55,7 @@ theorem finish (P Q : Prop) (h : P = Q) (k : Q = True) : P :=
 假设只留八个位置。一种做法是优先挑很多不同定理都用过的组合，另一种是优先挑总共出现次数最多的组合。你更希望帮到很多道题，还是让整套证明合计更短？
 
 ```fish
-python3 pilot.py
+python3 tools/research.py run pilot
 ```
 
 读输出时，`targets` 是总题数，`pairs` 是至少有一个合格组合的题数，`support` 和 `frequency` 是两种方法各自成功折叠的题数。没法处理的题也算在总题数里。

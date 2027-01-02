@@ -1,7 +1,7 @@
 import Capacity.Examples
 import Capacity.Four
 
-/- 先在仓库根目录运行 python3 profiles.py，之后可反复改动下方例子，
+/- 先在仓库根目录运行 python3 tools/research.py run profiles，之后可反复改动下方例子，
    用 lake env lean Play/Profiles.lean 查看结果。x 表示一次原子事实的调用。 -/
 namespace Garden.Play
 open Garden.Boundary Garden.Boundary.Tree Garden.Minimum Garden.Eight Garden.Capacity

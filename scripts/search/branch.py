@@ -6,6 +6,7 @@ import tempfile
 
 import carry
 import lab
+from scripts import layout
 import pilot
 from pilot import require
 import reach
@@ -162,7 +163,7 @@ def main():
         search.compile_modules(build, MODULES)
         env = search.environment(build, args.mathlib)
         if args.smoke:
-            require((lab.ROOT / "docs/branch-demo.js").read_text(encoding="utf-8") == demo(env),
+            require((layout.EXHIBITS / "docs/branch-demo.js").read_text(encoding="utf-8") == demo(env),
                     "页面例子与 Lean 分叉记录不同")
             print("[完成] 同一节点的两份菜单、完整兄弟目标、共享变量、预算与状态恢复")
             return

@@ -15,13 +15,13 @@
 <main>
 <header>
   <a href="../index.html" class="brand"><svg viewBox="0 0 32 34" width="28" height="30" aria-hidden="true"><path d="M6 17 16 5 26 17M16 29l10-12" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="16" cy="5" r="4"/><circle cx="6" cy="17" r="4"/><circle cx="26" cy="17" r="4"/></g><circle cx="16" cy="29" r="4" fill="#ae5129"/></svg>ProofGarden</a>
-  <nav><a href="#branch">选一条旧证明</a><a href="atlas.html">操作树选库图</a><a href="../Search/README.md">实验记录</a></nav>
+  <nav><a href="#branch">选一条旧证明</a><a href="atlas.html">操作树选库图</a><a href="../../../Search/README.md">实验记录</a></nav>
 </header>
 <section class="intro">
   <h1>多给八条引理，<wbr>能多解几道题？</h1>
   <p>把常见的两步证明合成一步，能让搜索器更快找到答案吗？两组拿到相同的题面和基础规则。给其中一组加上组合引理，再逐题比较。</p>
 </section>
-<noscript>本页需要 JavaScript。可直接阅读<a href="../Search/lesson.zh-CN.md">实验导读</a>。</noscript>
+<noscript>本页需要 JavaScript。可直接阅读<a href="../../../Search/lesson.zh-CN.md">实验导读</a>。</noscript>
 <section class="lab" aria-label="调整实验">
   <aside>
     <label for="corpus">题单</label>
@@ -132,7 +132,7 @@
       </figcaption>
     </figure>
   </div>
-  <p class="note">这里重放的是一道人造题。第一步之后只能直接使用现成的条件或基础规则。页面读取 Lean 的检查记录，切换选项无需联网。<a href="../Search/BranchChecks.lean">查看练习源码</a> | <a href="repair.html">试试给真实证明补一步</a></p>
+  <p class="note">这里重放的是一道人造题。第一步之后只能直接使用现成的条件或基础规则。页面读取 Lean 的检查记录，切换选项无需联网。<a href="../../../Search/BranchChecks.lean">查看练习源码</a> | <a href="repair.html">试试给真实证明补一步</a></p>
 </section>
 <section class="lesson">
   <div>
@@ -140,13 +140,13 @@
     <p>零向左移任意多位，结果还是零。在试验集的追加实验里，搜索器借助第八条组合引理，把自然数上的已知结果搬到了固定位数的向量上。</p>
     <p>单独给这一条，前置时只需 44 次。八条一起给，要 648 次。只给前七条，16,384 次仍未成功。这项删减实验在看到结果后才做，只说明这一题。</p>
     <p>换到 2,483 道确认题，五组在追加实验的主预算下都解出相同的 414 道。这个例子没有带来可重复的整体提升。</p>
-    <a href="../Search/lesson.zh-CN.md">读懂这道题和它的对照</a>
+    <a href="../../../Search/lesson.zh-CN.md">读懂这道题和它的对照</a>
     <h3>多解一道，也可能暴露了搜索器的弱点</h3>
     <p>换成 Mathlib，在追加设置下把预算调到 1,024，覆盖组前置时多解一道。题目问，如果 x 等于 y，那么 x 属于只含 y 的集合吗？展开定义后，给出的等式本身就是答案。基线在尝试前把它筛掉了。</p>
-    <a href="../Search/Singleton.lean">看这份只有一个假设的证明</a>
+    <a href="../../../Search/Singleton.lean">看这份只有一个假设的证明</a>
     <h3>总数相同，解出的题也相同吗？</h3>
     <p>把假设逐个试一遍，两组在 1,024 次内各解出 297 道，其中 296 道相同。把仅一边成功的两道题单独延长到 2,048 次，另一边分别在第 1,026 次和第 1,401 次赶上。逐题展开后，两组写出的证明完全相同。</p>
-    <a href="../Search/learning.zh-CN.md">看新题对照和跨批复用实验</a>
+    <a href="../../../Search/learning.zh-CN.md">看新题对照和跨批复用实验</a>
   </div>
   <div>
     <h3>位向量左移的单题复验</h3>
@@ -159,10 +159,10 @@
         <tr><td>仅前七条</td><td>未解</td><td>未解</td></tr>
       </tbody>
     </table>
-    <p class="note">基线在第 1,536 次试完了三步限制内的候选路径，未找到证明。<a href="../Search/BitVec.lean">查看独立 Lean 证明</a></p>
+    <p class="note">基线在第 1,536 次试完了三步限制内的候选路径，未找到证明。<a href="../../../Search/BitVec.lean">查看独立 Lean 证明</a></p>
   </div>
 </section>
-<footer><span>每份成功证明都经过 Lean 内核检查。所有数据可离线查看。</span><a href="../Search/PROTOCOL.md">原实验方案</a></footer>
+<footer><span>每份成功证明都经过 Lean 内核检查。所有数据可离线查看。</span><a href="../../../Search/PROTOCOL.md">原实验方案</a></footer>
 </main>
 </body>
 </html>

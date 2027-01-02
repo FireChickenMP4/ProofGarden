@@ -6,7 +6,7 @@ They solved the same statements. None of the new lemmas appeared in a
 completed proof. The [primary test](LOCAL.md) therefore failed both
 its net gain and its actual use criteria.
 
-[中文导读](learning.zh-CN.md) | [Offline comparison](../docs/search.html) |
+[中文导读](learning.zh-CN.md) | [Offline comparison](../archive/exhibits/docs/search.html) |
 [Earlier search](README.md) | [Passing proofs forward](CARRY.md)
 
 ## What we changed
@@ -113,9 +113,9 @@ the original [six runs](replay.json) and [ten additional runs](premises.json).
 The viewer's 64-probe restart is a simulation from the recorded traces.
 
 ```fish
-python3 premises.py --check
-python3 premises.py
-python3 premises.py --json
+python3 tools/research.py run premises --check
+python3 tools/research.py run premises
+python3 tools/research.py run premises --json
 node tests/search.cjs
 ```
 
@@ -127,19 +127,19 @@ Replace the checkout path. The module list comes from the frozen data.
 
 ```fish
 set mathlib /path/to/mathlib4
-set modules (python3 -c 'import carry, pilot; print(*pilot.EXTERNAL, *(n for g in [carry.read("layer.json"), *carry.read("rounds.json")] for n in g["modules"]), sep="\n")')
+set modules (python3 -c 'from scripts.layout import activate; activate(); import carry, pilot; print(*pilot.EXTERNAL, *(n for g in [carry.read("layer.json"), *carry.read("rounds.json")] for n in g["modules"]), sep="\n")')
 pushd $mathlib
 lake build $modules
 popd
-python3 premises.py --recheck
-python3 premises.py --recheck --mathlib $mathlib
-python3 premises.py --recheck --layer $mathlib
+python3 tools/research.py run premises --recheck
+python3 tools/research.py run premises --recheck --mathlib $mathlib
+python3 tools/research.py run premises --recheck --layer $mathlib
 ```
 
 The three rechecks rerun all five arms on each statement with at least
 one success in that run. The Mathlib command also checks the two extended
 runs. These are 1,174 statement and setting pairs, counting repeated
-measurements separately. Run `python3 premises.py --recheck --primary $mathlib`
+measurements separately. Run `python3 tools/research.py run premises --recheck --primary $mathlib`
 for the separate full 256-probe replay. To include the all-failure
 cases at 1,024 too, run each
 new search below and compare the printed row digest. The six older
@@ -151,11 +151,11 @@ for mode in reducible default
     if test $mode = default
         set opts --unfold
     end
-    python3 search.py --try-locals $opts --run pilot
-    python3 search.py --try-locals $opts --run confirm
-    python3 search.py --try-locals $opts --run mathlib --mathlib $mathlib
-    python3 search.py $opts --run layer --layer $mathlib
-    python3 search.py --try-locals $opts --run layer --layer $mathlib
+    python3 tools/research.py run search --try-locals $opts --run pilot
+    python3 tools/research.py run search --try-locals $opts --run confirm
+    python3 tools/research.py run search --try-locals $opts --run mathlib --mathlib $mathlib
+    python3 tools/research.py run search $opts --run layer --layer $mathlib
+    python3 tools/research.py run search --try-locals $opts --run layer --layer $mathlib
 end
 ```
 

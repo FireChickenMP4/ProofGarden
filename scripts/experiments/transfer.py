@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 
 import lab
+from scripts import layout
 
 ROOT = lab.ROOT
 STUDY = ROOT / "Transfer"
@@ -18,10 +19,10 @@ BUDGET = 64
 
 
 def inputs():
-    sources = [Path(__file__), STUDY/"Model.lean", ROOT/"lab.py", ROOT/"lean-toolchain",
+    sources = [Path(__file__), STUDY/"Model.lean", layout.script_path("lab.py"), ROOT/"lean-toolchain",
                ROOT/"lakefile.toml", ROOT/"lake-manifest.json"]
     sources += [ROOT/f"Reuse/{n}.lean" for n in ("Core","Chain","Repeat","Search")]
-    return {str(p.relative_to(ROOT)): lab.digest(p.read_text(encoding="utf-8")) for p in sources}
+    return layout.fingerprint(sources)
 
 
 def pipelines(first, second, rules):

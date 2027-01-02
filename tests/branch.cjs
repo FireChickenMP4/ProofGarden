@@ -2,11 +2,11 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {explainBranch} = require("../docs/branch.js");
+const {explainBranch} = require("../archive/exhibits/docs/branch.js");
 
-const source = fs.readFileSync(path.join(__dirname, "../docs/branch-demo.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../archive/exhibits/docs/branch-demo.js"), "utf8");
 const records = JSON.parse(source.split("const branchExample = ")[1].trim().slice(0,-1));
-const page = fs.readFileSync(path.join(__dirname, "../docs/search.html"), "utf8");
+const page = fs.readFileSync(path.join(__dirname, "../archive/exhibits/docs/search.html"), "utf8");
 const inputs = Array.from(page.matchAll(/name="edge" value="(\d+)"/g), m => Number(m[1]));
 assert.deepEqual(inputs, [0,1,2,3]);
 assert.deepEqual(records.map(r => r.index), inputs);

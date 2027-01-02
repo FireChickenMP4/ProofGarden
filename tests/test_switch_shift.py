@@ -7,6 +7,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.layout import activate
+activate()
 import horizon
 import switch_shift as shift
 
@@ -28,7 +30,7 @@ class Correction(unittest.TestCase):
                 self.assertLess(e, F(1, 10**6))
 
     def test_all_three_switches(self):
-        line = (ROOT/"docs/atlas-data.js").read_text(encoding="utf-8").splitlines()[1]
+        line = (ROOT/"archive/exhibits/docs/atlas-data.js").read_text(encoding="utf-8").splitlines()[1]
         data = json.loads(line.removeprefix("const atlasData = ").removesuffix(";"))
         machines = {k: horizon.Automaton(**t) for k, t in data["machines"].items()}
         compare = shift.Comparison(machines)

@@ -48,13 +48,13 @@ aside .note { margin-bottom:0 }
 <main>
 <header>
   <a class="brand" href="../index.html"><svg viewBox="0 0 32 34" width="28" height="30" aria-hidden="true"><path d="M6 17 16 5 26 17M16 29l10-12" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="16" cy="5" r="4"/><circle cx="6" cy="17" r="4"/></g><circle cx="16" cy="29" r="4" fill="#ae5129"/></svg>ProofGarden</a>
-  <nav><a href="repair.html">看原解补空</a><a href="search.html">搜索实验</a><a href="../Search/CASES-RESULTS.md">完整报告</a></nav>
+  <nav><a href="repair.html">看原解补空</a><a href="search.html">搜索实验</a><a href="../../../Search/CASES-RESULTS.md">完整报告</a></nav>
 </header>
 <section class="intro">
   <h1>先分情况，<wbr>能多证几道题？</h1>
   <p>这次只给题目。每道题最多试 256 次，搜索器自己选一个变量分情况。1,197 道新题里，普通搜索证出 253 道，分情况后证出 <strong>256 道</strong>。新增的 3 道都能用原库完成。下面可以重放它们的每一步。</p>
 </section>
-<noscript>请启用 JavaScript 或<a href="../Search/CASES-RESULTS.md">阅读实验报告</a>。</noscript>
+<noscript>请启用 JavaScript 或<a href="../../../Search/CASES-RESULTS.md">阅读实验报告</a>。</noscript>
 <section class="lab" aria-label="重放整题和两条分支">
   <aside>
     <label for="problem">选择题目</label>
@@ -93,7 +93,7 @@ aside .note { margin-bottom:0 }
     <h2>换了规则，还是多给了次数？</h2>
     <p>把普通搜索的上限从 256 次放宽到 16,384 次。它在同样的三步限制下走完了所有可选路径，三题依然都没找到证明。分情况之后，两支都能直接用等式的自反性收尾。</p>
     <p>在空列表那道开发题上，先选“按小题重新查原库”，再切到“按小题查原库和旧笔记”。这样只改动了可查的资料。另一支还没解决，所以整题依然没得分。</p>
-    <a href="../Search/CaseExamples.lean">看三份独立的 Lean 证明</a>
+    <a href="../../../Search/CaseExamples.lean">看三份独立的 Lean 证明</a>
   </div>
   <div>
     <h3>三道新题的尝试次数</h3>
@@ -132,7 +132,7 @@ aside .note { margin-bottom:0 }
     <p id="diagnostic" class="note"></p>
   </div>
 </section>
-<footer><span>开发题和新题分开统计。每个分支都要证完，合并后还要通过 Lean 内核检查。</span><a href="../Search/CASES.md">实验方案</a></footer>
+<footer><span>开发题和新题分开统计。每个分支都要证完，合并后还要通过 Lean 内核检查。</span><a href="../../../Search/CASES.md">实验方案</a></footer>
 </main>
 </body>
 </html>

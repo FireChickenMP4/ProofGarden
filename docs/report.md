@@ -154,7 +154,7 @@ Stitch discovers abstractions that compress a program corpus [3]. REFACTOR learn
 
 ### Reproduction
 
-Use the official Linux x86_64 release of Lean 4.12.0 and Python 3.10 or newer. Run `python3 profiles.py` from the project root to check the theorems. Add `--full` for both shape comparisons. Run `python3 distribution_d4.py` for the seven libraries or `python3 check.py --full` to include historical experiments. Install Node.js 18 or newer for reader checks. Timing samples are verified from the archive.
+Use the official Linux x86_64 release of Lean 4.12.0 and Python 3.10 or newer. Run `python3 tools/research.py run profiles` from the project root to check the theorems. Add `--full` for both shape comparisons. Run `python3 tools/research.py run distribution_d4` for the seven libraries or `python3 tools/research.py run check --full` to include historical experiments. Install Node.js 18 or newer for reader checks. Timing samples are verified from the archive.
 
 ProofGarden uses deterministic workloads. AI assistants helped develop the code, proofs and exposition. This working report has not undergone peer review. Cite the [software](../CITATION.cff) and include the Git commit used.
 

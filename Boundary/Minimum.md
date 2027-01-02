@@ -36,8 +36,8 @@
 在项目根目录执行以下 fish 命令。生成文件可单独复制到只有 Lean 4.12.0 的环境。
 
 ```fish
-python3 compose.py 'loop(seq(loop(pour),loop(exchange)))' --library trio --certificate --output Three.lean
-python3 compose.py 'loop(seq(loop(pour),loop(exchange)))' --library all --certificate --output Full.lean
+python3 tools/research.py run compose 'loop(seq(loop(pour),loop(exchange)))' --library trio --certificate --output Three.lean
+python3 tools/research.py run compose 'loop(seq(loop(pour),loop(exchange)))' --library all --certificate --output Full.lean
 lean Three.lean
 lean Full.lean
 ```
@@ -46,6 +46,6 @@ lean Full.lean
 
 [Minimum.lean](Minimum.lean) 把选择模板和填洞分别写成 `Proof` 和 `Fill`。`least` 对任意给定目录证明最小值可达到且没有更低的调用数。`larger_library` 证明新增规则不会提高这个最小值。每次规划保存子树的最小代价和按需查询的模式表。
 
-- `python3 minimum.py` 对 0 到 8 个内部节点的 52,465 种形状，在五个目录逐一比较生成器与 Lean 的最小值，共 262,325 项。第三轮的 132 个库也按形状核对 1,431,936 个值，再和双领域实际证明项逐库核对总数。
-- `python3 planned.py` 分别重做两组搜索、证明项核对、普通 Lean 重放及依赖审计。搜索器返回的批次若未通过检查，可在 `.runs/planned/` 查看该批原始记录。
-- `python3 check.py --full` 包括上述两项。快速验收核对存档及代表性样本。
+- `python3 tools/research.py run minimum` 对 0 到 8 个内部节点的 52,465 种形状，在五个目录逐一比较生成器与 Lean 的最小值，共 262,325 项。第三轮的 132 个库也按形状核对 1,431,936 个值，再和双领域实际证明项逐库核对总数。
+- `python3 tools/research.py run planned` 分别重做两组搜索、证明项核对、普通 Lean 重放及依赖审计。搜索器返回的批次若未通过检查，可在 `.runs/planned/` 查看该批原始记录。
+- `python3 tools/research.py run check --full` 包括上述两项。快速验收核对存档及代表性样本。

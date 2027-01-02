@@ -8,6 +8,7 @@ import re
 import controls
 import forge
 import lab
+from scripts import layout
 import transfer
 
 SNAPSHOT = controls.FOLDER / "census.json"
@@ -17,8 +18,7 @@ PREFIX = "import Forge.Count\nimport Forge.Candidates\nimport Transfer.Model\n" 
 def inputs():
     own = [Path(__file__), controls.FOLDER / "CENSUS.md"]
     earlier = [controls.SNAPSHOT / s for s in ("plan.json", "Candidates.lean", "measured.json")]
-    return {**controls.fingerprint(), **{str(f.relative_to(lab.ROOT)): lab.digest(f.read_text(encoding="utf-8"))
-                                        for f in own + earlier}}
+    return {**controls.fingerprint(), **layout.fingerprint(own + earlier)}
 
 
 def generate(batch, rules):

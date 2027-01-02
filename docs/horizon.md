@@ -1,6 +1,6 @@
 # Which library wins as the workload changes?
 
-[Open the interactive chart](atlas.html) after downloading the repository.
+[Open the interactive chart](../archive/exhibits/docs/atlas.html) after downloading the repository.
 Choose a size and try the weights 0.01, 0.1, 0.5 and 2 at size seven.
 The lowest average cost moves from **F to A to B and back to F**.
 A measurement at just the first, third and fourth weights would miss A.
@@ -98,7 +98,7 @@ C_LN_R+N_LC_R+\delta N_LN_R.
 $$
 
 The first two terms can be summed over states before pairing. The last term
-uses the transition for each pair. This is the recurrence in [horizon.py](../horizon.py).
+uses the transition for each pair. This is the recurrence in [horizon.py](../scripts/analysis/horizon.py).
 
 As an independent count check, remove the $r$ loops. The remaining ordered
 binary skeleton has $b=n-r$ sequence nodes and $2b+1$ positions at which
@@ -118,7 +118,7 @@ Only complete nonnegative polynomials are unpacked.
 ## Certifying every positive weight
 
 The denominator $\sum_r N_{n,r}a^r$ is common and strictly positive. Compare
-the integer cost numerators directly. [envelope.py](../envelope.py) groups
+the integer cost numerators directly. [envelope.py](../scripts/analysis/envelope.py) groups
 identical polynomials, then drops any that are coefficientwise worse than
 another with at least one strict coefficient. This is strict on the whole
 open positive axis.
@@ -146,12 +146,12 @@ promise for polynomials with repeated roots.
 
 ## Reproduce
 
-- `python3 horizon.py --max-size 9` prints the first sizes and rational brackets.
-- `python3 horizon.py --json` emits all coefficients, counts, transitions and winners through size 64.
-- `python3 horizon.py --check` rebuilds the [chart data](atlas-data.js) in memory and checks exact equality. It also compares counts and cost sums with direct enumeration for every library, size and loop count through size eight.
+- `python3 tools/research.py run horizon --max-size 9` prints the first sizes and rational brackets.
+- `python3 tools/research.py run horizon --json` emits all coefficients, counts, transitions and winners through size 64.
+- `python3 tools/research.py run horizon --check` rebuilds the [chart data](../archive/exhibits/docs/atlas-data.js) in memory and checks exact equality. It also compares counts and cost sums with direct enumeration for every library, size and loop count through size eight.
 - `node tests/atlas.cjs` checks the independent BigInt evaluation in the viewer, including rational endpoints, ties and size 64.
 
-The [Lean replay](../profiles.py) separately checks the direct Python
+The [Lean replay](../scripts/core/profiles.py) separately checks the direct Python
 costs against individual trees at small sizes. The finite-state algorithm
 and interval subdivision are implemented in Python. Their correctness
 argument is given above. They have no Lean proof in this repository.
