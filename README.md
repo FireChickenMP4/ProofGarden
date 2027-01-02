@@ -16,8 +16,8 @@ when finding new proofs under a fixed search budget.
 | Research question | Evidence |
 | --- | --- |
 | **Small proof libraries.** How many reusable templates suffice to match the full library's hardest proof at every size? | In a restricted action/loop/composition grammar, 8 of 28 extra size-three templates suffice; at capacity four exactly seven minimum libraries of 24 out of 118 exist. [Lean classification](Capacity/README.md) |
-| **Proof compression.** Can learned shortcuts shorten real proof terms? | Eight support-ranked pairs fold 959 of 3,005 held-out Nat/List proofs, compared with 109 for occurrence-ranked pairs. [Pilot](Pilot/README.md) |
-| **Proof search.** Does the same learned library help find new proofs? | In one six-module Mathlib experiment, leading with the learned lemmas reduced coverage from 61 to 51 at 256 attempts. A later reserved comparison on 2,483 Lean statements found the same 414 solves under five searches. [Search experiments](Search/README.md) |
+| **Proof compression.** Can learned shortcuts shorten real proof terms? | Eight support-ranked pairs fold 959 of 3,005 held-out Lean proofs, compared with 109 for occurrence-ranked pairs. [Pilot](Pilot/README.md) |
+| **Proof search.** Does the same learned library help find new proofs? | Under reducible transparency, leading with learned lemmas reduced coverage from 61 to 51 at 256 attempts on six Mathlib modules. On 2,483 reserved Lean statements all five searches solve the same 10 with reducible transparency and the same 414 under the later default-transparency setting. [Search experiments](Search/README.md) |
 | **Transfer and decomposition.** Can newly solved facts or invented intermediate goals help? | Across 691 later statements, carrying earlier proven facts changed 230 retrieval lists without changing the 138 solutions. A separate case-split search gained three out of 1,197 targets using the original library; adding carried facts did not add further wins. [Carry](Search/CARRY-RESULTS.md) · [Case splits](Search/CASES-RESULTS.md) |
 
 **Why publish negative results?** A proof is shorter when a shortcut replaces
