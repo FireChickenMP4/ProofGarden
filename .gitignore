@@ -3,3 +3,13 @@
 .runs/
 __pycache__/
 *.pyc
+
+# Build outputs only, not archived evidence / published figures.
+*.olean
+*.ilean
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.fls
+/paper/*.fdb_latexmk
+/repro-out/
