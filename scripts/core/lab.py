@@ -10,7 +10,9 @@ import subprocess
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parent
+from scripts import layout
+
+ROOT = layout.ROOT
 LOCAL = ROOT.parents[1] / "work" / "lean-4.12.0-linux" / "bin"
 FACTS = ("refill_ok", "double_ok", "push_ok", "mirror_ok", "swap_ok", "bump_ok")
 EXTRAS = ("chain", "repeat_ok")
@@ -43,10 +45,10 @@ def atomic(path, text):
 
 
 def inputs():
-    files = [ROOT / p for p in ("lean-toolchain", "lakefile.toml", "lake-manifest.json",
+    files = [layout.legacy_path(p) for p in ("lean-toolchain", "lakefile.toml", "lake-manifest.json",
                                 "lab.py", "Reuse.lean", "cases.json")]
     files += sorted((ROOT / "Reuse").glob("*.lean"))
-    return {str(p.relative_to(ROOT)): digest(p.read_text(encoding="utf-8")) for p in files}
+    return layout.fingerprint(files)
 
 
 def cases():

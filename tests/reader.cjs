@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const html = fs.readFileSync(__dirname + "/../index.html","utf8");
+const html = fs.readFileSync(__dirname + "/../archive/exhibits/index.html","utf8");
 const scripts = Array.from(html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g));
 assert.equal(scripts.length,2);
 assert.ok(!html.includes("http://") && !html.includes("https://"));

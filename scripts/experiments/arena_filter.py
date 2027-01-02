@@ -7,6 +7,7 @@ import arena
 from arena import DIR, ROOT, LIMITS, require
 import arena_report
 import lab
+from scripts import layout
 
 SNAPSHOT = DIR / "filtered"
 
@@ -37,9 +38,9 @@ def engine(src):
 
 def inputs():
     paths = [Path(__file__), DIR/"FILTER.md", DIR/"Match.lean", DIR/"Counterexample.lean",
-             ROOT/"arena_report.py"]
+             layout.script_path("arena_report.py")]
     return {**arena.inputs(),
-            **{str(f.relative_to(ROOT)): lab.digest(f.read_text(encoding="utf-8")) for f in paths}}
+            **layout.fingerprint(paths)}
 
 
 def build(folder):

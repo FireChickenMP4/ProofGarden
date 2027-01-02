@@ -10,6 +10,7 @@ import arena_filter
 import controls
 import forge
 import lab
+from scripts import layout
 
 DIR = lab.ROOT / "Boundary"
 EVIDENCE = DIR / "evidence"
@@ -26,10 +27,10 @@ PRIORITIZE = """  let choice := Garden.Policy.select target
 
 
 def inputs():
-    local = [Path(__file__), lab.ROOT/"controls.py", DIR/"DESIGN.md",
+    local = [Path(__file__), layout.script_path("controls.py"), DIR/"DESIGN.md",
              *(DIR/(file+".lean") for file in ("Bounds","Tally","Policy"))]
     return {**arena_filter.inputs(),
-            **{str(p.relative_to(lab.ROOT)): lab.digest(p.read_text(encoding="utf-8")) for p in local}}
+            **layout.fingerprint(local)}
 
 
 def engine():

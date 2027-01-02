@@ -9,6 +9,7 @@ import sys
 
 import arena_time
 import lab
+from scripts import layout
 import measure
 import reader
 
@@ -24,7 +25,7 @@ def check_snapshot():
     costs = json.loads((folder / "measurements.json").read_text(encoding="utf-8"))
     require(costs["snapshot"] == ref, "计量结果与快照不匹配")
     require(costs["lean"] == snapshot["meta"]["lean"], "计量编译器不匹配")
-    require(costs["script"] == lab.digest((lab.ROOT / "measure.py").read_text(encoding="utf-8")),
+    require(costs["script"] == lab.digest(layout.script_path("measure.py").read_text(encoding="utf-8")),
             "测量程序已更新")
     main = sorted(c["id"] for c in snapshot["cases"] if c["shape"] != "诊断")
     require(costs["main"] == main, "计量范围与主任务不匹配")
@@ -67,6 +68,8 @@ def replay(full):
 
     def run(*args):
         print("[进行中]", " ".join(args), flush=True)
+        if len(args) > 1 and args[0] == sys.executable and args[1].endswith(".py"):
+            args = (args[0], str(layout.script_path(args[1])), *args[2:])
         subprocess.run(args, cwd=lab.ROOT, env=env, check=True)
 
     run(sys.executable, "search_report.py", "--check")
@@ -143,10 +146,10 @@ if __name__ == "__main__":
     timing = arena_time.verify()
     require(timing["lean"] == lab.execute(["lean","--version"]).strip(), "第四轮计量版本不同")
     print("[完成] 第四轮 8 轮原始计量与统计量")
-    require(reader.render() == (lab.ROOT / "index.html").read_text(encoding="utf-8"),
+    require(reader.render() == (layout.EXHIBITS / "index.html").read_text(encoding="utf-8"),
             "离线阅读器与证据不一致")
     print("[完成] 离线阅读器与证据一致")
-    print(lab.execute([sys.executable, "lab.py", "--verify"]), end="")
-    print(lab.execute([sys.executable, "transfer.py"]), end="")
+    print(lab.execute([sys.executable, str(layout.script_path("lab.py")), "--verify"]), end="")
+    print(lab.execute([sys.executable, str(layout.script_path("transfer.py"))]), end="")
     replay(args.full)
     print("[完成] 离线验收通过")

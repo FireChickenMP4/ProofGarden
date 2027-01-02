@@ -1,6 +1,6 @@
 # 搜索器为什么会错过一份更短的证明？
 
-打开[搜索成本](../index.html#arena)，把每题预算停在 40 格。选择“上批优胜的两条”和“回文列表 162”。展开左侧第 12 格，再看右侧相同的位置。
+打开[搜索成本](../archive/exhibits/index.html#arena)，把每题预算停在 40 格。选择“上批优胜的两条”和“回文列表 162”。展开左侧第 12 格，再看右侧相同的位置。
 
 左侧搜索器把一个保持回文的动作拆成了两个动作。给列表两端各加一个 0 可以保持回文。可是一旦要求中间结果也是回文，`[1]` 就是反例。右侧检索器先看循环和串联的嵌套位置，保留完整的业务操作。原搜索用 56 格，筛选后用 36 格，刚好跨过预算线。
 
@@ -71,7 +71,7 @@
 | 全部，短的在前 | 2,824 | 2,426 | 250 |
 | 全部，长的在前 | 2,540 | 2,426 | 114 |
 
-最简单的例子可在项目根目录运行 `python3 compose.py`。它要证明外循环里有两段小循环。直接打包最外层会错过内部更合适的模板。选择普通的 `repeat_ok` 处理外层，再把两段小循环合为 `packed_srxrx`，两条单步事实各用一次，共 4 次。
+最简单的例子可在项目根目录运行 `python3 tools/research.py run compose`。它要证明外循环里有两段小循环。直接打包最外层会错过内部更合适的模板。选择普通的 `repeat_ok` 处理外层，再把两段小循环合为 `packed_srxrx`，两条单步事实各用一次，共 4 次。
 
 ## 五、计入筛选工作后，机器耗时怎样变
 
@@ -94,18 +94,18 @@ D 的本机合计中位数比 A 少约 17%。D 同时改变了引理集合、顺
 
 ## 复验
 
-在项目根目录运行。下列命令在已有合格批次时复用本地断点。要从头搜索，给前两条分别加 `--fresh`。普通验收检查快照、计量、代表性搜索和可缩短证明，`python3 check.py --full` 另从头执行第三、四轮。
+在项目根目录运行。下列命令在已有合格批次时复用本地断点。要从头搜索，给前两条分别加 `--fresh`。普通验收检查快照、计量、代表性搜索和可缩短证明，`python3 tools/research.py run check --full` 另从头执行第三、四轮。
 
 ```fish
-python3 arena.py
-python3 arena_filter.py
-python3 arena_report.py
-python3 arena_compare.py --late
-python3 arena.py --inspect prior pal_162
-python3 compose.py --compare
-python3 arena_time.py
+python3 tools/research.py run arena
+python3 tools/research.py run arena_filter
+python3 tools/research.py run arena_report
+python3 tools/research.py run arena_compare --late
+python3 tools/research.py run arena --inspect prior pal_162
+python3 tools/research.py run compose --compare
+python3 tools/research.py run arena_time
 ```
 
 - [原始搜索](evidence/results.json)和[筛选搜索](filtered/results.json)都记录了实际通过、格数、脚本、完整轨迹摘要与预算曲线。每组的同名 Lean 文件存放 96 格内的成功证明，40 格成功的证明与之相同。查看[精选轨迹](evidence/examples.json)，或用 `--inspect` 重建某道题所在批次并打印该题记录。
-- [结构匹配](Match.lean)是独立模块。[对照脚本](../arena_filter.py)在构建目录里生成搜索器副本，保留原有声明文件。两组成功证明都交回原来的独立审计器。追加的 `--late` 检查会重新执行后置组的两种搜索，逐步比较检索名单与附加计量之外的记录。
-- [八轮计量](timing.json)中的数值按 `fields` 排列。最后一条命令核对摘要和统计量。若要重新采样，运行 `python3 arena_time.py --export local-times.json`，使用一个尚不存在的文件名。计时会随机器和负载波动。
+- [结构匹配](Match.lean)是独立模块。[对照脚本](../scripts/experiments/arena_filter.py)在构建目录里生成搜索器副本，保留原有声明文件。两组成功证明都交回原来的独立审计器。追加的 `--late` 检查会重新执行后置组的两种搜索，逐步比较检索名单与附加计量之外的记录。
+- [八轮计量](timing.json)中的数值按 `fields` 排列。最后一条命令核对摘要和统计量。若要重新采样，运行 `python3 tools/research.py run arena_time --export local-times.json`，使用一个尚不存在的文件名。计时会随机器和负载波动。

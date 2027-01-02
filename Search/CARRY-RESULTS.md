@@ -97,12 +97,12 @@ from the preceding experiment. The first two commands need only Python
 retrieved parents and their shared-key counts under `retrieval`.
 
 ```fish
-python3 premises.py --check
-python3 premises.py --json
-python3 carry.py --smoke
-python3 premises.py --recheck --rounds $mathlib
-python3 carry.py --split --mathlib $mathlib
-python3 carry.py --run --mathlib $mathlib
+python3 tools/research.py run premises --check
+python3 tools/research.py run premises --json
+python3 tools/research.py run carry --smoke
+python3 tools/research.py run premises --recheck --rounds $mathlib
+python3 tools/research.py run carry --split --mathlib $mathlib
+python3 tools/research.py run carry --run --mathlib $mathlib
 ```
 
 * The offline check reads the [rows](../evidence/search/carry.json.gz),

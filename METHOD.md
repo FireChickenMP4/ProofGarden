@@ -46,10 +46,10 @@ C2 在这组题上用较短的函数应用代替了现场归纳。把格数拆�
 ## 复现与边界
 
 ```fish
-python3 lab.py --verify
-python3 measure.py --sweep --out .runs/measure-local.json
+python3 tools/research.py run lab --verify
+python3 tools/research.py run measure --sweep --out .runs/measure-local.json
 ```
 
-第二条命令要求输出文件尚不存在。它会核对工具链完整版本、题目、源码摘要和轨迹。断点按输入摘要与预算分开。中途中断后，重新执行第一组实验可用 `python3 lab.py` 复用已完成的组。`--verify`、计量和扫预算会重新计算。
+第二条命令要求输出文件尚不存在。它会核对工具链完整版本、题目、源码摘要和轨迹。断点按输入摘要与预算分开。中途中断后，重新执行第一组实验可用 `python3 tools/research.py run lab` 复用已完成的组。`--verify`、计量和扫预算会重新计算。
 
 实验是按问题迭代设计的，结果出来后补过归纳基线，也修过高阶规则循环。测试集没有盲化。三种状态共用 `Preserves`、`follow` 和 `times`，因此相似性很强。这里证明了特定搜索器可以复用给定接口，并展示了适用边界。关于模型能否自己发现接口、能否在没见过的表示下检索到接口、建库成本多久能回收，这些问题仍需另测。

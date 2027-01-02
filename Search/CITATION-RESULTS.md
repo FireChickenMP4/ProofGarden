@@ -100,17 +100,17 @@ view prints the two sets and the replacement record. Individual term
 hashes are Lean diagnostics. The SHA-256 covers the canonical JSON.
 
 ```fish
-python3 citations.py
-python3 citations.py --check
-python3 citations.py --json
-python3 citations.py --name "List.destutter_is_chain'"
-python3 citations.py --smoke
-python3 citations.py --recheck $mathlib
+python3 tools/research.py run citations
+python3 tools/research.py run citations --check
+python3 tools/research.py run citations --json
+python3 tools/research.py run citations --name "List.destutter_is_chain'"
+python3 tools/research.py run citations --smoke
+python3 tools/research.py run citations --recheck $mathlib
 ```
 
 The smoke test needs Lean 4.12.0 and no external library. For the last
 command, [prepare the four rounds](LOCAL-RESULTS.md#inspect-and-reproduce).
 It checks the selected imports against source and compiled headers, then
 regenerates and compares every row. Only the replay performs the external
-kernel checks. `python3 citations.py --run $mathlib` emits the new
+kernel checks. `python3 tools/research.py run citations --run $mathlib` emits the new
 records and digest independently of the archived citation rows.

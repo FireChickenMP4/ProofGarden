@@ -7,13 +7,14 @@ from pathlib import Path
 import tempfile
 
 import lab
+from scripts import layout
 import pilot
 import search
 from pilot import require
 
 
 ARCHIVE = lab.ROOT / "evidence" / "search"
-VIEWER = lab.ROOT / "docs" / "search-data.js"
+VIEWER = layout.EXHIBITS / "docs" / "search-data.js"
 SPLITS = ("pilot", "confirm", "mathlib")
 MODES = ("reducible", "default")
 ARMS = (*search.ARMS, "prefix")

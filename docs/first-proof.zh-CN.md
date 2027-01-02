@@ -82,7 +82,7 @@ repeat_ok n (chain pour_ok exchange_ok)
 在仓库根目录准备好 Lean 4.12.0 和 Python 3.10 以上版本，按顺序运行。
 
 ```fish
-python3 profiles.py
+python3 tools/research.py run profiles
 lake env lean Play/Profiles.lean
 ```
 
@@ -90,7 +90,7 @@ lake env lean Play/Profiles.lean
 
 打开 [Play/Profiles.lean](../Play/Profiles.lean) 改最后的 `exampleTree`。例如改成 `r (r (r x))`。再次运行第二行就能看到两套库的成本和这个规模的最坏值。前面的 `#guard` 是固定例子的自检。
 
-**不写代码也能试。** 下载仓库后用浏览器打开[七套库的选库实验](choice.html)。刚才的甲、乙对应 A、B。固定八个内部节点，每种形状都一样常见时，胜出的是 F。它恰好留了一条最初那套八条库没选的双循环规则。
+**不写代码也能试。** 下载仓库后用浏览器打开[七套库的选库实验](../archive/exhibits/docs/choice.html)。刚才的甲、乙对应 A、B。固定八个内部节点，每种形状都一样常见时，胜出的是 F。它恰好留了一条最初那套八条库没选的双循环规则。
 
 有趣的是，容量四是唯一有这么多选法的容量。我们在 Lean 中证明了[完整分类](../Capacity/Classification.lean)。如果只按“每个规模上最难那道题”挑库，那么容量一、二、三，以及五以上的任意容量，最小库都只有一种，规则的排列顺序不计。
 

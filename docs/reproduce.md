@@ -44,9 +44,9 @@ The individual CLI commands below correspond to the original on-disk tools;
 the Mathlib checkout is a separate source tree.
 
 ```sh
-python3 search_report.py --recheck --mathlib /path/to/mathlib4
-python3 premises.py --recheck --layer /path/to/mathlib4
-python3 case_report.py --recheck /path/to/mathlib4
+python3 tools/research.py run search_report --recheck --mathlib /path/to/mathlib4
+python3 tools/research.py run premises --recheck --layer /path/to/mathlib4
+python3 tools/research.py run case_report --recheck /path/to/mathlib4
 ```
 
 Use the Mathlib commit and module build prerequisites recorded in the linked
@@ -75,3 +75,31 @@ Do not rewrite the archive manifest merely to make failing checks pass.
 
 The technical report [source](report.md) and [PDF](ProofGarden.pdf) are
 public working material.
+
+## Script relocation / 旧实验路径
+
+The research drivers are organized under scripts/{core,experiments,search,analysis,verification}.
+Run `python3 tools/research.py list` for the registry and
+`python3 tools/research.py run NAME [ARGS...]` for any former root Python
+driver (NAME may also include .py). No root compatibility copies are
+needed. Historical experiment data and pinned protocol text are unchanged.
+
+Some historical archives record the old root filenames and source hashes
+as input identity. `scripts/layout.py` maps old logical filenames to the
+new physical files. For the exact mechanically edited source versions,
+`scripts/relocation-hashes.json` records both the original public source
+SHA-256 and the exact relocated SHA-256. Only a byte-exact hash match to
+the audited relocation-only version maps to the historical hash; an
+arbitrary edit retains its actual new hash and cannot pass an old identity
+check. The pinned public Git base for independent audit is
+`3f87ac97743387c6e0350132a3e707be8ef76aff`. This mechanism preserves
+historical hashes, not a claim of a new experiment under changed logic.
+New search checkpoints fingerprint the physical current source paths and
+hashes to avoid reusing the old layout's caches.
+
+For byte-exact original tools, checkout the pinned revision separately
+(`git worktree add --detach /path/to/old-layout 3f87ac97743387c6e0350132a3e707be8ef76aff`).
+The historic viewer was moved to archive/exhibits; its generated homepage
+and data retain their original bytes. Any linked navigation adjustments
+are presentation-only. Its old embedded command examples refer to the
+historical revision; translate with the run command above.

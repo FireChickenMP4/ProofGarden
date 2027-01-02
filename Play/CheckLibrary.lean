@@ -1,7 +1,7 @@
 import Capacity.Check
 import Capacity.Suite
 
-/- 先运行 python3 profiles.py。随后只改 candidate 一行，
+/- 先运行 python3 tools/research.py run profiles。随后只改 candidate 一行，
    用 lake env lean Play/CheckLibrary.lean 查看结果。
    x 是洞，r 是循环，s 是串联，u 缩写 s x x。
    容量四最多可以打包四个内部节点。先检查库长，再用九套最短测试中的第一套筛查。 -/

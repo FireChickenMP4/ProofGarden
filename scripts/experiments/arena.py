@@ -5,6 +5,7 @@ from pathlib import Path
 
 import forge
 import lab
+from scripts import layout
 
 ROOT = lab.ROOT
 DIR = ROOT / "Arena"
@@ -36,12 +37,12 @@ def require(ok, why):
 
 
 def inputs():
-    files = [Path(__file__), DIR/"Model.lean", DIR/"PROTOCOL.md", ROOT/"lab.py", ROOT/"forge.py",
+    files = [Path(__file__), DIR/"Model.lean", DIR/"PROTOCOL.md", layout.script_path("lab.py"), layout.script_path("forge.py"),
              ROOT/"lakefile.toml", ROOT/"lake-manifest.json", ROOT/"lean-toolchain",
              *(ROOT/"Reuse"/(name+".lean") for name in ("Core", "Chain", "Repeat", "Search")),
              ROOT/"Forge/evidence/Packed.lean", ROOT/"Forge/controls/Best.lean",
              ROOT/"Forge/controls/Candidates.lean", ROOT/"Forge/controls/plan.json"]
-    return {str(p.relative_to(ROOT)): lab.digest(p.read_text(encoding="utf-8")) for p in files}
+    return layout.fingerprint(files)
 
 
 def library(keys):

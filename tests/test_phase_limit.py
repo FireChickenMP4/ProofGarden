@@ -8,13 +8,15 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.layout import activate
+activate()
 import horizon
 import phase_limit as phase
 from limit_cost import limit_interval, mixing
 
 
 def chart():
-    line = (ROOT/"docs/atlas-data.js").read_text(encoding="utf-8").splitlines()[1]
+    line = (ROOT/"archive/exhibits/docs/atlas-data.js").read_text(encoding="utf-8").splitlines()[1]
     return json.loads(line.removeprefix("const atlasData = ").removesuffix(";"))
 
 

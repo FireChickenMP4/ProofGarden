@@ -1,6 +1,6 @@
 # When the preferred library changes
 
-The [offline comparison](choice.html) uses all 41,586 ordered shapes with eight internal nodes. Open it in a browser after cloning. The page works without a server or network connection.
+The [offline comparison](../archive/exhibits/docs/choice.html) uses all 41,586 ordered shapes with eight internal nodes. Open it in a browser after cloning. The page works without a server or network connection.
 
 The seven libraries below all use 24 extra rules at capacity four. Each has a worst cost of 12 calls at size eight. The [classification](../Capacity/Classification.lean) applies to every size. The numbers on this page describe **size eight only**.
 
@@ -56,9 +56,9 @@ A wins on $(0,u)$, B on $(u,v)$, and F on $(v,\infty)$. Adjacent winners tie at 
 ## Reproduce
 
 ```fish
-python3 distribution_d4.py
-python3 distribution_d4.py --json
-python3 profiles.py --full
+python3 tools/research.py run distribution_d4
+python3 tools/research.py run distribution_d4 --json
+python3 tools/research.py run profiles --full
 ```
 
 The first command prints means and win counts. The second exports integer counts and totals by loop count. The third checks the seven rule lists against Lean and compares costs for each shape through size eight. The polynomial argument above uses these finite measurements and is separate from the formal worst-case proof.

@@ -7,6 +7,7 @@ import tempfile
 
 import carry
 import lab
+from scripts import layout
 import pilot
 from pilot import require
 import search
@@ -15,7 +16,7 @@ import search_report as archive
 
 PARTS = (*archive.SPLITS, "layer")
 POLICIES = ("screened", "open")
-VIEWER = lab.ROOT / "docs" / "premises-data.js"
+VIEWER = layout.EXHIBITS / "docs" / "premises-data.js"
 
 
 def key(part, mode, policy):

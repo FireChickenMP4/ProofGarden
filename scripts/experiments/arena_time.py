@@ -9,6 +9,7 @@ from arena import require
 import arena_filter
 import arena_report
 import lab
+from scripts import layout
 
 ARMS = {"A": ("base",False), "B": ("early",False), "C": ("early",True), "D": ("largeFirst",True)}
 ORDER = ["ABDC", "BCAD", "CDBA", "DACB"] * 2
@@ -20,7 +21,7 @@ def inputs():
     paths = [Path(__file__), arena.DIR/"TIMING.md", arena.SNAPSHOT/"results.json",
              arena_filter.SNAPSHOT/"results.json"]
     return {**arena_filter.inputs(),
-            **{str(f.relative_to(lab.ROOT)):lab.digest(f.read_text(encoding="utf-8")) for f in paths}}
+            **layout.fingerprint(paths)}
 
 
 def trial(key, batch, expected):

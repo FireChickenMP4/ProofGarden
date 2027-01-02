@@ -16,7 +16,7 @@ In particular, whether 20 and 16 already suffice for the respective
 menus is open here.
 
 The argument below uses complex power series and the rational checks
-in [phase_limit.py](../phase_limit.py). It is a mathematical argument
+in [phase_limit.py](../scripts/analysis/phase_limit.py). It is a mathematical argument
 with a computer-checked finite part. The Lean worst-case theorems have
 a different scope.
 
@@ -186,7 +186,7 @@ uniformly on $I$, **also after one derivative in $p$**.
 
 ## 4. Why this rules out extra switches
 
-The finite cover checked in [phase_limit.py](../phase_limit.py) certifies
+The finite cover checked in [phase_limit.py](../scripts/analysis/phase_limit.py) certifies
 strict gaps on closed comparison intervals away from the crossings and
 the zero-weight endpoint. Those gaps have positive minima. On the final
 interval ending at $1/2$, each rival minus the designated winner has
@@ -219,7 +219,7 @@ a_n=a_*+\kappa/n+O(n^{-3/2}).
 $$
 
 The last column gives strict bounds on $\kappa$. The size columns show
-$n(a_n-a_*)$ rounded to four decimals from the [finite data](atlas.html).
+$n(a_n-a_*)$ rounded to four decimals from the [finite data](../archive/exhibits/docs/atlas.html).
 
 | Switch as weight increases | 32 | 48 | 64 | Interval for $\kappa$ |
 |---|---:|---:|---:|---:|
@@ -278,10 +278,10 @@ $$
 
 ### Certifying the numbers
 
-Run `python3 switch_shift.py` for outward-rounded endpoints in millionths.
+Run `python3 tools/research.py run switch_shift` for outward-rounded endpoints in millionths.
 It uses the [same brackets and derivative enclosures](long-run.md)
 and bounds $H_2$ with rational arithmetic. Here are the error bounds
-in [the implementation](../switch_shift.py).
+in [the implementation](../scripts/analysis/switch_shift.py).
 
 Use a subscript 0 for evaluation at the midpoint $c$ and its approximate
 probability vector $v$. Let $h$ be the half-width, $D=\|K_0\|$ the
@@ -311,4 +311,4 @@ $M(d_u+\eta\|u_0\|_1+2d_t+4h+r)$. Finally the code checks that the
 slope interval excludes zero and evaluates the extreme endpoint
 combinations in the formula for $\kappa$.
 
-[Try size 64](atlas.html) | [Limiting switches](long-run.md) | [Open questions](open-problems.md)
+[Try size 64](../archive/exhibits/docs/atlas.html) | [Limiting switches](long-run.md) | [Open questions](open-problems.md)

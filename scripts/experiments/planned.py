@@ -11,6 +11,7 @@ import boundary_report
 import compose
 import forge
 import lab
+from scripts import layout
 
 DATA = boundary.DIR/"planned"
 MODES = ("trio","all")
@@ -21,7 +22,7 @@ def inputs():
     own = ["planned.py","compose.py","boundary_report.py","Boundary/SEARCH.md",
            "Boundary/evidence/results.json", *(f"Boundary/{name}.lean"
            for name in ("Minimum","Small","Audit","Select"))]
-    return {**boundary.inputs(),**{f:lab.digest((lab.ROOT/f).read_text(encoding="utf-8")) for f in own}}
+    return {**boundary.inputs(),**layout.fingerprint(layout.legacy_path(f) for f in own)}
 
 
 def items():

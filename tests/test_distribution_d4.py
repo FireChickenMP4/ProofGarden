@@ -6,6 +6,8 @@ from fractions import Fraction
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.layout import activate
+activate()
 import distribution_d4 as d4
 import controls
 import forge
@@ -80,7 +82,7 @@ class DistributionD4Test(unittest.TestCase):
             self.assertGreater(value(upper), 0)
 
     def test_offline_reader_matches_exact_counts(self):
-        html = (Path(__file__).resolve().parents[1] / "docs/choice.html").read_text(encoding="utf-8")
+        html = (Path(__file__).resolve().parents[1] / "archive/exhibits/docs/choice.html").read_text(encoding="utf-8")
         data = html.split('<script id="census" type="application/json">')[1].split("</script>")[0]
         saved = json.loads(data)
         self.assertEqual(saved, json.loads(json.dumps(d4.census(self.table, 8))))

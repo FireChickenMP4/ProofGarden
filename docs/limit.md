@@ -32,8 +32,8 @@ In particular, at $a=3/5$ the library that wins at size 64 **must lose**
 at some larger size. This does not refute a single switch from B to F
 as a function of weight. The switch can move as the size grows.
 
-Run `python3 limit_cost.py` for all six rows or
-`python3 limit_cost.py --alpha 3/5` for one comparison. The script compares
+Run `python3 tools/research.py run limit_cost` for all six rows or
+`python3 tools/research.py run limit_cost --alpha 3/5` for one comparison. The script compares
 the exact integer polynomials for size 64, then separates the limiting
 costs using rational enclosures. At the six weights above each winner
 beats every choice outside its group by more than $10^{-5}$ calls per
@@ -107,7 +107,7 @@ Define $g_p(v)$ by using the leaf cost 1 and transition increments in
 place of the three output distributions. The frequency calculation gives
 the desired limit $g_p(\pi)/(1-p)$.
 
-The [verifier](../limit_cost.py) computes a rational probability vector
+The [verifier](../scripts/analysis/limit_cost.py) computes a rational probability vector
 $v$ and a lower approximation $u$ to $p$, with $0\le p-u\le\epsilon$.
 The vector need not solve the equation exactly. Its residual satisfies
 $\|F_p(v)-v\|_1\le\|F_u(v)-v\|_1+4\epsilon=:d$.

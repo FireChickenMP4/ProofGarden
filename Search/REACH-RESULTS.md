@@ -7,7 +7,7 @@ first step if we skipped ranking entirely?
 
 [中文导读](learning.zh-CN.md#旧证明排到第一位会怎样) |
 [Diagnostic plan](REACH.md) | [Lean replay](Reach.lean) |
-[Raw records](../evidence/search) | [Report code](../reach_report.py)
+[Raw records](../evidence/search) | [Report code](../scripts/search/reach_report.py)
 
 ## Follow one search
 
@@ -109,12 +109,12 @@ all forced pairs. Event `before` is the number of charged probes **before**
 that visit. Add one for a charged attempt's probe number.
 
 ```fish
-python3 reach_report.py
-python3 reach_report.py --check
-python3 reach_report.py --json
-python3 reach_report.py --name Set.singleton_op
-python3 reach.py --smoke
-python3 reach_report.py --recheck $mathlib
+python3 tools/research.py run reach_report
+python3 tools/research.py run reach_report --check
+python3 tools/research.py run reach_report --json
+python3 tools/research.py run reach_report --name Set.singleton_op
+python3 tools/research.py run reach --smoke
+python3 tools/research.py run reach_report --recheck $mathlib
 ```
 
 The smoke test needs Lean 4.12.0 and includes a case where the base
@@ -135,7 +135,7 @@ be slow even for a single probe.
 set out (mktemp -d "$HOME/proofgarden-reach.XXXXXX")
 for i in 2 3 4
     for mode in observe force
-        python3 reach.py --run $mode --round $i --mathlib $mathlib > "$out/$mode-$i.json"
+        python3 tools/research.py run reach --run $mode --round $i --mathlib $mathlib > "$out/$mode-$i.json"
     end
 end
 ```

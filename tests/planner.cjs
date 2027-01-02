@@ -2,9 +2,9 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const crypto = require("node:crypto");
-const planner = require("../reader/patterns.js")();
+const planner = require("../archive/exhibits/reader/patterns.js")();
 const read = name => fs.readFileSync(__dirname+"/../"+name,"utf8");
-const html = read("index.html");
+const html = read("archive/exhibits/index.html");
 const data = JSON.parse(html.match(/<script id="snapshot"[^>]*>([\s\S]*?)<\/script>/)[1]);
 const plan = data.forge.plan;
 const reference = JSON.parse(read("Forge/controls/measured.json"));

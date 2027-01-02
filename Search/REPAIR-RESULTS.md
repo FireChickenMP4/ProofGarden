@@ -9,7 +9,7 @@ pairs**. The rest of each proof was supplied throughout.
 
 [中文导读](learning.zh-CN.md#如果只挖掉这一步) |
 [Plan](REPAIR.md) | [Direct references](CITATION-RESULTS.md) |
-[Offline budget explorer](../docs/repair.html) (Chinese)
+[Offline budget explorer](../archive/exhibits/docs/repair.html) (Chinese)
 
 ## From the statement to one step
 
@@ -95,12 +95,12 @@ The smoke test needs Lean 4.12.0. The last command needs the
 [external modules](LOCAL-RESULTS.md#inspect-and-reproduce).
 
 ```fish
-python3 repair.py
-python3 repair.py --check
-python3 repair.py --json
-python3 repair.py --name "List.destutter_is_chain'"
-python3 repair.py --smoke
-python3 repair.py --recheck $mathlib
+python3 tools/research.py run repair
+python3 tools/research.py run repair --check
+python3 tools/research.py run repair --json
+python3 tools/research.py run repair --name "List.destutter_is_chain'"
+python3 tools/research.py run repair --smoke
+python3 tools/research.py run repair --recheck $mathlib
 ```
 
 Lean traverses each original term with its binders open. The given

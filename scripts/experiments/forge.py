@@ -7,6 +7,7 @@ from pathlib import Path
 import time
 
 import lab
+from scripts import layout
 import transfer
 
 ROOT = lab.ROOT
@@ -208,8 +209,8 @@ def read_checkpoint(path, batch, rules):
 
 def inputs():
     files = [Path(__file__),DIR/"Extract.lean",DIR/"PROTOCOL.md",ROOT/"evidence/C.lean",
-             ROOT/"evidence/results.json",ROOT/"transfer.py"]
-    return {**transfer.inputs(), **{str(p.relative_to(ROOT)):lab.digest(p.read_text(encoding="utf-8")) for p in files}}
+             ROOT/"evidence/results.json",layout.script_path("transfer.py")]
+    return {**transfer.inputs(), **layout.fingerprint(files)}
 
 
 def run(args):

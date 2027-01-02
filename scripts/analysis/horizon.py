@@ -13,7 +13,9 @@ from envelope import envelope
 
 
 LIMIT = 64
-VIEWER_DATA = Path(__file__).resolve().parent / "docs" / "atlas-data.js"
+from scripts import layout
+
+VIEWER_DATA = layout.EXHIBITS / "docs" / "atlas-data.js"
 
 
 def ninth_libraries():

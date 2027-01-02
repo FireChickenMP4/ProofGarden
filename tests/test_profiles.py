@@ -5,6 +5,8 @@ import unittest
 from contextlib import redirect_stdout
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.layout import activate
+activate()
 import profiles
 import distribution_d4 as d4
 import small_suite as suites

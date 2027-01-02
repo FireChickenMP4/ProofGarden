@@ -50,7 +50,7 @@ so their finite-size means are exactly equal. At a threshold, equality
 of leading coefficients need not imply a tie at any finite size. There
 is a separate [uniform argument](uniform.md) for the eventual ordering
 at finite sizes, allowing the switch locations to move with size.
-The [interactive chart](atlas.html) lets you see the distinction at size 64.
+The [interactive chart](../archive/exhibits/docs/atlas.html) lets you see the distinction at size 64.
 
 ## What is being verified?
 
@@ -117,7 +117,7 @@ about regularity at the excluded endpoint zero.
 
 Consider $p=c+t$, $|t|\le h$, inside $[1/32,1/2]$ with $c<1/2$.
 Use the one-norm throughout. At the exact dyadic midpoint the
-[residual calculation](../limit_cost.py) supplies a probability vector $v$,
+[residual calculation](../scripts/analysis/limit_cost.py) supplies a probability vector $v$,
 a bound $d\ge\|F_c(v)-v\|_1$ and an anchor $A\ge\|\pi(c)-v\|_1$.
 Let $J$ be the derivative of $F_c$ in its state argument at $v$,
 acting on row vectors, and set
@@ -194,7 +194,7 @@ It has the same zeros and signs as the difference of the rates.
 
 ## 4. Exhausting the interval
 
-[phase_limit.py](../phase_limit.py) checks the following steps.
+[phase_limit.py](../scripts/analysis/phase_limit.py) checks the following steps.
 
 1. Find candidate brackets by bisection for the intended adjacent
    winners. The [pointwise enclosure](limit.md) checks both endpoint
@@ -213,10 +213,10 @@ It has the same zeros and signs as the difference of the rates.
    Crossing intervals are disjoint within each menu. The
    loop-dominated estimate and these checks meet at $1/32$.
 
-For a clean replay run `python3 phase_limit.py`. It rebuilds all machines
+For a clean replay run `python3 tools/research.py run phase_limit`. It rebuilds all machines
 from the rule definitions, reports exact fractions for the brackets, and
 uses 1,021 terminal interval checks for this version. No saved numerical
-certificate is required. `python3 horizon.py --check` also compares the
+certificate is required. `python3 tools/research.py run horizon --check` also compares the
 finite enumeration, fixed-weight examples and the data embedded in the
 offline chart. The proof depends on the algorithms above and exact
 arithmetic in the verifier. No part of the continuous weight comparison

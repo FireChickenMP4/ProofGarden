@@ -6,6 +6,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.layout import activate
+activate()
 import pilot
 
 
@@ -75,7 +77,7 @@ class PilotTests(unittest.TestCase):
         self.assertNotEqual(digest, pilot.fingerprint(events))
 
     def test_kernel_and_round_trip(self):
-        run = subprocess.run([sys.executable, "pilot.py", "--smoke"], cwd=pilot.ROOT,
+        run = subprocess.run([sys.executable, str(pilot.ROOT / "scripts/search/pilot.py"), "--smoke"], cwd=pilot.ROOT,
                              capture_output=True, encoding="utf-8", timeout=120)
         self.assertEqual(run.returncode, 0, run.stderr + run.stdout)
         self.assertIn("[完成]", run.stdout)

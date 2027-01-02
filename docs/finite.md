@@ -16,7 +16,7 @@ The budget and the restriction on the available tests matter.
 [`suite4_lower` and `suite4_min_iff`](../Capacity/SuiteLower.lean) cover all
 test lists, including repetitions, up to permutation. For a candidate library,
 [`firstMissSuite_iff`](../Capacity/Suite.lean) justifies stopping at the
-first failed test. Run `python3 small_suite.py` for a second check. Each numbered line lists
+first failed test. Run `python3 tools/research.py run small_suite` for a second check. Each numbered line lists
 the eight mixed tests to add to the 21 pure sequence tests of sizes 2 to 4.
 
 | Take | Tests |
@@ -29,9 +29,9 @@ the eight mixed tests to add to the 21 pure sequence tests of sizes 2 to 4.
 ### Why 28 cannot work
 
 For a bad library write down every test that rejects it. Any valid suite
-must meet that failure set. The [witness generator](../small_suite.py)
+must meet that failure set. The [witness generator](../scripts/analysis/small_suite.py)
 constructs 31 explicit libraries and checks them using [the original dynamic
-program](../controls.py). The first 25 each fail exactly one different test,
+program](../scripts/experiments/controls.py). The first 25 each fail exactly one different test,
 forcing the 19 pure size-three and size-four tests and the six mixed tests
 in the table. The next four have these failure sets.
 
@@ -93,7 +93,7 @@ The mirror argument handles `ssxxx`.
 Start with the unique capacity-three library of eight extra rules. Weight
 each size-eight tree with $r$ loops by $a^r$ for a real $a \ge 0$, using
 $0^0=1$. Choose one of 20 new rules to maximize mean calls saved. Run
-`python3 ninth_thresholds.py --json` for the integer totals and comparisons.
+`python3 tools/research.py run ninth_thresholds --json` for the integer totals and comparisons.
 
 | Weight | Winners |
 |---|---|
@@ -104,8 +104,8 @@ $0^0=1$. Choose one of 20 new rules to maximize mean calls saved. Run
 | $a=a_2$ | `rrx`, `rrrx` |
 | $a>a_2$ | `rrrx` |
 
-The [enumeration](../ninth_rule_d3.py) groups all 41,586 trees by loop count.
-With Lean 4.12.0, `python3 profiles.py --full` compares the minimum costs
+The [enumeration](../scripts/analysis/ninth_rule_d3.py) groups all 41,586 trees by loop count.
+With Lean 4.12.0, `python3 tools/research.py run profiles --full` compares the minimum costs
 from [Lean](../Capacity/Counts.lean) and Python for each of these trees
 in 21 libraries, including the baseline. It also compares all 31 witnesses
 on the 121 small trees. This checks the input costs to the polynomial
@@ -115,7 +115,7 @@ The denominator is common and positive because 1,430 trees have no loops.
 The numerator for each candidate is a polynomial whose coefficient of $a^r$
 is the sum saved on those trees. At zero every saving vanishes. Reflection
 exchanges `srxx` and `sxrx` while preserving loop count and the base library.
-The [checker](../ninth_thresholds.py) verifies equality of their vectors and
+The [checker](../scripts/analysis/ninth_thresholds.py) verifies equality of their vectors and
 eliminates 16 candidates by coefficient-wise dominance with at least one
 strict inequality.
 

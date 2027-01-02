@@ -8,6 +8,7 @@ import statistics
 
 import forge
 import lab
+from scripts import layout
 import transfer
 
 FOLDER = forge.DIR
@@ -92,7 +93,7 @@ def check_batches(info, values):
 def fingerprint():
     files = [Path(__file__),FOLDER/"CONTROL_DESIGN.md", FOLDER/"Count.lean",
              FOLDER/"evidence/batches.json", FOLDER/"evidence/Packed.lean"]
-    return {**forge.inputs(), **{str(f.relative_to(lab.ROOT)):lab.digest(f.read_text(encoding="utf-8")) for f in files}}
+    return {**forge.inputs(), **layout.fingerprint(files)}
 
 
 def reference():

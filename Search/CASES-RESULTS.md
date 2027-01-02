@@ -11,10 +11,10 @@ proof skeleton, example split or target name. The imported environment
 contains the original declarations. We restrict the search menu and
 check each proof for dependencies on the target.
 
-[Try five examples offline](../docs/cases.html) |
+[Try five examples offline](../archive/exhibits/docs/cases.html) |
 [中文导读](learning.zh-CN.md#只给题面能自己拆开吗) |
 [Primary plan](CASES.md) | [Binder comparison](PIVOT.md) |
-[Search records](../evidence/search) | [Report code](../case_report.py)
+[Search records](../evidence/search) | [Report code](../scripts/search/case_report.py)
 
 ## A complete proof from the statement
 
@@ -53,7 +53,7 @@ do not enter the solver's menu.
 
 ### Could it still do this without the original declarations?
 
-Yes. In a second post hoc check, [the isolation runner](../case_isolate.py)
+Yes. In a second post hoc check, [the isolation runner](../scripts/search/case_isolate.py)
 reads only the first 315 lines of `Mathlib/Data/Part.lean` and the first
 202 lines of `Mathlib/Data/List/EditDistance/Defs.lean`. Both prefixes
 end after the definitions we need and before any of the three theorems.
@@ -236,13 +236,13 @@ We captured the exception in a separate diagnostic replay. All 82,677
 other development pairs were identical in the final run. The new
 batch replay was byte-identical. All unrelated audit failures still
 abort a run. The pinned records include the excluded pair under
-`outside`. The two-by-two [offline table](../docs/cases.html#overlap)
+`outside`. The two-by-two [offline table](../archive/exhibits/docs/cases.html#overlap)
 counts a child only once even if several earlier facts prove it.
 
 The check covers direct use at these branch roots. A longer chain,
 another pivot or a different decomposition could still make an earlier
 proof useful. [Lean implementation](CaseFit.lean) |
-[Pair checks](../case_fit.py)
+[Pair checks](../scripts/search/case_fit.py)
 
 ## Inspect and reproduce
 
@@ -254,12 +254,12 @@ recompute rankings, charges and outcomes. Lean replay separately tests
 that the search produces those records.
 
 ```fish
-python3 case_report.py --check
-python3 case_report.py
-python3 case_report.py --changes base parent
-python3 case_report.py --name Part.to_ofOption
-python3 case_report.py --name List.getLast_tail
-python3 case_report.py --json
+python3 tools/research.py run case_report --check
+python3 tools/research.py run case_report
+python3 tools/research.py run case_report --changes base parent
+python3 tools/research.py run case_report --name Part.to_ofOption
+python3 tools/research.py run case_report --name List.getLast_tail
+python3 tools/research.py run case_report --json
 node tests/cases.cjs
 ```
 
@@ -271,14 +271,14 @@ in these fish commands.
 
 ```fish
 set mathlib /path/to/mathlib4
-set new_modules (python3 -c 'import carry; d = carry.read("frontier.json"); print(*d["first"], *d["extra"], sep="\n")')
+set new_modules (python3 -c 'from scripts.layout import activate; activate(); import carry; d = carry.read("frontier.json"); print(*d["first"], *d["extra"], sep="\n")')
 pushd $mathlib
 lake build $new_modules
 popd
-python3 case_frontier.py $mathlib --check
-python3 cases.py --smoke
-python3 case_isolate.py $mathlib
-python3 case_report.py --recheck $mathlib
+python3 tools/research.py run case_frontier $mathlib --check
+python3 tools/research.py run cases --smoke
+python3 tools/research.py run case_isolate $mathlib
+python3 tools/research.py run case_report --recheck $mathlib
 ```
 
 The last command rebuilds histories, runs the examples and repeats both

@@ -10,6 +10,9 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts import layout
+
 MANIFEST = ROOT / "tools" / "archived-evidence.sha256"
 ARCHIVE = (
     ("search_report.py", "--check"), ("premises.py", "--check"),
@@ -41,7 +44,8 @@ def run(*args: str) -> None:
 
 
 def python(*args: str) -> None:
-    run(sys.executable, *args)
+    layout.activate()
+    run(sys.executable, str(layout.script_path(args[0])), *args[1:])
 
 
 def archive() -> None:
@@ -78,10 +82,21 @@ def smoke() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("archive", "smoke", "regular", "full"),
+    parser.add_argument("mode", choices=("archive", "smoke", "regular", "full", "run", "list"),
                         help="archived checks, small Lean checks, existing CI, or expensive historical replay")
-    mode = parser.parse_args().mode
-    if mode == "archive":
+    parser.add_argument("args", nargs=argparse.REMAINDER, help="with run: script name and arguments")
+    opts = parser.parse_args()
+    mode = opts.mode
+    if mode == "list":
+        for group, names in layout.GROUPS.items():
+            print(group + ": " + names)
+    elif mode == "run":
+        if not opts.args:
+            parser.error("run requires a script name; use list to browse")
+        python(*opts.args)
+    elif opts.args:
+        parser.error("only run accepts additional arguments")
+    elif mode == "archive":
         archive()
     elif mode == "smoke":
         smoke()
