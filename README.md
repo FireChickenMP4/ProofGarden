@@ -39,7 +39,7 @@ with independently filled holes; it does not count arbitrary Lean proofs.
 The empirical comparisons are conditional on their corpora, deterministic
 search procedures, matching rules and budgets. A probe is a candidate attempt,
 not elapsed time. See the [research index](docs/README.md) for the formal
-statements, paired controls and negative results.
+statements, paired comparisons and negative results.
 
 [Historical technical report](docs/report.md) ·
 [Report PDF](docs/ProofGarden.pdf) · [Search protocol](Search/PROTOCOL.md) ·
@@ -84,5 +84,5 @@ contributed code, proofs and exposition.
 
 Cite this software using [CITATION.cff](CITATION.cff) and record the exact
 Git revision and toolchain used. See [CONTRIBUTING.md](CONTRIBUTING.md) for
-reproducible issue reports. Released repository contents are licensed under
+reproducible issue reports. The repository is licensed under
 [Apache-2.0](LICENSE).
