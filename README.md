@@ -1,12 +1,18 @@
 # ProofGarden
-[中文](README.zh-CN.md)
 
-ProofGarden is an experimental study of reusable proof templates and bounded
-automated theorem search in Lean 4. It separates proof-term compression
-from search performance and from the ability to solve previously unsolved
-targets under a fixed search budget.
+[![Verification](https://github.com/FireChickenMP4/ProofGarden/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/FireChickenMP4/ProofGarden/actions/workflows/verify.yml) · [中文](README.zh-CN.md) · [Research index](docs/README.md)
 
-## Results
+**Formal and empirical studies of proof reuse in Lean 4.**
+
+ProofGarden investigates how reusable proof templates affect derivation cost,
+proof-term compression and bounded proof search. The project contains formal
+results for a restricted grammar and reproducible experiments on Lean and
+Mathlib. It is a research artifact, not a general-purpose theorem prover.
+
+A central distinction is that compressing an existing proof does not imply
+finding more proofs under a fixed search budget.
+
+## Principal results
 
 - **Restricted proof grammar.** Eight of 28 additional templates at capacity
   three suffice to attain the full library's worst-case cost at every size.
@@ -28,13 +34,15 @@ targets under a fixed search budget.
   available to the original library. [Transfer](Search/CARRY-RESULTS.md) ·
   [Decomposition](Search/CASES-RESULTS.md)
 
-These results are conditional on the formal grammar, selected corpora,
-deterministic search procedures, matching rules and budgets. A probe is a
-candidate attempt, not elapsed time. The empirical comparisons do not
-establish limits on other provers or learning systems.
+The formal classification concerns named calls in explicit tree derivations
+with independently filled holes; it does not count arbitrary Lean proofs.
+The empirical comparisons are conditional on their corpora, deterministic
+search procedures, matching rules and budgets. A probe is a candidate attempt,
+not elapsed time. See the [research index](docs/README.md) for the formal
+statements, paired comparisons and negative results.
 
-[Technical report (working document)](docs/report.md) ·
-[PDF](docs/ProofGarden.pdf) · [Method](METHOD.md) ·
+[Historical technical report](docs/report.md) ·
+[Report PDF](docs/ProofGarden.pdf) · [Search protocol](Search/PROTOCOL.md) ·
 [Experiment records](Search/README.md)
 
 ## Reproducibility
@@ -69,9 +77,12 @@ for scopes, exact dependencies, and corpus-specific commands; run
 
 ## Research status and citation
 
-The technical report is a working document, not a peer-reviewed publication.
-AI assistants contributed code, proofs and exposition. Claims are supported
-by the specified formal statements and experimental records, not model
-authority. Cite the software using [CITATION.cff](CITATION.cff), including the
-exact Git revision and toolchain. See [CONTRIBUTING.md](CONTRIBUTING.md) for
-reproducible issue reports and [LICENSE](LICENSE) (Apache-2.0).
+The public technical report is historical working material, not a
+peer-reviewed publication. The repository preserves the corresponding
+formal statements, methods and experimental records. AI assistants
+contributed code, proofs and exposition.
+
+Cite this software using [CITATION.cff](CITATION.cff) and record the exact
+Git revision and toolchain used. See [CONTRIBUTING.md](CONTRIBUTING.md) for
+reproducible issue reports. The repository is licensed under
+[Apache-2.0](LICENSE).
