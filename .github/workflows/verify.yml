@@ -47,7 +47,7 @@ jobs:
           node --version
       - name: Run the regular checks
         if: ${{ !inputs.full }}
-        run: python3 -u check.py
+        run: python3 -u tools/research.py regular
       - name: Run full verification
         if: ${{ inputs.full }}
-        run: python3 -u check.py --full
+        run: python3 -u tools/research.py full

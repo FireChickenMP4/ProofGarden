@@ -8,10 +8,10 @@ repository-code: "https://github.com/FireChickenMP4/ProofGarden"
 url: "https://github.com/FireChickenMP4/ProofGarden"
 license: Apache-2.0
 abstract: >-
-  A Lean 4 research project on reusable proof templates. ProofGarden measures
-  theorem calls in a grammar of atomic actions, loops and ordered composition.
-  It includes formal bounds on worst-case proof costs, checkable examples and
-  deterministic search experiments.
+  A Lean 4 research project on reusable proof templates and bounded proof
+  search. ProofGarden studies formal bounds in a restricted grammar, proof
+  compression, and paired deterministic experiments that distinguish shorter
+  proof terms from new search coverage. Cite the exact software commit.
 keywords:
   - Lean 4
   - proof reuse
